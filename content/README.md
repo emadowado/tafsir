@@ -3,11 +3,11 @@
 Built from screenshots of Emad's three Canva decks (`/workspace/tafsir/canva/design1..3`). Tafsir text is transcribed exactly as written on the designs; nothing was paraphrased or invented. Unreadable words would be marked `[?]` (none were needed).
 
 ## Files
-- `verses.json`: 117 entries in site order (design1, then design2, then design3, following deck order)
+- `verses.json`: 121 entries in site order (design1, then design2, then design3, following deck order)
 - `assets/logo.png`: the cleanest logo, cropped from design3 p58 (609×236, on its dark purple background)
 - `assets/logo-transparent.png`: the same logo with a transparent background, original gradient kept
 - `assets/logo-white.png`: a solid-white logo with transparency, for monochrome use
-- `assets/verses/<surah>-<ayah>.webp`: 83 images for the secondary entries (1536 px wide, about 6 MB in total)
+- `assets/verses/<surah>-<ayah>.webp`: 87 images for the secondary entries (1536 px wide, about 6 MB in total)
 
 ## Fields in verses.json
 `id` (`surah-ayah`, e.g. `96-9-14`), `type` (`main` or `secondary`), `surah_name` (plain Arabic), `surah_name_uthmani`, `surah_name_en`, `surah_number`, `ayah` (a number, or the string `"a-b"` for a range), `verse_uthmani`, `verse_parts` (`[{ayah, text}]`), `tafsir` (paragraphs separated by `\n\n`; empty string for verse-only pages), `tafsir_lang` (`ar`, or `ur` for 7 Urdu cards), `image` (for secondary entries; null for main), `source_deck`, `source_page` (list), `notes`.
@@ -21,8 +21,8 @@ Built from screenshots of Emad's three Canva decks (`/workspace/tafsir/canva/des
 |---|---|---|---|
 | design1 | 6 | 17 | 23 |
 | design2 | 9 | 26 | 35 |
-| design3 | 19 | 40 | 59 |
-| **total** | **34** | **83** | **117** |
+| design3 | 19 | 44 | 63 |
+| **total** | **34** | **87** | **121** |
 
 - **Verse-only (5 entries, tafsir is `""`):** 93:1 (hero), 16:68, 78:13, 68:29, 34:52.
 - **Urdu tafsir (7 entries, `tafsir_lang: "ur"`):** 67:30, 16:16, 15:22, 79:30-31, 39:21, 15:19, 18:21.
@@ -65,15 +65,8 @@ Built from screenshots of Emad's three Canva decks (`/workspace/tafsir/canva/des
     - design1: the 93:9-11 cards appear on p4, p5 and p33.
 13. **design3 file order:** the files are numbered by mtime, so the order is approximate. Entries are ordered by topic group, and each group's slides are listed in logical order in `source_page`.
 
-## Suspected missing design3 content (Canva shows 109 pages; 100 were captured)
-1. **22:31 «… في مكان سحيق»:** the teaser at p6 has no verse slide and no tafsir slide. About 2 pages are missing, probably right after p6 (around p6–p7).
-2. **34:52 «التناوش»:** the verse slide at p10 has no «ما معنى التناوش؟» slide and no tafsir slide. About 1–2 pages are missing, around p9–p12. p12 is a black, broken capture and should be recaptured too.
-3. **The «أوهام لغوية» title at p72 (blue-wave style):** no verse or tafsir follows it. About 2 pages are missing near p72–p74, in the gap between the 18:74 group (p70–73) and the 7:187 group (p75–77). p74 is a background-only frame.
-4. **34:14 «منسأته» multilingual teasers (p22, p25):** these list 5 languages (Indonesian, Urdu, Bengali, Turkish, English). Their translated explanation pages do not appear in the capture. Some of the remaining missing pages may be these, around p22–p26.
-5. **Non-content pages:**
-   - p1 is a Canva UI modal, not a slide.
-   - p12 is black.
-   - p15, p58 and p87 are logo or intro pages.
-   - p17 is a stats slide: «7 منشور لتفسير القرآن», «خمسون ألف مشاهدة».
-
-All other groups are complete (question, verse, tafsir): 31:14, 20:39, 37:86, 20:22, Quraysh 1–4, 15:91, 39:6, 18:74, 7:187, Al-Muddaththir 18–30, 53:22, 18:29, 2:15 and 9:67.
+## design3 recapture (Canva pages 6-14, 22-28, 72-80)
+- **Added (secondary, `source_page` = Canva page number):** 43:15 (p025), 18:47 (p026), 56:88-89 (p027), 15:48 (p028).
+- **Already in the dataset, nothing new:** 2:286 (p007/p008 frames), 34:52 verse slide (p009; still no tafsir slide exists), 34:13 (p011/p014 with tafsir; p012 is the title «غريب المحاريب»), 23:50 (p022), 34:14 teasers (p023/p024), and p072-p080 (39:6, 18:74, «أوهام لغوية» title p076, 7:187 group; p079 is a background-only frame).
+- **Not content:** p006 («في مكان سحيق» 22:31 teaser, title only, no verse/tafsir slide exists), p010 (broken render), p013 (black «عبيدو» wordmark).
+- **Still absent from the captures:** the translated «منسأته» pages (5 languages) and any 34:52 tafsir.

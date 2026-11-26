@@ -1581,7 +1581,7 @@
    7,
    9
   ],
-  "notes": "verse shown is the fragment ربنا ولا تحمل علينا إصرا كما حملته على الذين من قبلنا; pages 7 and 9 are animation-frame near-duplicates of 8 (weight icon labelled أثقال)"
+  "notes": "verse shown is the fragment ربنا ولا تحمل علينا إصرا كما حملته على الذين من قبلنا; pages 7 and 9 are animation-frame near-duplicates of 8 (weight icon labelled أثقال); recapture Canva p007/p008 are the same frames"
  },
  {
   "id": "34-52",
@@ -1605,7 +1605,7 @@
   "source_page": [
    10
   ],
-  "notes": "verse only, no tafsir on the design; verse only on the design (word التناوش highlighted); no tafsir page captured — likely missing"
+  "notes": "verse only, no tafsir on the design; verse only on the design (word التناوش highlighted); recapture Canva p009 is the same verse slide; no tafsir slide exists in the recapture"
  },
  {
   "id": "34-13",
@@ -1630,7 +1630,7 @@
    16,
    11
   ],
-  "notes": "page-11 is a near-duplicate (same verse+text, green background variant)"
+  "notes": "page-11 is a near-duplicate (same verse+text, green background variant); recapture confirms: Canva p011 (green) and p014 (night forest) carry the same tafsir; p012 is the title «غريب المحاريب»"
  },
  {
   "id": "21-30",
@@ -1799,6 +1799,106 @@
    24
   ],
   "notes": ""
+ },
+ {
+  "id": "43-15",
+  "type": "secondary",
+  "surah_name": "الزخرف",
+  "surah_name_uthmani": "الزُّخۡرُفِ",
+  "surah_name_en": "Az-Zukhruf",
+  "surah_number": 43,
+  "ayah": 15,
+  "verse_uthmani": "وَجَعَلُوا۟ لَهُۥ مِنْ عِبَادِهِۦ جُزْءًا ۚ إِنَّ ٱلْإِنسَٰنَ لَكَفُورٌۭ مُّبِينٌ",
+  "verse_parts": [
+   {
+    "ayah": 15,
+    "text": "وَجَعَلُوا۟ لَهُۥ مِنْ عِبَادِهِۦ جُزْءًا ۚ إِنَّ ٱلْإِنسَٰنَ لَكَفُورٌۭ مُّبِينٌ"
+   }
+  ],
+  "tafsir": "وزعم المشركون أن بعض المخلوقات متولدة عن الخالق سبحانه حين قالوا: الملائكة بنات الله",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/43-15.webp",
+  "source_deck": "design3",
+  "source_page": [
+   25
+  ],
+  "notes": "recapture p025 (Canva page numbering); source_page is the Canva page number from the design3 recapture"
+ },
+ {
+  "id": "18-47",
+  "type": "secondary",
+  "surah_name": "الكهف",
+  "surah_name_uthmani": "الكَهۡفِ",
+  "surah_name_en": "Al-Kahf",
+  "surah_number": 18,
+  "ayah": 47,
+  "verse_uthmani": "وَيَوْمَ نُسَيِّرُ ٱلْجِبَالَ وَتَرَى ٱلْأَرْضَ بَارِزَةًۭ وَحَشَرْنَٰهُمْ فَلَمْ نُغَادِرْ مِنْهُمْ أَحَدًۭا",
+  "verse_parts": [
+   {
+    "ayah": 47,
+    "text": "وَيَوْمَ نُسَيِّرُ ٱلْجِبَالَ وَتَرَى ٱلْأَرْضَ بَارِزَةًۭ وَحَشَرْنَٰهُمْ فَلَمْ نُغَادِرْ مِنْهُمْ أَحَدًۭا"
+   }
+  ],
+  "tafsir": "يوم نُزيل الجبال من اماكنها، وترى الأرض ظاهرة لزوال ما عليها من جبال وشجروبناء، وجمعنا جميع المخلوقات للبعث",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/18-47.webp",
+  "source_deck": "design3",
+  "source_page": [
+   26
+  ],
+  "notes": "recapture p026; design reads «وشجروبناء» (missing space, = وشجر وبناء); verse on design is a fragment (up to أحدا); source_page is the Canva page number from the design3 recapture"
+ },
+ {
+  "id": "56-88-89",
+  "type": "secondary",
+  "surah_name": "الواقعة",
+  "surah_name_uthmani": "الوَاقِعَةِ",
+  "surah_name_en": "Al-Waaqia",
+  "surah_number": 56,
+  "ayah": "88-89",
+  "verse_uthmani": "فَأَمَّآ إِن كَانَ مِنَ ٱلْمُقَرَّبِينَ ﴿٨٨﴾ فَرَوْحٌۭ وَرَيْحَانٌۭ وَجَنَّتُ نَعِيمٍۢ ﴿٨٩﴾",
+  "verse_parts": [
+   {
+    "ayah": 88,
+    "text": "فَأَمَّآ إِن كَانَ مِنَ ٱلْمُقَرَّبِينَ"
+   },
+   {
+    "ayah": 89,
+    "text": "فَرَوْحٌۭ وَرَيْحَانٌۭ وَجَنَّتُ نَعِيمٍۢ"
+   }
+  ],
+  "tafsir": "هم الذين أدوا الواجبات والمستحبات، وتركوا المحرمات سينالون راحة وطمأنينة، وسرور وبهجة",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/56-88-89.webp",
+  "source_deck": "design3",
+  "source_page": [
+   27
+  ],
+  "notes": "recapture p027; verse shown in gold; design reads «وسروروبهجة» (missing space); source_page is the Canva page number from the design3 recapture"
+ },
+ {
+  "id": "15-48",
+  "type": "secondary",
+  "surah_name": "الحجر",
+  "surah_name_uthmani": "الحِجۡرِ",
+  "surah_name_en": "Al-Hijr",
+  "surah_number": 15,
+  "ayah": 48,
+  "verse_uthmani": "لَا يَمَسُّهُمْ فِيهَا نَصَبٌۭ وَمَا هُم مِّنْهَا بِمُخْرَجِينَ",
+  "verse_parts": [
+   {
+    "ayah": 48,
+    "text": "لَا يَمَسُّهُمْ فِيهَا نَصَبٌۭ وَمَا هُم مِّنْهَا بِمُخْرَجِينَ"
+   }
+  ],
+  "tafsir": "لا يصيبهم فيها تعب، وليسوا بمخرجين منها، بل هم خالدون فيها",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/15-48.webp",
+  "source_deck": "design3",
+  "source_page": [
+   28
+  ],
+  "notes": "recapture p028; verse shown in gold; source_page is the Canva page number from the design3 recapture"
  },
  {
   "id": "7-156",
