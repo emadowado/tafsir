@@ -120,7 +120,13 @@ body.in-verse #logo { opacity: 0 !important; }
 #verse[hidden],
 #search[hidden],
 #awham[hidden],
-#gyro[hidden] { display: none !important; }
+#gyro[hidden],
+#panel[hidden],
+#basmala[hidden],
+#finale[hidden],
+#back[hidden],
+#logo-hit[hidden],
+#play[hidden] { display: none !important; }
 
 .pv-verse {
   margin: 0;
@@ -244,20 +250,80 @@ body.in-verse #logo { opacity: 0 !important; }
   z-index: 7;
 }
 
-#back {
+#back, #play {
   position: fixed;
   top: max(0.7rem, env(safe-area-inset-top));
-  inset-inline-start: 0.8rem;
-  z-index: 8;
-  min-height: 40px;
-  padding: 0.2rem 0.85rem;
+  z-index: 12;
+  min-height: 48px;
+  padding: 0.35rem 1rem;
   border-radius: 999px;
-  border: 1px solid rgba(252, 244, 223, 0.2);
-  background: rgba(0, 0, 16, 0.45);
+  border: 1px solid var(--cream);
+  background: rgba(12, 6, 28, 0.88);
   color: var(--cream);
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
+  pointer-events: auto;
 }
+#back { inset-inline-start: 0.8rem; }
+#play { inset-inline-end: 0.8rem; }
+#play.is-on { color: var(--gold); border-color: var(--gold); }
+
+#logo-hit {
+  position: fixed;
+  z-index: 7;
+  left: 50%;
+  top: 46%;
+  width: 150px;
+  height: 64px;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+#panel {
+  position: fixed;
+  z-index: 11;
+  top: 0;
+  left: 0;
+  width: min(320px, 88vw);
+  height: 100%;
+  padding: 4.5rem 1rem 1.2rem;
+  background: rgba(6, 4, 18, 0.88);
+  border-right: 1px solid rgba(252, 244, 223, 0.16);
+  pointer-events: auto;
+  overflow: auto;
+}
+#panel h2 { margin: 0; font-size: 1.45rem; }
+#panel p { margin: 0.35rem 0 0.8rem; color: var(--gold); }
+.diagram-line { fill: none; stroke: rgba(203, 182, 255, 0.8); stroke-width: 1.4; }
+.diagram-star { fill: #fcf4df; cursor: pointer; }
+.diagram-star:hover { fill: #f0d7a6; }
+
+#basmala, #finale {
+  position: fixed;
+  inset: 0;
+  z-index: 14;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+#basmala {
+  font-family: "Scheherazade New", "Noto Naskh Arabic", serif;
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  line-height: 2.2;
+  color: var(--cream);
+  text-shadow: 0 0 18px rgba(180, 140, 255, 0.55);
+}
+#finale { align-content: center; }
+#finale p { margin: 0.3rem 0; }
+#finale p:first-child { font-size: clamp(1.8rem, 4vw, 3rem); }
+#finale p:last-child { color: var(--gold); font-size: 1.15rem; }
+body.blackout { background: #000; }
+body.blackout #space { opacity: 0; }
 
 #awham {
   position: fixed;

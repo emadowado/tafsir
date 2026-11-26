@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import gsap from "gsap";
-import { mountScene } from "./scenes.js";
+
+export const BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -13,15 +14,15 @@ function mulberry32(seed) {
   };
 }
 
-function glowTexture() {
+function glowTexture(inner, mid) {
   const canvas = document.createElement("canvas");
   canvas.width = 64;
   canvas.height = 64;
   const ctx = canvas.getContext("2d");
   const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
   g.addColorStop(0, "rgba(255,255,255,1)");
-  g.addColorStop(0.25, "rgba(255,244,220,0.9)");
-  g.addColorStop(0.55, "rgba(170,130,255,0.25)");
+  g.addColorStop(0.22, inner);
+  g.addColorStop(0.55, mid);
   g.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 64, 64);
@@ -32,7 +33,7 @@ function segment(a, b, color, opacity) {
   const dir = new THREE.Vector3().subVectors(b, a);
   const len = Math.max(dir.length(), 0.001);
   const mesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.018, 0.018, len, 5),
+    new THREE.CylinderGeometry(0.02, 0.02, len, 5),
     new THREE.MeshBasicMaterial({
       color,
       transparent: true,
@@ -42,7 +43,7 @@ function segment(a, b, color, opacity) {
     })
   );
   mesh.position.copy(a).add(b).multiplyScalar(0.5);
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
   return mesh;
 }
 
@@ -64,16 +65,29 @@ export function sampleLogo(image, count) {
   }
   const rand = mulberry32(11);
   const out = new Float32Array(count * 3);
-  const phases = new Float32Array(count);
   const aspect = h / w;
   for (let i = 0; i < count; i += 1) {
     const p = pts[Math.floor(rand() * pts.length)] || [w / 2, h / 2];
     out[i * 3] = (p[0] / w - 0.5) * 3.6;
     out[i * 3 + 1] = (0.5 - p[1] / h) * 3.6 * aspect;
-    out[i * 3 + 2] = (rand() - 0.5) * 0.08;
-    phases[i] = rand() * Math.PI * 2;
+    out[i * 3 + 2] = (rand() - 0.5) * 0.05;
   }
-  return { positions: out, phases };
+  return out;
+}
+
+function makePoints(positions, color, size, map) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  const mat = new THREE.PointsMaterial({
+    map,
+    color,
+    size,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+  return new THREE.Points(geo, mat);
 }
 
 export function createUniverse(canvas, catalog, options) {
@@ -85,208 +99,236 @@ export function createUniverse(canvas, catalog, options) {
     alpha: false,
     powerPreference: "high-performance"
   });
-  renderer.setClearColor(0x00010c, 1);
+  renderer.setClearColor(0x02010c, 1);
   renderer.setPixelRatio(options.dpr);
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x00010c, 0.016);
-  const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 240);
+  const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 280);
   scene.add(camera);
 
-  const homeTarget = new THREE.Vector3(0, 0.5, -42);
-  const yaw = { value: 0, target: 0 };
-  const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
-  const mode = { value: "home" };
-  const sprite = glowTexture();
+  const homeTarget = new THREE.Vector3(0, 0.4, -42);
+  let yaw = 0;
+  let pitch = 0.06;
+  let distance = 32;
+  let mode = "boot";
+  let motion = 0;
 
-  const bgCount = mobile ? 2600 : 6200;
+  const sprite = glowTexture("rgba(255,236,200,0.95)", "rgba(170,120,255,0.28)");
+  const soloSprite = glowTexture("rgba(255,248,220,1)", "rgba(255,190,90,0.45)");
+
+  const nebula = new THREE.Mesh(
+    new THREE.SphereGeometry(90, 32, 20),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: {
+        uTime: { value: 0 },
+        uOpacity: { value: 0 }
+      },
+      vertexShader: "varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+      fragmentShader: `
+        varying vec3 vPos;
+        uniform float uTime;
+        uniform float uOpacity;
+        float hash(vec3 p){ return fract(sin(dot(p, vec3(127.1,311.7,74.7))) * 43758.5453); }
+        float noise(vec3 p){
+          vec3 i = floor(p); vec3 f = fract(p); f = f*f*(3.0-2.0*f);
+          return mix(mix(mix(hash(i), hash(i+vec3(1,0,0)), f.x), mix(hash(i+vec3(0,1,0)), hash(i+vec3(1,1,0)), f.x), f.y),
+                     mix(mix(hash(i+vec3(0,0,1)), hash(i+vec3(1,0,1)), f.x), mix(hash(i+vec3(0,1,1)), hash(i+vec3(1,1,1)), f.x), f.y), f.z);
+        }
+        float fbm(vec3 p){ float v=0.0; float a=0.5; for(int i=0;i<4;i++){ v+=a*noise(p); p=p*2.02+3.1; a*=0.5;} return v; }
+        void main(){
+          vec3 p = normalize(vPos);
+          float n = fbm(p * 2.4 + vec3(uTime * 0.012, uTime * 0.008, 0.0));
+          float n2 = fbm(p * 5.0 - vec3(uTime * 0.01, 0.0, uTime * 0.015));
+          vec3 purple = vec3(0.32, 0.06, 0.48);
+          vec3 blue = vec3(0.05, 0.12, 0.42);
+          vec3 magenta = vec3(0.62, 0.08, 0.42);
+          vec3 col = mix(blue, purple, n);
+          col = mix(col, magenta, smoothstep(0.45, 0.85, n2));
+          float above = smoothstep(-0.1, 0.75, p.y);
+          col = mix(col, vec3(0.45, 0.72, 0.95), above * 0.42);
+          float dens = smoothstep(0.25, 0.8, n) * 0.85;
+          gl_FragColor = vec4(col * (0.55 + dens), uOpacity * (0.35 + dens));
+        }
+      `,
+      transparent: true
+    })
+  );
+  nebula.renderOrder = -2;
+  nebula.frustumCulled = false;
+  scene.add(nebula);
+
+  const bgCount = mobile ? 2200 : 5200;
   const bgRand = mulberry32(77);
+  const bgBase = new Float32Array(bgCount * 3);
   const bgPos = new Float32Array(bgCount * 3);
-  const bgPhase = new Float32Array(bgCount);
   for (let i = 0; i < bgCount; i += 1) {
-    const r = 30 + bgRand() * 90;
+    const r = 18 + bgRand() * 78;
     const theta = bgRand() * Math.PI * 2;
-    const phi = Math.acos(2 * bgRand() - 1);
-    bgPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-    bgPos[i * 3 + 1] = (bgRand() - 0.4) * 40;
-    bgPos[i * 3 + 2] = -20 - Math.abs(r * Math.cos(phi));
-    bgPhase[i] = bgRand() * Math.PI * 2;
+    const y = (bgRand() - 0.45) * 46;
+    bgBase[i * 3] = Math.cos(theta) * r * 0.55;
+    bgBase[i * 3 + 1] = y;
+    bgBase[i * 3 + 2] = -18 - Math.abs(Math.sin(theta) * r) - bgRand() * 20;
   }
-  const bgGeo = new THREE.BufferGeometry();
-  bgGeo.setAttribute("position", new THREE.BufferAttribute(bgPos, 3));
-  bgGeo.setAttribute("phase", new THREE.BufferAttribute(bgPhase, 1));
-  const bgMat = new THREE.PointsMaterial({
-    map: sprite,
-    color: 0xf7f1e4,
-    size: mobile ? 0.16 : 0.22,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    opacity: 0.85
-  });
-  const bgPoints = new THREE.Points(bgGeo, bgMat);
+  bgPos.set(bgBase);
+  const bgPoints = makePoints(bgPos, 0xf4efe4, mobile ? 0.14 : 0.2, sprite);
   scene.add(bgPoints);
 
   const stars = [];
   const lineGroup = new THREE.Group();
   scene.add(lineGroup);
   const placed = [];
-
-  function tooClose(pos, min) {
-    return placed.some((p) => p.distanceToSquared(pos) < min * min);
-  }
+  const seriesList = [];
+  const soloList = [];
 
   function register(verse, pos, series) {
-    stars.push({
+    const star = {
       id: verse.id,
       position: pos.clone(),
+      home: pos.clone(),
       seriesId: series ? series.id : null,
       kind: series ? series.kind : "solo"
-    });
+    };
+    stars.push(star);
     placed.push(pos.clone());
+    (series ? seriesList : soloList).push(star);
   }
 
   const awham = catalog.series.filter((item) => item.kind === "awham");
   const rest = catalog.series.filter((item) => item.kind !== "awham");
   const awhamPoints = [];
-
   awham.forEach((series, index) => {
     const t = awham.length === 1 ? 0.5 : index / (awham.length - 1);
-    const arc = -0.9 + t * 1.8;
-    const center = new THREE.Vector3(-24 + Math.sin(arc) * 4, (t - 0.5) * 16, -34 + Math.cos(arc) * 5);
+    const center = new THREE.Vector3(-26 + Math.sin(t * 2.2) * 5, (t - 0.5) * 18, -36 + Math.cos(t * 2) * 4);
     series.entries.forEach((id, entryIndex) => {
-      const verse = catalog.byId[id];
       const pos = center.clone();
-      if (series.entries.length > 1) {
-        const u = entryIndex / (series.entries.length - 1);
-        pos.y += (u - 0.5) * 3;
-      }
-      register(verse, pos, series);
+      if (series.entries.length > 1) pos.y += (entryIndex / (series.entries.length - 1) - 0.5) * 3.2;
+      register(catalog.byId[id], pos, series);
       awhamPoints.push(pos.clone());
     });
   });
   for (let i = 0; i < awhamPoints.length - 1; i += 1) {
-    lineGroup.add(segment(awhamPoints[i], awhamPoints[i + 1], 0xf0d7a6, 0.55));
+    lineGroup.add(segment(awhamPoints[i], awhamPoints[i + 1], 0xf0d7a6, 0.7));
   }
-
   rest.forEach((series, index) => {
     const t = rest.length === 1 ? 0.5 : index / (rest.length - 1);
     const ang = -1.05 + t * 2.15;
-    const center = new THREE.Vector3(Math.sin(ang) * (18 + (index % 4) * 6), ((index * 3) % 9) - 4, -30 - (index % 5) * 6);
+    const center = new THREE.Vector3(Math.sin(ang) * (16 + (index % 4) * 6), ((index * 3) % 9) - 4, -28 - (index % 5) * 6);
     const span = 4 + series.entries.length * 0.55;
     const pts = series.entries.map((id, entryIndex) => {
-      const verse = catalog.byId[id];
       const u = series.entries.length === 1 ? 0.5 : entryIndex / (series.entries.length - 1);
       const pos = center.clone();
       pos.x += (u - 0.5) * span;
       pos.y += Math.sin(u * Math.PI) * span * 0.22;
       pos.z += (u - 0.5) * 2.2;
-      register(verse, pos, series);
+      register(catalog.byId[id], pos, series);
       return pos.clone();
     });
     for (let i = 0; i < pts.length - 1; i += 1) {
-      const mesh = segment(pts[i], pts[i + 1], 0xb79cff, 0.38);
+      const mesh = segment(pts[i], pts[i + 1], 0xb79cff, 0.45);
       mesh.userData.seriesId = series.id;
       mesh.userData.index = i;
       lineGroup.add(mesh);
     }
   });
-
   const rand = mulberry32(99);
   catalog.verses.filter((verse) => !verse.seriesId).forEach((verse) => {
     let pos = new THREE.Vector3();
     for (let attempt = 0; attempt < 40; attempt += 1) {
-      pos = new THREE.Vector3((rand() - 0.42) * 70, (rand() - 0.5) * 26, -24 - rand() * 40);
-      if (pos.x < -14) continue;
-      if (!tooClose(pos, 2.4)) break;
+      pos = new THREE.Vector3((rand() - 0.35) * 62, (rand() - 0.5) * 24, -22 - rand() * 36);
+      if (pos.x < -12) continue;
+      if (!placed.some((p) => p.distanceToSquared(pos) < 6)) break;
     }
     register(verse, pos, null);
   });
 
-  const vCount = stars.length;
-  const vPos = new Float32Array(vCount * 3);
-  const vPhase = new Float32Array(vCount);
-  const vColor = new Float32Array(vCount * 3);
-  stars.forEach((star, i) => {
-    vPos.set([star.position.x, star.position.y, star.position.z], i * 3);
-    vPhase[i] = rand() * Math.PI * 2;
-    const color = star.kind === "awham" ? new THREE.Color(0xf0d7a6) : star.seriesId ? new THREE.Color(0xd2c4ff) : new THREE.Color(0xfcf4df);
-    vColor.set([color.r, color.g, color.b], i * 3);
-    star.baseColor = color.clone();
-  });
-  const vGeo = new THREE.BufferGeometry();
-  vGeo.setAttribute("position", new THREE.BufferAttribute(vPos, 3));
-  vGeo.setAttribute("phase", new THREE.BufferAttribute(vPhase, 1));
-  vGeo.setAttribute("color", new THREE.BufferAttribute(vColor, 3));
-  const vMat = new THREE.PointsMaterial({
-    map: sprite,
-    size: mobile ? 0.55 : 0.72,
-    vertexColors: true,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    opacity: 0
-  });
-  const versePoints = new THREE.Points(vGeo, vMat);
-  scene.add(versePoints);
+  function cloud(list, color, size, map) {
+    const arr = new Float32Array(list.length * 3);
+    list.forEach((star, i) => arr.set([star.home.x, star.home.y, star.home.z], i * 3));
+    const pts = makePoints(arr, color, size, map);
+    scene.add(pts);
+    return { pts, arr, list };
+  }
+  const seriesCloud = cloud(seriesList, 0xd7c8ff, mobile ? 0.62 : 0.78, sprite);
+  const soloCloud = cloud(soloList, 0xfff4d2, mobile ? 1.55 : 2.05, soloSprite);
+  soloCloud.pts.material.opacity = 0;
+  seriesCloud.pts.material.opacity = 0;
 
-  const pickGeo = new THREE.SphereGeometry(mobile ? 1.35 : 0.9, 8, 6);
-  const pickMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
-  const pick = new THREE.InstancedMesh(pickGeo, pickMat, vCount);
+  const pickGeo = new THREE.SphereGeometry(mobile ? 1.45 : 1.05, 8, 6);
+  const pick = new THREE.InstancedMesh(pickGeo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), stars.length);
   const dummy = new THREE.Object3D();
-  stars.forEach((star, i) => {
-    dummy.position.copy(star.position);
-    dummy.updateMatrix();
-    pick.setMatrixAt(i, dummy.matrix);
-    star.pickIndex = i;
-  });
-  pick.instanceMatrix.needsUpdate = true;
+  function syncPick() {
+    stars.forEach((star, i) => {
+      dummy.position.copy(star.position);
+      dummy.scale.setScalar(star.kind === "solo" ? 1.35 : 1);
+      dummy.updateMatrix();
+      pick.setMatrixAt(i, dummy.matrix);
+    });
+    pick.instanceMatrix.needsUpdate = true;
+  }
+  stars.forEach((star) => { star.position.copy(star.home); });
+  syncPick();
   scene.add(pick);
 
-  const logoCount = mobile ? 900 : 1700;
+  const logoCount = mobile ? 800 : 1500;
   const logoGeo = new THREE.BufferGeometry();
   const logoPos = new Float32Array(logoCount * 3);
-  const logoPhase = new Float32Array(logoCount);
   logoGeo.setAttribute("position", new THREE.BufferAttribute(logoPos, 3));
-  logoGeo.setAttribute("phase", new THREE.BufferAttribute(logoPhase, 1));
   const logoMat = new THREE.PointsMaterial({
     map: sprite,
     color: 0xf7f2ff,
-    size: 0.045,
+    size: 0.05,
     transparent: true,
     opacity: 0,
     depthWrite: false,
     blending: THREE.AdditiveBlending
   });
   const logoPoints = new THREE.Points(logoGeo, logoMat);
-  logoPoints.position.set(0, 0.15, -4.2);
-  logoPoints.scale.setScalar(3.4);
+  logoPoints.position.set(0, 0.2, -4.2);
+  logoPoints.scale.setScalar(0.42);
   camera.add(logoPoints);
 
-  const streakCount = bgCount + vCount;
-  const streakPos = new Float32Array(streakCount * 2 * 3);
-  const streakGeo = new THREE.BufferGeometry();
-  streakGeo.setAttribute("position", new THREE.BufferAttribute(streakPos, 3));
-  const streakLines = new THREE.LineSegments(streakGeo, new THREE.LineBasicMaterial({
-    color: 0xf4fbff,
-    transparent: true,
-    opacity: 0,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
+  const hole = new THREE.Group();
+  const holeCore = new THREE.Mesh(new THREE.SphereGeometry(0.28, 24, 16), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+  const holeGlow = new THREE.Mesh(new THREE.SphereGeometry(0.7, 20, 14), new THREE.MeshBasicMaterial({
+    color: 0x9a44ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false
   }));
-  scene.add(streakLines);
-  const allPos = new Float32Array(streakCount * 3);
-  allPos.set(bgPos, 0);
-  allPos.set(vPos, bgCount * 3);
+  const holeRing = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.06, 10, 40), new THREE.MeshBasicMaterial({
+    color: 0xd9a6ff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  holeRing.rotation.x = 1.1;
+  hole.add(holeGlow, holeRing, holeCore);
+  hole.visible = false;
+  hole.position.set(0, 0.2, -4.2);
+  camera.add(hole);
 
-  const journey = new THREE.Group();
-  scene.add(journey);
-  let activeScene = null;
-  let sceneType = null;
-  let warpAmount = 0;
+  const meteors = [];
+  const meteorGroup = new THREE.Group();
+  scene.add(meteorGroup);
+  let meteorTimer = 2.5;
+
+  function spawnMeteor() {
+    if (meteors.length > 2 || mode === "black" || mode === "boot") return;
+    const start = new THREE.Vector3((Math.random() - 0.5) * 70, 8 + Math.random() * 16, -20 - Math.random() * 40);
+    const vel = new THREE.Vector3(-8 - Math.random() * 10, -4 - Math.random() * 6, -2);
+    const count = 10;
+    const arr = new Float32Array(count * 3);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(arr, 3));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({
+      map: sprite, color: 0xfff6ea, size: 0.22, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending
+    }));
+    meteorGroup.add(pts);
+    meteors.push({ pts, arr, start, vel, life: 0, count });
+  }
+
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  const look = new THREE.Vector3();
-  let running = true;
+  const clock = new THREE.Clock();
+  let rush = 0;
+  let suck = 0;
+  let onBasmala = () => {};
+  const tmp = new THREE.Vector3();
 
   function resize() {
     const w = canvas.clientWidth || window.innerWidth;
@@ -297,15 +339,32 @@ export function createUniverse(canvas, catalog, options) {
   }
 
   function applyHome() {
-    const orbit = yaw.value;
+    const cp = Math.cos(pitch);
     camera.position.set(
-      Math.sin(orbit) * 30 + tilt.y * 1.4,
-      7.2 + tilt.x * 2.4,
-      homeTarget.z + Math.cos(orbit) * 30
+      Math.sin(yaw) * cp * distance,
+      Math.sin(pitch) * distance * 0.55,
+      homeTarget.z + Math.cos(yaw) * cp * distance
     );
-    look.set(homeTarget.x + tilt.y * 4, homeTarget.y + tilt.x * 1.6, homeTarget.z);
-    camera.lookAt(look);
+    camera.lookAt(homeTarget);
     camera.up.set(0, 1, 0);
+  }
+
+  function writeCloud(cloud) {
+    cloud.list.forEach((star, i) => {
+      cloud.arr[i * 3] = star.position.x;
+      cloud.arr[i * 3 + 1] = star.position.y;
+      cloud.arr[i * 3 + 2] = star.position.z;
+    });
+    cloud.pts.geometry.attributes.position.needsUpdate = true;
+  }
+
+  function restoreHomes() {
+    stars.forEach((star) => star.position.copy(star.home));
+    bgPos.set(bgBase);
+    bgPoints.geometry.attributes.position.needsUpdate = true;
+    writeCloud(seriesCloud);
+    writeCloud(soloCloud);
+    syncPick();
   }
 
   function project(id) {
@@ -329,6 +388,7 @@ export function createUniverse(canvas, catalog, options) {
   }
 
   function pickAt(clientX, clientY) {
+    if (mode !== "home") return null;
     const rect = canvas.getBoundingClientRect();
     pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
@@ -338,270 +398,275 @@ export function createUniverse(canvas, catalog, options) {
     return stars[hits[0].instanceId] || null;
   }
 
-  function updateStreaks() {
-    const len = warpAmount * 14;
-    for (let i = 0; i < streakCount; i += 1) {
-      const x = allPos[i * 3];
-      const y = allPos[i * 3 + 1];
-      const z = allPos[i * 3 + 2];
-      const dx = x - camera.position.x;
-      const dy = y - camera.position.y;
-      const dz = z - camera.position.z;
-      const mag = Math.hypot(dx, dy, dz) || 1;
-      streakPos[i * 6] = x;
-      streakPos[i * 6 + 1] = y;
-      streakPos[i * 6 + 2] = z;
-      streakPos[i * 6 + 3] = x - (dx / mag) * len;
-      streakPos[i * 6 + 4] = y - (dy / mag) * len;
-      streakPos[i * 6 + 5] = z - (dz / mag) * len;
-    }
-    streakGeo.attributes.position.needsUpdate = true;
-    streakLines.material.opacity = Math.min(0.9, warpAmount);
-    bgMat.opacity = 0.85 * (1 - warpAmount * 0.85);
-    vMat.opacity = 0.35 + (1 - warpAmount) * 0.65;
-  }
-
   function poseFor(pos) {
-    return {
-      x: pos.x,
-      y: pos.y + 1.35,
-      z: pos.z + 7.2,
-      lx: pos.x,
-      ly: pos.y + 0.35,
-      lz: pos.z
-    };
+    return new THREE.Vector3(pos.x, pos.y + 1.2, pos.z + 7.4);
   }
 
-  function moveCamera(to, duration) {
+  function tweenCamera(toPos, toLook, duration) {
     const state = {
-      x: camera.position.x,
-      y: camera.position.y,
-      z: camera.position.z,
-      lx: look.x,
-      ly: look.y,
-      lz: look.z
+      x: camera.position.x, y: camera.position.y, z: camera.position.z,
+      lx: homeTarget.x, ly: homeTarget.y, lz: homeTarget.z
     };
+    const token = motion;
     return new Promise((resolve) => {
       gsap.to(state, {
-        ...to,
-        duration: reduced ? 0.2 : duration,
+        x: toPos.x, y: toPos.y, z: toPos.z,
+        lx: toLook.x, ly: toLook.y, lz: toLook.z,
+        duration,
         ease: "power2.inOut",
         onUpdate() {
+          if (token !== motion) return;
           camera.position.set(state.x, state.y, state.z);
-          look.set(state.lx, state.ly, state.lz);
-          camera.lookAt(look);
+          camera.lookAt(state.lx, state.ly, state.lz);
         },
-        onComplete: resolve
+        onComplete: () => resolve(token === motion)
       });
     });
   }
 
-  async function warp() {
-    mode.value = "warp";
-    const state = { w: 0, fov: camera.fov, roll: 0 };
-    await new Promise((resolve) => {
-      gsap.to(state, {
-        w: 1,
-        fov: reduced ? camera.fov : 88,
-        roll: reduced ? 0 : 0.55,
-        duration: reduced ? 0.18 : 1.05,
-        ease: "power2.in",
-        onUpdate() {
-          warpAmount = state.w;
-          camera.fov = state.fov;
-          camera.updateProjectionMatrix();
-          camera.rotateZ(reduced ? 0 : 0.01);
-          updateStreaks();
-        },
-        onComplete: resolve
-      });
-    });
-    warpAmount = 0;
-    streakLines.material.opacity = 0;
-    camera.fov = 55;
-    camera.updateProjectionMatrix();
-    camera.up.set(0, 1, 0);
+  async function flyTo(pos) {
+    const token = ++motion;
+    mode = "fly";
+    gsap.killTweensOf(camera.position);
+    const back = camera.position.clone().add(camera.position.clone().sub(homeTarget).normalize().multiplyScalar(Math.max(18, distance * 0.9)));
+    const backOk = await tweenCamera(back, homeTarget, reduced ? 0.05 : 0.7);
+    if (!backOk || token !== motion) return false;
+    rush = 1;
+    const arrive = poseFor(pos);
+    const ok = await tweenCamera(arrive, pos, reduced ? 0.08 : 3.25);
+    rush = 0;
+    bgPos.set(bgBase);
+    bgPoints.geometry.attributes.position.needsUpdate = true;
+    if (!ok || token !== motion) return false;
+    mode = "verse";
+    return true;
   }
 
-  const awhamCenter = awhamPoints.reduce((acc, p) => acc.add(p), new THREE.Vector3()).multiplyScalar(awhamPoints.length ? 1 / awhamPoints.length : 0);
-
-  let logoReady = false;
-  function setLogo(image) {
-    const sampled = sampleLogo(image, logoCount);
-    logoPos.set(sampled.positions);
-    logoPhase.set(sampled.phases);
-    logoGeo.attributes.position.needsUpdate = true;
-    logoGeo.attributes.phase.needsUpdate = true;
-    logoReady = true;
+  function snapHome() {
+    motion += 1;
+    gsap.killTweensOf(camera.position);
+    rush = 0;
+    suck = 0;
+    hole.visible = false;
+    restoreHomes();
+    seriesCloud.pts.material.opacity = 1;
+    soloCloud.pts.material.opacity = 1;
+    bgPoints.material.opacity = 0.9;
+    logoMat.opacity = 1;
+    logoPoints.scale.setScalar(0.42);
+    nebula.material.uniforms.uOpacity.value = 1;
+    lineGroup.visible = true;
+    mode = "home";
+    applyHome();
   }
 
-  function setSearch(ids) {
-    const allow = ids ? new Set(ids) : null;
-    stars.forEach((star, i) => {
-      const color = !allow || allow.has(star.id) ? star.baseColor : star.baseColor.clone().multiplyScalar(0.15);
-      vColor[i * 3] = color.r;
-      vColor[i * 3 + 1] = color.g;
-      vColor[i * 3 + 2] = color.b;
-    });
-    vGeo.attributes.color.needsUpdate = true;
+  function showField(opacity) {
+    seriesCloud.pts.material.opacity = opacity;
+    soloCloud.pts.material.opacity = opacity;
+    bgPoints.material.opacity = opacity * 0.9;
+    lineGroup.visible = opacity > 0.4;
   }
 
-  function highlightSeries(seriesId, upto) {
-    lineGroup.children.forEach((mesh) => {
-      if (!mesh.userData.seriesId) return;
-    if (!seriesId) {
-      mesh.material.opacity = 0.38;
+  async function runRebirth() {
+    const token = ++motion;
+    mode = "boot";
+    restoreHomes();
+    showField(0);
+    logoMat.opacity = 0;
+    nebula.material.uniforms.uOpacity.value = 0;
+    lineGroup.visible = false;
+    hole.visible = false;
+    applyHome();
+    if (reduced) {
+      snapHome();
       return;
     }
-    const on = mesh.userData.seriesId === seriesId && mesh.userData.index < upto;
-    mesh.material.opacity = on ? 0.95 : mesh.userData.seriesId === seriesId ? 0.3 : 0.16;
-    });
+    const right = new THREE.Vector3(16, 2, -36);
+    const left = new THREE.Vector3(-16, 1, -36);
+    const birth = new THREE.Points(
+      new THREE.BufferGeometry().setFromPoints([right, left]),
+      new THREE.PointsMaterial({ map: soloSprite, color: 0xfff6dd, size: 0.2, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })
+    );
+    scene.add(birth);
+    birth.geometry.setDrawRange(0, 1);
+    birth.material.size = 1.5;
+    await new Promise((resolve) => gsap.to(birth.material, { opacity: 1, duration: 0.45, onComplete: resolve }));
+    await new Promise((r) => setTimeout(r, 420));
+    birth.geometry.setDrawRange(0, 2);
+    await new Promise((r) => setTimeout(r, 420));
+    const steps = 18;
+    for (let s = 1; s <= steps; s += 1) {
+      if (token !== motion) { scene.remove(birth); return; }
+      bgPoints.material.opacity = (s / steps) * 0.55;
+      await new Promise((r) => setTimeout(r, 70));
+    }
+    const gather = { k: 0 };
+    await new Promise((resolve) => gsap.to(gather, {
+      k: 1, duration: 1.15, onUpdate() {
+        for (let i = 0; i < bgCount; i += 1) {
+          bgPos[i * 3] = bgBase[i * 3] * (1 - gather.k);
+          bgPos[i * 3 + 1] = bgBase[i * 3 + 1] * (1 - gather.k);
+          bgPos[i * 3 + 2] = THREE.MathUtils.lerp(bgBase[i * 3 + 2], homeTarget.z, gather.k);
+        }
+        bgPoints.geometry.attributes.position.needsUpdate = true;
+      },
+      onComplete: resolve
+    }));
+    await new Promise((resolve) => gsap.to(nebula.material.uniforms.uOpacity, { value: 1, duration: 1.3, onComplete: resolve }));
+    onBasmala(true);
+    await new Promise((r) => setTimeout(r, 1600));
+    if (token !== motion) { onBasmala(false); scene.remove(birth); return; }
+    onBasmala(false);
+    scene.remove(birth);
+    birth.geometry.dispose();
+    seriesList.forEach((star) => star.position.copy(homeTarget));
+    soloList.forEach((star) => star.position.copy(homeTarget));
+    writeCloud(seriesCloud);
+    writeCloud(soloCloud);
+    seriesCloud.pts.material.opacity = 1;
+    soloCloud.pts.material.opacity = 1;
+    const spread = { k: 0 };
+    lineGroup.visible = true;
+    await new Promise((resolve) => gsap.to(spread, {
+      k: 1, duration: 1.35, ease: "power2.out",
+      onUpdate() {
+        stars.forEach((star) => star.position.lerpVectors(homeTarget, star.home, spread.k));
+        writeCloud(seriesCloud);
+        writeCloud(soloCloud);
+        syncPick();
+      },
+      onComplete: resolve
+    }));
+    bgPos.set(bgBase);
+    bgPoints.geometry.attributes.position.needsUpdate = true;
+    bgPoints.material.opacity = 0.9;
+    logoPoints.scale.setScalar(1.3);
+    await new Promise((resolve) => gsap.to(logoMat, { opacity: 1, duration: 0.45, onComplete: resolve }));
+    await new Promise((resolve) => gsap.to(logoPoints.scale, { x: 0.42, y: 0.42, z: 0.42, duration: 0.7, onComplete: resolve }));
+    if (token !== motion) return;
+    mode = "home";
+    applyHome();
   }
 
-  async function showScene(type) {
-    if (type === sceneType) return;
-    if (activeScene) await activeScene.exit();
-    activeScene = null;
-    journey.clear();
-    sceneType = type || null;
-    if (!type) return;
-    activeScene = mountScene(type, journey, reduced);
-  }
-
-  function anchorScene(pos) {
-    journey.position.copy(pos);
+  async function blackHole() {
+    const token = ++motion;
+    mode = "black";
+    hole.visible = true;
+    hole.scale.setScalar(0.2);
+    gsap.to(hole.scale, { x: 1.8, y: 1.8, z: 1.8, duration: reduced ? 0.2 : 5, ease: "power1.in" });
+    const state = { k: 0 };
+    await new Promise((resolve) => gsap.to(state, {
+      k: 1,
+      duration: reduced ? 0.25 : 5,
+      ease: "power2.in",
+      onUpdate() {
+        suck = state.k;
+        hole.getWorldPosition(tmp);
+        stars.forEach((star) => star.position.lerp(tmp, 0.04 + state.k * 0.2));
+        writeCloud(seriesCloud);
+        writeCloud(soloCloud);
+        for (let i = 0; i < bgCount; i += 1) {
+          bgPos[i * 3] = THREE.MathUtils.lerp(bgBase[i * 3], tmp.x, state.k);
+          bgPos[i * 3 + 1] = THREE.MathUtils.lerp(bgBase[i * 3 + 1], tmp.y, state.k);
+          bgPos[i * 3 + 2] = THREE.MathUtils.lerp(bgBase[i * 3 + 2], tmp.z, state.k);
+        }
+        bgPoints.geometry.attributes.position.needsUpdate = true;
+        nebula.material.uniforms.uOpacity.value = 1 - state.k;
+        logoMat.opacity = 1 - state.k;
+      },
+      onComplete: resolve
+    }));
+    if (token !== motion) return false;
+    return true;
   }
 
   resize();
   applyHome();
-
-  const clock = new THREE.Clock();
   renderer.setAnimationLoop(() => {
-    if (!running || document.hidden) return;
+    if (document.hidden) return;
     const t = clock.getElapsedTime();
-    yaw.value += (yaw.target - yaw.value) * (reduced ? 1 : 0.06);
-    tilt.x += (tilt.tx - tilt.x) * 0.08;
-    tilt.y += (tilt.ty - tilt.y) * 0.08;
-    if (mode.value === "home") applyHome();
-    bgMat.opacity = 0.55 + Math.sin(t * 0.6) * 0.08;
-    if (logoReady) {
-      const phases = logoGeo.attributes.phase.array;
-      const positions = logoGeo.attributes.position.array;
-      for (let i = 0; i < logoCount; i += 1) {
-        const base = sampledBase(i);
-        positions[i * 3 + 2] = base + Math.sin(t * 2.2 + phases[i]) * 0.03;
-      }
-      logoGeo.attributes.position.needsUpdate = true;
+    nebula.material.uniforms.uTime.value = t;
+    if (mode === "home") applyHome();
+    if (soloCloud.pts.material.opacity > 0) {
+      soloCloud.pts.material.size = (mobile ? 1.55 : 2.05) * (0.82 + 0.18 * Math.sin(t * 2.3));
     }
-    if (activeScene) activeScene.update(t);
-    if (warpAmount > 0) updateStreaks();
+    if (hole.visible) holeRing.rotation.z = t * 1.4;
+    if (rush > 0) {
+      const forward = new THREE.Vector3();
+      camera.getWorldDirection(forward);
+      for (let i = 0; i < bgCount; i += 1) {
+        const speed = 6 + (i % 9);
+        bgPos[i * 3] = bgBase[i * 3] - forward.x * rush * speed;
+        bgPos[i * 3 + 1] = bgBase[i * 3 + 1] - forward.y * rush * speed;
+        bgPos[i * 3 + 2] = bgBase[i * 3 + 2] - forward.z * rush * speed;
+      }
+      bgPoints.geometry.attributes.position.needsUpdate = true;
+    }
+    meteorTimer -= 1 / 60;
+    if (meteorTimer <= 0) {
+      spawnMeteor();
+      meteorTimer = 4 + Math.random() * 6;
+    }
+    for (let i = meteors.length - 1; i >= 0; i -= 1) {
+      const m = meteors[i];
+      m.life += 0.016;
+      if (suck > 0) {
+        hole.getWorldPosition(tmp);
+        m.vel.lerp(tmp.clone().sub(m.start).normalize().multiplyScalar(30), suck);
+      }
+      if (m.life > 2.4) {
+        meteorGroup.remove(m.pts);
+        m.pts.geometry.dispose();
+        m.pts.material.dispose();
+        meteors.splice(i, 1);
+        continue;
+      }
+      for (let k = 0; k < m.count; k += 1) {
+        const along = m.life * 18 - k * 0.7;
+        m.arr[k * 3] = m.start.x + m.vel.x * along * 0.08;
+        m.arr[k * 3 + 1] = m.start.y + m.vel.y * along * 0.08;
+        m.arr[k * 3 + 2] = m.start.z + m.vel.z * along * 0.08;
+      }
+      m.pts.geometry.attributes.position.needsUpdate = true;
+      m.pts.material.opacity = m.life < 1.8 ? 0.9 : 0.9 * (1 - (m.life - 1.8) / 0.6);
+    }
     renderer.render(scene, camera);
   });
 
-  const logoBaseZ = new Float32Array(logoCount);
-  function sampledBase(i) { return logoBaseZ[i]; }
-  const origUpdate = logoGeo.attributes.position.needsUpdate;
-  void origUpdate;
+  const awhamCenter = awhamPoints.reduce((acc, p) => acc.add(p), new THREE.Vector3()).multiplyScalar(awhamPoints.length ? 1 / awhamPoints.length : 0);
 
   return {
     stars,
     awhamCenter,
     resize,
-    setLook(nx, ny) {
-      if (mode.value !== "home") {
-        tilt.tx = ny * 0.35;
-        tilt.ty = nx * 0.35;
-        return;
-      }
-      yaw.target = THREE.MathUtils.clamp(nx, -1, 1) * (Math.PI / 2);
-      tilt.tx = ny * 0.8;
-      tilt.ty = nx * 0.25;
+    drag(dx, dy) {
+      if (mode !== "home") return;
+      yaw -= dx * 0.0052;
+      pitch = THREE.MathUtils.clamp(pitch + dy * 0.0032, -0.55, 0.55);
     },
-    tilt() { return { x: tilt.x, y: tilt.y }; },
-    setLogo(image) {
-      const sampled = sampleLogo(image, logoCount);
-      logoPos.set(sampled.positions);
-      logoPhase.set(sampled.phases);
-      for (let i = 0; i < logoCount; i += 1) logoBaseZ[i] = sampled.positions[i * 3 + 2];
-      logoGeo.attributes.position.needsUpdate = true;
-      logoReady = true;
+    zoomBy(amount) {
+      if (mode !== "home" && mode !== "verse") return;
+      distance = THREE.MathUtils.clamp(distance * amount, 14, 80);
+      if (mode === "home") applyHome();
     },
-    async intro() {
-      logoMat.opacity = 0;
-      logoPoints.scale.setScalar(reduced ? 0.42 : 2.8);
-      await new Promise((resolve) => {
-        gsap.to(logoMat, { opacity: 1, duration: reduced ? 0.15 : 0.45, onComplete: resolve });
-      });
-      if (reduced) {
-        logoPoints.scale.setScalar(0.42);
-        gsap.to(vMat, { opacity: 1, duration: 0.25 });
-        return;
-      }
-      await new Promise((resolve) => {
-        gsap.to(logoPoints.scale, {
-          x: 1.15,
-          y: 1.15,
-          z: 1.15,
-          duration: 0.55,
-          ease: "power2.inOut",
-          onComplete: resolve
-        });
-      });
-      await new Promise((resolve) => {
-        gsap.to(logoPoints.scale, {
-          x: 0.42,
-          y: 0.42,
-          z: 0.42,
-          duration: 0.95,
-          ease: "power2.inOut",
-          onComplete: resolve
-        });
-      });
-      gsap.to(vMat, { opacity: 1, duration: 0.7 });
+    setGyro(gamma, beta) {
+      if (mode !== "home") return;
+      yaw = THREE.MathUtils.clamp(gamma / 38, -1.35, 1.35);
+      pitch = THREE.MathUtils.clamp((beta - 42) / 55, -0.5, 0.45);
     },
-    pickAt,
     project,
     projectVec,
-    async openAt(pos) {
-      anchorScene(pos);
-      await warp();
-      mode.value = "verse";
-      const pose = poseFor(pos);
-      camera.position.set(pose.x, pose.y, pose.z);
-      look.set(pose.lx, pose.ly, pose.lz);
-      camera.lookAt(look);
-      vMat.opacity = 0.35;
-      bgMat.opacity = 0.45;
-      gsap.to(logoMat, { opacity: 0, duration: 0.25 });
+    pickAt,
+    setBasmala(fn) { onBasmala = fn; },
+    setLogo(image) {
+      logoPos.set(sampleLogo(image, logoCount));
+      logoGeo.attributes.position.needsUpdate = true;
     },
-    async glideTo(pos) {
-      mode.value = "verse";
-      anchorScene(pos);
-      const pose = poseFor(pos);
-      await moveCamera(pose, 0.8);
-    },
-    async returnHome() {
-      if (activeScene) {
-        const leaving = activeScene;
-      activeScene = null;
-      sceneType = null;
-      await leaving.exit();
-      }
-      journey.clear();
-      mode.value = "warp";
-      if (!reduced) await warp();
-      mode.value = "home";
-      applyHome();
-      gsap.to(vMat, { opacity: 1, duration: 0.4 });
-      gsap.to(bgMat, { opacity: 0.85, duration: 0.4 });
-      gsap.to(logoMat, { opacity: 1, duration: 0.4 });
-      highlightSeries(null, 0);
-    },
-    async showScene(type) {
-      await showScene(type);
-    },
-    highlightSeries,
-    setSearch,
-    mode: () => mode.value
+    flyTo,
+    snapHome,
+    runRebirth,
+    blackHole,
+    mode: () => mode,
+    ready() { mode = "home"; applyHome(); }
   };
 }

@@ -59,6 +59,23 @@ function shownTafsir(verse) {
   return verse.tafsir || "";
 }
 
+function ayahNumbers(ayah) {
+  if (typeof ayah === "number") return [ayah];
+  const parts = String(ayah).split("-").map((part) => Number(part));
+  if (!Number.isFinite(parts[0])) return [];
+  if (!Number.isFinite(parts[1])) return [parts[0]];
+  const list = [];
+  for (let n = parts[0]; n <= parts[1]; n += 1) list.push(n);
+  return list;
+}
+
+function sudaisUrls(surah, ayah) {
+  return ayahNumbers(ayah).map((n) => {
+    const file = `${String(surah).padStart(3, "0")}${String(n).padStart(3, "0")}.mp3`;
+    return `https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/${file}`;
+  });
+}
+
 function tokenize(text) {
   const tokens = [];
   const re = /(\s+)|(\S+)/g;
@@ -81,7 +98,6 @@ fs.mkdirSync(path.join(DIST, "assets", "fonts"), { recursive: true });
 const verses = readJson("verses.json");
 const series = readJson("series.json");
 const meanings = readJson("word-meanings.json");
-const scenes = readJson("scenes.json");
 const byId = new Map(verses.map((verse) => [verse.id, verse]));
 if (verses.length !== 121) throw new Error(`expected 121 verses, got ${verses.length}`);
 if (series.length !== 28) throw new Error(`expected 28 series, got ${series.length}`);
@@ -102,6 +118,7 @@ const data = {
       tafsir,
       lang: verse.tafsir_lang === "ur" ? "ur" : "ar",
       seriesId: verse.series || null,
+      audio: sudaisUrls(verse.surah_number, verse.ayah),
       search: fold([verse.surah_name, verse.surah_name_en, verse.ayah, verse.verse_uthmani, tafsir].join(" "))
     };
   }),
@@ -115,8 +132,7 @@ const data = {
     ayahRange: item.ayah_range,
     entries: item.entries
   })),
-  meanings,
-  scenes
+  meanings
 };
 
 for (const item of data.series) {
@@ -189,9 +205,21 @@ const html = `<!DOCTYPE html>
     <p class="pv-verse" id="pv-verse"></p>
     <p class="pv-meta" id="pv-meta"></p>
   </div>
+  <button type="button" id="logo-hit" hidden aria-label="تَفَسَر"></button>
   <p id="awham" hidden>أوهام لغوية</p>
+  <aside id="panel" hidden>
+    <h2 id="panel-title"></h2>
+    <p id="panel-meta"></p>
+    <svg id="panel-svg" viewBox="0 0 228 260"></svg>
+  </aside>
+  <div id="basmala" hidden>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+  <div id="finale" hidden>
+    <p>صدق الله العظيم</p>
+    <p>جزاك الله خيراً</p>
+  </div>
+  <button type="button" id="back" hidden>رجوع</button>
   <div id="verse" hidden>
-    <button type="button" id="back">رجوع</button>
+    <button type="button" id="play">تلاوة السديس</button>
     <div class="verse-tilt" id="tilt">
       <p class="eyebrow" id="eyebrow" hidden>أوهام لغوية</p>
       <p class="meta" id="meta"></p>

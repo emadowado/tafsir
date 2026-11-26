@@ -23,6 +23,14 @@ const searchForm = document.getElementById("search");
 const searchInput = document.getElementById("q");
 const awhamLabel = document.getElementById("awham");
 const gyroBtn = document.getElementById("gyro");
+const panel = document.getElementById("panel");
+const panelTitle = document.getElementById("panel-title");
+const panelMeta = document.getElementById("panel-meta");
+const panelSvg = document.getElementById("panel-svg");
+const playBtn = document.getElementById("play");
+const finale = document.getElementById("finale");
+const basmala = document.getElementById("basmala");
+const logoHit = document.getElementById("logo-hit");
 const fx = document.getElementById("fx");
 const fxCtx = fx.getContext("2d");
 
@@ -64,16 +72,13 @@ let hovered = null;
 let touchStar = null;
 let shattered = null;
 const particles = [];
-let lookX = 0;
-let lookY = 0;
 let gyroOn = false;
+let introDone = false;
+let introStarted = 0;
+let finaleBusy = false;
 
 function seriesOf(verse) {
   return verse.seriesId ? seriesById[verse.seriesId] : null;
-}
-
-function sceneFor(verse) {
-  return data.scenes[verse.id] || (verse.seriesId && data.scenes[verse.seriesId]) || null;
 }
 
 function meaningFor(verse, token) {
@@ -170,6 +175,7 @@ function showVerse(verse, series, index) {
   renderTafsir(verse);
   hintEl.textContent = series && series.entries.length > 1 ? "مرّر للنزول على خط الكوكبة" : "";
   verseLayer.hidden = false;
+  backBtn.hidden = false;
   document.body.classList.add("in-verse");
   searchForm.hidden = true;
   hidePreview();
@@ -240,20 +246,147 @@ function reassemble() {
   meaningEl.hidden = true;
 }
 
+let audioCtx = null;
+let audioStop = null;
+function stopAudio() {
+  if (audioStop) audioStop();
+  audioStop = null;
+  playBtn.classList.remove("is-on");
+}
+function audioGraph() {
+  if (audioCtx) return audioCtx;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  audioCtx = new Ctx();
+  const delay = audioCtx.createDelay(1);
+  delay.delayTime.value = 0.17;
+  const feedback = audioCtx.createGain();
+  feedback.gain.value = 0.22;
+  const wet = audioCtx.createGain();
+  wet.gain.value = 0.18;
+  delay.connect(feedback);
+  feedback.connect(delay);
+  delay.connect(wet);
+  wet.connect(audioCtx.destination);
+  const dry = audioCtx.createGain();
+  dry.gain.value = 0.92;
+  dry.connect(audioCtx.destination);
+  audioCtx._bus = audioCtx.createGain();
+  audioCtx._bus.connect(dry);
+  audioCtx._bus.connect(delay);
+  return audioCtx;
+}
+function playBuffer(buffer) {
+  const ctx = audioGraph();
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.connect(ctx._bus);
+  source.start();
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+    source.onended = finish;
+    audioStop = () => {
+      try { source.stop(); } catch { /* already stopped */ }
+      finish();
+    };
+  });
+}
+async function playRecitation(verse) {
+  stopAudio();
+  if (!verse.audio || !verse.audio.length) return;
+  const ctx = audioGraph();
+  if (ctx.state === "suspended") await ctx.resume();
+  playBtn.classList.add("is-on");
+  for (const url of verse.audio) {
+    if (!playBtn.classList.contains("is-on")) return;
+    try {
+      const raw = await fetch(url).then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        return res.arrayBuffer();
+      });
+      const buffer = await ctx.decodeAudioData(raw.slice(0));
+      if (!playBtn.classList.contains("is-on")) return;
+      await playBuffer(buffer);
+    } catch {
+      break;
+    }
+  }
+  playBtn.classList.remove("is-on");
+}
+
+function closePanel() {
+  panel.hidden = true;
+  if (mode === "home") backBtn.hidden = true;
+  document.body.classList.remove("has-panel");
+}
+
+function openPanel(series) {
+  panelTitle.textContent = series.title;
+  panelMeta.textContent = series.kind === "awham"
+    ? `أوهام لغوية · سورة ${series.surahName}`
+    : `سورة ${series.surahName}`;
+  const members = series.entries.map((id) => universe.stars.find((star) => star.id === id)).filter(Boolean);
+  let minX = Infinity; let maxX = -Infinity; let minY = Infinity; let maxY = -Infinity;
+  members.forEach((star) => {
+    minX = Math.min(minX, star.home.x); maxX = Math.max(maxX, star.home.x);
+    minY = Math.min(minY, star.home.y); maxY = Math.max(maxY, star.home.y);
+  });
+  const spanX = Math.max(0.001, maxX - minX);
+  const spanY = Math.max(0.001, maxY - minY);
+  panelSvg.replaceChildren();
+  const ns = "http://www.w3.org/2000/svg";
+  if (members.length > 1) {
+    const line = document.createElementNS(ns, "polyline");
+    line.setAttribute("points", members.map((star) => {
+      const x = 24 + ((star.home.x - minX) / spanX) * 180;
+      const y = 220 - ((star.home.y - minY) / spanY) * 180;
+      return `${x},${y}`;
+    }).join(" "));
+    line.setAttribute("class", "diagram-line");
+    panelSvg.append(line);
+  }
+  members.forEach((star) => {
+    const x = members.length === 1 ? 114 : 24 + ((star.home.x - minX) / spanX) * 180;
+    const y = members.length === 1 ? 120 : 220 - ((star.home.y - minY) / spanY) * 180;
+    const node = document.createElementNS(ns, "circle");
+    node.setAttribute("cx", x);
+    node.setAttribute("cy", y);
+    node.setAttribute("r", "9");
+    node.setAttribute("class", "diagram-star");
+    node.addEventListener("click", (event) => {
+      event.stopPropagation();
+      closePanel();
+      enterStar(star.id);
+    });
+    panelSvg.append(node);
+  });
+  panel.hidden = false;
+  backBtn.hidden = false;
+  document.body.classList.add("has-panel");
+  mode = "home";
+}
+
 async function enterStar(id, { push = true } = {}) {
   const verse = byId[id];
-  if (!verse) return;
+  if (!verse || !introDone) return;
   const series = seriesOf(verse);
   const index = series ? Math.max(0, series.entries.indexOf(verse.id)) : 0;
   const star = universe.stars.find((item) => item.id === verse.id);
   if (!star) return;
+  closePanel();
+  hidePreview();
+  stopAudio();
+  logoHit.hidden = true;
   if (push) {
     const hash = series ? `#/series/${series.id}/${index}` : `#/verse/${verse.id}`;
     if (location.hash !== hash) history.pushState({ id: verse.id }, "", hash);
   }
-  await universe.openAt(star.position);
-  if (series) universe.highlightSeries(series.id, index);
-  await universe.showScene(sceneFor(verse));
+  const arrived = await universe.flyTo(star.position);
+  if (!arrived) return;
   showVerse(verse, series, index);
   seriesIndex = index;
   mode = series ? "series" : "verse";
@@ -265,25 +398,24 @@ async function stepSeries(delta) {
   if (!series || series.entries.length < 2) return;
   const next = seriesIndex + delta;
   if (next < 0 || next >= series.entries.length) return;
-  seriesIndex = next;
-  const verse = byId[series.entries[next]];
-  const star = universe.stars.find((item) => item.id === verse.id);
-  reassemble();
-  await universe.glideTo(star.position);
-  universe.highlightSeries(series.id, seriesIndex);
-  await universe.showScene(sceneFor(verse));
-  showVerse(verse, series, seriesIndex);
-  history.replaceState({ id: verse.id }, "", `#/series/${series.id}/${seriesIndex}`);
+  await enterStar(series.entries[next], { push: false });
+  history.replaceState({ id: series.entries[next] }, "", `#/series/${series.id}/${next}`);
 }
 
-async function goHome({ pop = false } = {}) {
-  if (mode === "home") return;
+function goHome({ pop = false } = {}) {
+  stopAudio();
   reassemble();
+  closePanel();
   verseLayer.hidden = true;
+  backBtn.hidden = true;
   document.body.classList.remove("in-verse");
+  finale.hidden = true;
+  basmala.hidden = true;
+  universe.snapHome();
   mode = "home";
   current = null;
-  await universe.returnHome();
+  touchStar = null;
+  if (introDone) logoHit.hidden = false;
   if (!pop && location.hash) history.pushState({}, "", `${BASE}/`);
 }
 
@@ -301,29 +433,26 @@ function parseHash() {
 }
 
 function applyLook() {
-  universe.setLook(lookX, lookY);
-  if (mode !== "home") {
-    const tiltNow = universe.tilt();
-    tiltEl.style.transform = `rotateY(${tiltNow.y * -8}deg) rotateX(${tiltNow.x * 6}deg)`;
-  } else {
-    tiltEl.style.transform = "none";
-  }
-  if (awhamLabel && universe.awhamCenter) {
+  if (awhamLabel && universe.awhamCenter && mode === "home" && introDone) {
     const pos = universe.projectVec(universe.awhamCenter);
-    const visible = mode === "home" && pos && !pos.behind && pos.x > 0 && pos.x < window.innerWidth && pos.y > 0 && pos.y < window.innerHeight;
+    const visible = pos && !pos.behind && pos.x > 0 && pos.x < window.innerWidth && pos.y > 0 && pos.y < window.innerHeight;
     awhamLabel.hidden = !visible;
     if (visible) {
       awhamLabel.style.left = `${pos.x}px`;
-      awhamLabel.style.top = `${pos.y - 36}px`;
+      awhamLabel.style.top = `${pos.y - 28}px`;
     }
-  }
+  } else if (awhamLabel) awhamLabel.hidden = true;
+}
+
+function activateStar(star) {
+  const series = seriesById[star.seriesId];
+  if (series) openPanel(series);
+  else enterStar(star.id);
 }
 
 canvas.addEventListener("pointermove", (event) => {
-  if (event.pointerType !== "mouse") return;
-  lookX = (event.clientX / window.innerWidth) * 2 - 1;
-  lookY = (event.clientY / window.innerHeight) * 2 - 1;
-  if (mode !== "home") return;
+  if (!introDone || mode !== "home") return;
+  if (drag && event.pointerType === "mouse") return;
   const star = universe.pickAt(event.clientX, event.clientY);
   if (!star) {
     hidePreview();
@@ -337,70 +466,136 @@ canvas.addEventListener("pointermove", (event) => {
 });
 
 let drag = null;
+let suppressClick = false;
+const pointers = new Map();
 canvas.addEventListener("pointerdown", (event) => {
-  drag = { x: event.clientX, y: event.clientY, lx: lookX, ly: lookY, moved: false, pointer: event.pointerType };
+  if (!introDone) {
+    if (performance.now() - introStarted > 1200) skipIntro();
+    return;
+  }
+  canvas.setPointerCapture(event.pointerId);
+  pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  drag = { x: event.clientX, y: event.clientY, moved: false, pointer: event.pointerType, pinch: 0 };
 });
 window.addEventListener("pointermove", (event) => {
-  if (!drag || drag.pointer === "mouse") return;
-  const dx = event.clientX - drag.x;
-  const dy = event.clientY - drag.y;
-  if (Math.hypot(dx, dy) > 8) drag.moved = true;
-  if (mode === "series" && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 28) return;
-  lookX = Math.max(-1, Math.min(1, drag.lx + dx / 180));
-  lookY = Math.max(-1, Math.min(1, drag.ly + dy / 220));
+  if (!pointers.has(event.pointerId)) return;
+  const prev = pointers.get(event.pointerId);
+  const dx = event.clientX - prev.x;
+  const dy = event.clientY - prev.y;
+  pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (pointers.size === 2) {
+    const pts = [...pointers.values()];
+    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    if (drag && drag.pinch) universe.zoomBy(dist / drag.pinch);
+    if (drag) drag.pinch = dist;
+    drag.moved = true;
+    return;
+  }
+  if (!drag) return;
+  if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 6) drag.moved = true;
+  if (mode === "home") universe.drag(dx, dy);
 });
 window.addEventListener("pointerup", async (event) => {
+  pointers.delete(event.pointerId);
   if (!drag) return;
   const info = drag;
-  drag = null;
-  if (info.pointer === "mouse") return;
-  if (info.moved) {
-    if (mode === "series" && Math.abs(event.clientY - info.y) > 48 && Math.abs(event.clientY - info.y) > Math.abs(event.clientX - info.x)) {
-      await stepSeries(event.clientY - info.y > 0 ? -1 : 1);
+  if (pointers.size === 0) drag = null;
+  if (info.moved && info.pointer === "mouse") suppressClick = true;
+  if (!info.moved && info.pointer !== "mouse") {
+    const star = universe.pickAt(event.clientX, event.clientY);
+    if (!star) {
+      hidePreview();
+      touchStar = null;
+      if (mode !== "home" || !panel.hidden) goHome();
+      return;
     }
-    return;
-  }
-  const star = universe.pickAt(event.clientX, event.clientY);
-  if (!star) {
-    hidePreview();
+    if (touchStar !== star.id) {
+      touchStar = star.id;
+      const at = universe.project(star.id);
+      if (at) showPreview(star, at.x, at.y);
+      return;
+    }
     touchStar = null;
+    activateStar(star);
     return;
   }
-  if (touchStar !== star.id) {
-    touchStar = star.id;
-    const at = universe.project(star.id);
-    if (at) showPreview(star, at.x, at.y);
-    return;
+  if (info.moved && info.pointer !== "mouse" && mode === "series") {
+    const dy = event.clientY - info.y;
+    if (Math.abs(dy) > 56) stepSeries(dy > 0 ? -1 : 1);
   }
-  touchStar = null;
-  await enterStar(star.id);
 });
 
-canvas.addEventListener("click", async (event) => {
+canvas.addEventListener("click", (event) => {
+  if (suppressClick) { suppressClick = false; return; }
+  if (!introDone) return;
   if (event.pointerType && event.pointerType !== "mouse") return;
-  if (mode !== "home") return;
   const star = universe.pickAt(event.clientX, event.clientY);
-  if (star) await enterStar(star.id);
+  if (star && mode === "home") {
+    activateStar(star);
+    return;
+  }
+  if (!star && (mode !== "home" || !panel.hidden)) goHome();
 });
 
 window.addEventListener("wheel", (event) => {
-  if (mode !== "series") return;
-  event.preventDefault();
-  if (wheelLock) return;
-  wheelLock = true;
-  stepSeries(event.deltaY > 0 ? 1 : -1).finally(() => {
-    setTimeout(() => { wheelLock = false; }, 450);
-  });
+  if (!introDone) return;
+  if (event.shiftKey && mode === "series") {
+    event.preventDefault();
+    if (wheelLock) return;
+    wheelLock = true;
+    stepSeries(event.deltaY > 0 ? 1 : -1).finally(() => {
+      setTimeout(() => { wheelLock = false; }, 500);
+    });
+    return;
+  }
+  if (mode === "home" || mode === "verse" || mode === "series") {
+    universe.zoomBy(event.deltaY > 0 ? 1.06 : 0.94);
+  }
 }, { passive: false });
 let wheelLock = false;
 
-backBtn.addEventListener("click", () => {
-  if (shattered) {
-    reassemble();
-    return;
-  }
-  history.back();
+backBtn.addEventListener("click", (event) => {
+  event.stopPropagation();
+  goHome();
 });
+playBtn.addEventListener("click", (event) => {
+  event.stopPropagation();
+  if (!current) return;
+  if (playBtn.classList.contains("is-on")) stopAudio();
+  else playRecitation(current);
+});
+logoHit.addEventListener("click", async (event) => {
+  event.stopPropagation();
+  if (!introDone || mode !== "home" || finaleBusy) return;
+  finaleBusy = true;
+  closePanel();
+  hidePreview();
+  logoHit.hidden = true;
+  const swallowed = await universe.blackHole();
+  if (!swallowed) { finaleBusy = false; logoHit.hidden = false; return; }
+  finale.hidden = false;
+  await new Promise((resolve) => setTimeout(resolve, reduced ? 400 : 2200));
+  finale.hidden = true;
+  document.body.classList.add("blackout");
+  await new Promise((resolve) => setTimeout(resolve, reduced ? 200 : 700));
+  document.body.classList.remove("blackout");
+  introStarted = performance.now();
+  introDone = false;
+  await universe.runRebirth();
+  introDone = true;
+  finaleBusy = false;
+  logoHit.hidden = false;
+});
+
+function skipIntro() {
+  if (introDone || performance.now() - introStarted < 1200) return;
+  basmala.hidden = true;
+  finale.hidden = true;
+  universe.snapHome();
+  introDone = true;
+  logoHit.hidden = false;
+}
+window.addEventListener("pointerdown", skipIntro);
 
 window.addEventListener("keydown", (event) => {
   if (event.key === "/" && document.activeElement !== searchInput) {
@@ -412,55 +607,38 @@ window.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     if (!searchForm.hidden) {
       searchForm.hidden = true;
-      universe.setSearch(null);
       return;
     }
-    if (shattered) {
-      reassemble();
-      return;
-    }
-    if (mode !== "home") history.back();
+    if (mode !== "home" || !panel.hidden || shattered) goHome();
   }
 });
 
-searchInput.addEventListener("input", () => {
-  const query = fold(searchInput.value);
-  if (!query) {
-    universe.setSearch(null);
-    return;
-  }
-  const hits = data.verses.filter((verse) => verse.search.includes(query)).map((verse) => verse.id);
-  universe.setSearch(hits);
-});
-
-searchForm.addEventListener("submit", async (event) => {
+searchInput.addEventListener("input", () => {});
+searchForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const query = fold(searchInput.value);
   const hit = data.verses.find((verse) => verse.search.includes(query));
   if (!hit) return;
   searchForm.hidden = true;
-  universe.setSearch(null);
-  if (mode !== "home") await goHome({ pop: true });
-  await enterStar(hit.id);
+  if (mode !== "home") goHome({ pop: true });
+  const series = seriesOf(hit);
+  if (series) openPanel(series);
+  else enterStar(hit.id);
 });
 
-window.addEventListener("popstate", async () => {
+window.addEventListener("popstate", () => {
   const id = parseHash();
   if (!id) {
-    if (mode !== "home") await goHome({ pop: true });
+    goHome({ pop: true });
     return;
   }
   if (current && current.id === id) return;
-  if (mode !== "home") await goHome({ pop: true });
-  await enterStar(id, { push: false });
+  enterStar(id, { push: false });
 });
 
 function enableGyro(event) {
-  if (!gyroOn) return;
-  const gamma = event.gamma || 0;
-  const beta = event.beta || 0;
-  lookX = Math.max(-1, Math.min(1, gamma / 35));
-  lookY = Math.max(-1, Math.min(1, (beta - 40) / 35));
+  if (!gyroOn || !introDone) return;
+  universe.setGyro(event.gamma || 0, event.beta || 0);
 }
 
 gyroBtn.addEventListener("click", async () => {
@@ -493,17 +671,17 @@ function frame() {
 }
 frame();
 
+universe.setBasmala((visible) => { basmala.hidden = !visible; });
 logo.addEventListener("load", async () => {
   universe.setLogo(logo);
-  if (!reduced) {
-    logo.style.opacity = "1";
-    await new Promise((resolve) => setTimeout(resolve, 700));
-  }
   logo.style.opacity = "0";
-  await universe.intro();
+  introStarted = performance.now();
+  await universe.runRebirth();
+  introDone = true;
+  logoHit.hidden = false;
   const id = parseHash();
   if (id) await enterStar(id, { push: false });
 });
 logo.src = `${BASE}/assets/logo-transparent.png`;
 
-window.__tafsir = { data, enterStar, byId };
+window.__tafsir = { data, enterStar, byId, goHome, openPanel: (id) => openPanel(seriesById[id]) };
