@@ -1,0 +1,2958 @@
+[
+ {
+  "id": "93-1",
+  "type": "secondary",
+  "surah_name": "الضحى",
+  "surah_name_uthmani": "الضُّحَىٰ",
+  "surah_name_en": "Ad-Dhuhaa",
+  "surah_number": 93,
+  "ayah": 1,
+  "verse_uthmani": "وَٱلضُّحَىٰ",
+  "verse_parts": [
+   {
+    "ayah": 1,
+    "text": "وَٱلضُّحَىٰ"
+   }
+  ],
+  "tafsir": "",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/93-1.webp",
+  "source_deck": "design1",
+  "source_page": [
+   1,
+   2
+  ],
+  "notes": "verse only, no tafsir on the design; page1 hero title والضحى; page2 cards row of 2-5"
+ },
+ {
+  "id": "93-2",
+  "type": "secondary",
+  "surah_name": "الضحى",
+  "surah_name_uthmani": "الضُّحَىٰ",
+  "surah_name_en": "Ad-Dhuhaa",
+  "surah_number": 93,
+  "ayah": 2,
+  "verse_uthmani": "وَٱلَّيْلِ إِذَا سَجَىٰ",
+  "verse_parts": [
+   {
+    "ayah": 2,
+    "text": "وَٱلَّيْلِ إِذَا سَجَىٰ"
+   }
+  ],
+  "tafsir": "أقسم الله بالليل إذا اشتد ظلامه",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/93-2.webp",
+  "source_deck": "design1",
+  "source_page": [
+   2
+  ],
+  "notes": ""
+ },
+ {
+  "id": "93-3",
+  "type": "secondary",
+  "surah_name": "الضحى",
+  "surah_name_uthmani": "الضُّحَىٰ",
+  "surah_name_en": "Ad-Dhuhaa",
+  "surah_number": 93,
+  "ayah": 3,
+  "verse_uthmani": "مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ",
+  "verse_parts": [
+   {
+    "ayah": 3,
+    "text": "مَا وَدَّعَكَ رَبُّكَ وَمَا قَلَىٰ"
+   }
+  ],
+  "tafsir": "لم يتركك ربك يا محمد ,نزلت رداً عندما لم ينزل الوحي بمحمد لـ3 ايام فقالوا المشركين أن الله ترك محمد",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/93-3.webp",
+  "source_deck": "design1",
+  "source_page": [
+   2
+  ],
+  "notes": ""
+ },
+ {
+  "id": "93-4",
+  "type": "secondary",
+  "surah_name": "الضحى",
+  "surah_name_uthmani": "الضُّحَىٰ",
+  "surah_name_en": "Ad-Dhuhaa",
+  "surah_number": 93,
+  "ayah": 4,
+  "verse_uthmani": "وَلَلْءَاخِرَةُ خَيْرٌۭ لَّكَ مِنَ ٱلْأُولَىٰ",
+  "verse_parts": [
+   {
+    "ayah": 4,
+    "text": "وَلَلْءَاخِرَةُ خَيْرٌۭ لَّكَ مِنَ ٱلْأُولَىٰ"
+   }
+  ],
+  "tafsir": "الاخرة خير من الدنيا يا محمد",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/93-4.webp",
+  "source_deck": "design1",
+  "source_page": [
+   2
+  ],
+  "notes": ""
+ },
+ {
+  "id": "93-5",
+  "type": "secondary",
+  "surah_name": "الضحى",
+  "surah_name_uthmani": "الضُّحَىٰ",
+  "surah_name_en": "Ad-Dhuhaa",
+  "surah_number": 93,
+  "ayah": 5,
+  "verse_uthmani": "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰٓ",
+  "verse_parts": [
+   {
+    "ayah": 5,
+    "text": "وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰٓ"
+   }
+  ],
+  "tafsir": "سيعطيك ربك حتى ترضى , والمقصود هنا الشفاعة , لكل نبي دعوة مستجابة لايردها الله وكل الأنبياء استخدموها في حياتهم إلا محمد تتحقق دعوته بشفاعته لأمته يوم القيامة",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/93-5.webp",
+  "source_deck": "design1",
+  "source_page": [
+   2
+  ],
+  "notes": ""
+ },
+ {
+  "id": "93-6",
+  "type": "secondary",
+  "surah_name": "الضحى",
+  "surah_name_uthmani": "الضُّحَىٰ",
+  "surah_name_en": "Ad-Dhuhaa",
+  "surah_number": 93,
+  "ayah": 6,
+  "verse_uthmani": "أَلَمْ يَجِدْكَ يَتِيمًۭا فَـَٔاوَىٰ",
+  "verse_parts": [
+   {
+    "ayah": 6,
+    "text": "أَلَمْ يَجِدْكَ يَتِيمًۭا فَـَٔاوَىٰ"
+   }
+  ],
+  "tafsir": "النبي كان يتيماً فأواه الله وحفظه بِمن يعتنون فيه",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/93-6.webp",
+  "source_deck": "design1",
+  "source_page": [
+   3
+  ],
+  "notes": "heading: عدد الله ثلاثة نِعم على محمد"
+ },
+ {
+  "id": "93-7",
+  "type": "secondary",
+  "surah_name": "الضحى",
+  "surah_name_uthmani": "الضُّحَىٰ",
+  "surah_name_en": "Ad-Dhuhaa",
+  "surah_number": 93,
+  "ayah": 7,
+  "verse_uthmani": "وَوَجَدَكَ ضَآلًّۭا فَهَدَىٰ",
+  "verse_parts": [
+   {
+    "ayah": 7,
+    "text": "وَوَجَدَكَ ضَآلًّۭا فَهَدَىٰ"
+   }
+  ],
+  "tafsir": "وجدك تائه عن معرفة الشريعة والدين فهداك إليه",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/93-7.webp",
+  "source_deck": "design1",
+  "source_page": [
+   3
+  ],
+  "notes": "heading: عدد الله ثلاثة نِعم على محمد"
+ },
+ {
+  "id": "93-8",
+  "type": "secondary",
+  "surah_name": "الضحى",
+  "surah_name_uthmani": "الضُّحَىٰ",
+  "surah_name_en": "Ad-Dhuhaa",
+  "surah_number": 93,
+  "ayah": 8,
+  "verse_uthmani": "وَوَجَدَكَ عَآئِلًۭا فَأَغْنَىٰ",
+  "verse_parts": [
+   {
+    "ayah": 8,
+    "text": "وَوَجَدَكَ عَآئِلًۭا فَأَغْنَىٰ"
+   }
+  ],
+  "tafsir": "وجدك فقيراً فأغناك",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/93-8.webp",
+  "source_deck": "design1",
+  "source_page": [
+   3
+  ],
+  "notes": "heading: عدد الله ثلاثة نِعم على محمد"
+ },
+ {
+  "id": "93-9",
+  "type": "secondary",
+  "surah_name": "الضحى",
+  "surah_name_uthmani": "الضُّحَىٰ",
+  "surah_name_en": "Ad-Dhuhaa",
+  "surah_number": 93,
+  "ayah": 9,
+  "verse_uthmani": "فَأَمَّا ٱلْيَتِيمَ فَلَا تَقْهَرْ",
+  "verse_parts": [
+   {
+    "ayah": 9,
+    "text": "فَأَمَّا ٱلْيَتِيمَ فَلَا تَقْهَرْ"
+   }
+  ],
+  "tafsir": "لا تحتقر اليتيم ولا تظلمه وتضيع ماله",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/93-9.webp",
+  "source_deck": "design1",
+  "source_page": [
+   4,
+   5,
+   33
+  ],
+  "notes": "heading: ثم أمره الله بثلاثة أوامر"
+ },
+ {
+  "id": "93-10",
+  "type": "secondary",
+  "surah_name": "الضحى",
+  "surah_name_uthmani": "الضُّحَىٰ",
+  "surah_name_en": "Ad-Dhuhaa",
+  "surah_number": 93,
+  "ayah": 10,
+  "verse_uthmani": "وَأَمَّا ٱلسَّآئِلَ فَلَا تَنْهَرْ",
+  "verse_parts": [
+   {
+    "ayah": 10,
+    "text": "وَأَمَّا ٱلسَّآئِلَ فَلَا تَنْهَرْ"
+   }
+  ],
+  "tafsir": "المحتاج , لا تزجره ولا تنهره , إما تعطيه أو رده رداً جميلا",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/93-10.webp",
+  "source_deck": "design1",
+  "source_page": [
+   4,
+   5,
+   33
+  ],
+  "notes": "heading: ثم أمره الله بثلاثة أوامر"
+ },
+ {
+  "id": "93-11",
+  "type": "secondary",
+  "surah_name": "الضحى",
+  "surah_name_uthmani": "الضُّحَىٰ",
+  "surah_name_en": "Ad-Dhuhaa",
+  "surah_number": 93,
+  "ayah": 11,
+  "verse_uthmani": "وَأَمَّا بِنِعْمَةِ رَبِّكَ فَحَدِّثْ",
+  "verse_parts": [
+   {
+    "ayah": 11,
+    "text": "وَأَمَّا بِنِعْمَةِ رَبِّكَ فَحَدِّثْ"
+   }
+  ],
+  "tafsir": "حدث الناس بفضل الله ونعمه عليك",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/93-11.webp",
+  "source_deck": "design1",
+  "source_page": [
+   4,
+   5,
+   33
+  ],
+  "notes": "heading: ثم أمره الله بثلاثة أوامر"
+ },
+ {
+  "id": "108-1",
+  "type": "main",
+  "surah_name": "الكوثر",
+  "surah_name_uthmani": "الكَوۡثَرِ",
+  "surah_name_en": "Al-Kawthar",
+  "surah_number": 108,
+  "ayah": 1,
+  "verse_uthmani": "إِنَّآ أَعْطَيْنَٰكَ ٱلْكَوْثَرَ",
+  "verse_parts": [
+   {
+    "ayah": 1,
+    "text": "إِنَّآ أَعْطَيْنَٰكَ ٱلْكَوْثَرَ"
+   }
+  ],
+  "tafsir": "خِطاب تكريمي للرسول ﷺ , لُغةً الكوثر هو الخير الكثير ولكن المقصود هُنا نَهر الكوثر , وهو نَهر تشرب منه أُمة الرسول يوم القيامة.\n\n- صِفاتُه -\nحافتيه من الذهب\nمَجراهُ على الدُر والياقوت\nتُربته أطيب من المِسك\nمَاؤُه أحلى من العسل وأبيض من الثلج\nمَن شرب منه شربة لم يظمأ بعدها أبداً",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design1",
+  "source_page": [
+   9,
+   14
+  ],
+  "notes": ""
+ },
+ {
+  "id": "108-2",
+  "type": "main",
+  "surah_name": "الكوثر",
+  "surah_name_uthmani": "الكَوۡثَرِ",
+  "surah_name_en": "Al-Kawthar",
+  "surah_number": 108,
+  "ayah": 2,
+  "verse_uthmani": "فَصَلِّ لِرَبِّكَ وَٱنْحَرْ",
+  "verse_parts": [
+   {
+    "ayah": 2,
+    "text": "فَصَلِّ لِرَبِّكَ وَٱنْحَرْ"
+   }
+  ],
+  "tafsir": "أي صَلي لِربك يا محمد , وأنحر الإبل وهي أفضل أموال العرب شُكراً لله سبحانه.\n\nمعلومة لُغوية\n-النَحر- خاص بالإبل\n-الذَّبح- للبقر والغنم وغيرها",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design1",
+  "source_page": [
+   10
+  ],
+  "notes": ""
+ },
+ {
+  "id": "108-3",
+  "type": "main",
+  "surah_name": "الكوثر",
+  "surah_name_uthmani": "الكَوۡثَرِ",
+  "surah_name_en": "Al-Kawthar",
+  "surah_number": 108,
+  "ayah": 3,
+  "verse_uthmani": "إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ",
+  "verse_parts": [
+   {
+    "ayah": 3,
+    "text": "إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ"
+   }
+  ],
+  "tafsir": "تَفسير اللغة\nشَانِئك: مُبغضك وكَارهك ,وهي من الشنآن بمعنى العداوة والبغض.\nأبتَر: المُنقطع عَن كل خير، وتقال للأب الذي لا أبناء له، إذ ينقطع نَسله بموته.\n\nأي , إن مبغضك يا محمد هو المنقطع عن كل خير.\n\n-سبب النزول-\nعندما تَوفى القاسم إبن محمدﷺ,قال (العاص بن وائل) : دعوه! فإنه رجلٌ أبتر لا عقب له - أي لا نسل له لأن القاسم أخر أبناء الرسولﷺ- فإذا هلكَ إنقطع ذِكرُه!\n\nفأنزل الله هذه السورة رداً عليه بأنه هو الكافر الأبتر وإن كان له أبناء احياء , فإنه مبتور من رحمة الله وملعون.",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design1",
+  "source_page": [
+   11,
+   12
+  ],
+  "notes": ""
+ },
+ {
+  "id": "96-9-14",
+  "type": "main",
+  "surah_name": "العلق",
+  "surah_name_uthmani": "العَلَقِ",
+  "surah_name_en": "Al-Alaq",
+  "surah_number": 96,
+  "ayah": "9-14",
+  "verse_uthmani": "أَرَءَيْتَ ٱلَّذِى يَنْهَىٰ ﴿٩﴾ عَبْدًا إِذَا صَلَّىٰٓ ﴿١٠﴾ أَرَءَيْتَ إِن كَانَ عَلَى ٱلْهُدَىٰٓ ﴿١١﴾ أَوْ أَمَرَ بِٱلتَّقْوَىٰٓ ﴿١٢﴾ أَرَءَيْتَ إِن كَذَّبَ وَتَوَلَّىٰٓ ﴿١٣﴾ أَلَمْ يَعْلَم بِأَنَّ ٱللَّهَ يَرَىٰ ﴿١٤﴾",
+  "verse_parts": [
+   {
+    "ayah": 9,
+    "text": "أَرَءَيْتَ ٱلَّذِى يَنْهَىٰ"
+   },
+   {
+    "ayah": 10,
+    "text": "عَبْدًا إِذَا صَلَّىٰٓ"
+   },
+   {
+    "ayah": 11,
+    "text": "أَرَءَيْتَ إِن كَانَ عَلَى ٱلْهُدَىٰٓ"
+   },
+   {
+    "ayah": 12,
+    "text": "أَوْ أَمَرَ بِٱلتَّقْوَىٰٓ"
+   },
+   {
+    "ayah": 13,
+    "text": "أَرَءَيْتَ إِن كَذَّبَ وَتَوَلَّىٰٓ"
+   },
+   {
+    "ayah": 14,
+    "text": "أَلَمْ يَعْلَم بِأَنَّ ٱللَّهَ يَرَىٰ"
+   }
+  ],
+  "tafsir": "من هو الّذي ينهى؟ :\n\nنزلت هذه الآيات في أبو جهل عندما قال لأصحابه :\n«قروب مجلس أبو جهل» — أبو جهل: هل يُعفِّر مُحمد وجهه بين أظهركم؟؟ - هل يصلي ويسجد امامكم؟ -\nصاحبه: نعم يَفعل..\nخويه: بَلى والله!\nصديقه: نعم , لِماذا؟\nأبو جهل: واللَّات والعزى لَئِن رأيتهُ يُصلي كذلك لأطأنَّ على رقبته ولأُعفرنَّ وجههُ في التراب!!!!\n\nفَجاءِ يوماً فوجد الرسولﷺ يُصلي , فأقبل يريدُ أن يطأ على رقبته!\n\nفما أقترب منه إلا وهو يرجع ويزحف راجعاً للوراء خوفاً من شيء , فقيل له : مابِكَ؟؟ , فقال : إني لما اقتربت رأيت بيني وبين محمد ﷺ خندقٌ من نار ! , وملائكة بأجنحة!\n\nفقال رسول الله : لو دَنا مني لاختطفته الملائكةُ عضواً عضواً\nفأنزل الله : (أَرَءَيْتَ ٱلَّذِي يَنْهَىٰ.....).",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design1",
+  "source_page": [
+   15,
+   16,
+   17,
+   18
+  ],
+  "notes": "p17 is a mock group-chat UI (sender labels أبو جهل/صاحبه/خويه/صديقه); subtitle under group name 'نادي أبو جهل الرسمي لبني قريش' small"
+ },
+ {
+  "id": "96-15-18",
+  "type": "main",
+  "surah_name": "العلق",
+  "surah_name_uthmani": "العَلَقِ",
+  "surah_name_en": "Al-Alaq",
+  "surah_number": 96,
+  "ayah": "15-18",
+  "verse_uthmani": "كَلَّا لَئِن لَّمْ يَنتَهِ لَنَسْفَعًۢا بِٱلنَّاصِيَةِ ﴿١٥﴾ نَاصِيَةٍۢ كَٰذِبَةٍ خَاطِئَةٍۢ ﴿١٦﴾ فَلْيَدْعُ نَادِيَهُۥ ﴿١٧﴾ سَنَدْعُ ٱلزَّبَانِيَةَ ﴿١٨﴾",
+  "verse_parts": [
+   {
+    "ayah": 15,
+    "text": "كَلَّا لَئِن لَّمْ يَنتَهِ لَنَسْفَعًۢا بِٱلنَّاصِيَةِ"
+   },
+   {
+    "ayah": 16,
+    "text": "نَاصِيَةٍۢ كَٰذِبَةٍ خَاطِئَةٍۢ"
+   },
+   {
+    "ayah": 17,
+    "text": "فَلْيَدْعُ نَادِيَهُۥ"
+   },
+   {
+    "ayah": 18,
+    "text": "سَنَدْعُ ٱلزَّبَانِيَةَ"
+   }
+  ],
+  "tafsir": "تَفسير اللغة\nالنَاصية: شَعر مقدمة الرأس , تُستعمل أيضًا مجازًا للدلالة على الأخذ والقهر\nالزَبانية: مأخوذ من الزَّبن وهو الدَفع , والمُراد بهم ملائكة العذاب الغِلاظ الشِداد\n\n(١٥) فوالله لَئِن لم يقف أبو جهل عن أذى الرسولﷺ لَسوف نمسك بمقدمة شَعر رأسه ونجّرّه إلى النّار بعُنف وشِدّه ثم نَقذِفه فيها.\n(١٦) صاحب هذه النَاصية كاذب , فاجر , كثير الذنوب والإجرام.\n(١٧) فليدع جماعته أهل ناديه(مجلسه) ليستفزع بهم.\n(١٨) سندعوا خَزَنَة جهنم الملائكة الشداد.\n\nسبب النزول\nمَرّ أبو جهل بالنبيﷺوهو يُصلي عند المَقام فقال : ألم أنهك عن هذا يا محمد!!\n\nفأغلظ رسول الله القول .. فقال أبو جهل : بأي شي تهددني يا محمد! والله إني لأكثر أهل الوَادي هذا نادياً (رِجال مجلسه) .. فأنزل الله الآيتين.",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design1",
+  "source_page": [
+   19,
+   20,
+   21
+  ],
+  "notes": ""
+ },
+ {
+  "id": "69-25-26",
+  "type": "main",
+  "surah_name": "الحاقة",
+  "surah_name_uthmani": "الحَاقَّةِ",
+  "surah_name_en": "Al-Haaqqa",
+  "surah_number": 69,
+  "ayah": "25-26",
+  "verse_uthmani": "وَأَمَّا مَنْ أُوتِىَ كِتَٰبَهُۥ بِشِمَالِهِۦ فَيَقُولُ يَٰلَيْتَنِى لَمْ أُوتَ كِتَٰبِيَهْ ﴿٢٥﴾ وَلَمْ أَدْرِ مَا حِسَابِيَهْ ﴿٢٦﴾",
+  "verse_parts": [
+   {
+    "ayah": 25,
+    "text": "وَأَمَّا مَنْ أُوتِىَ كِتَٰبَهُۥ بِشِمَالِهِۦ فَيَقُولُ يَٰلَيْتَنِى لَمْ أُوتَ كِتَٰبِيَهْ"
+   },
+   {
+    "ayah": 26,
+    "text": "وَلَمْ أَدْرِ مَا حِسَابِيَهْ"
+   }
+  ],
+  "tafsir": "وأما مَن أُعطي كِتابه بِشماله وهي عَلامة الخُسران , فَينظُر لأعماله فيشعر بالعَار والخجل مِن أفعاله فيتمنى أنه لم يُعطى الكِتاب لأنه عَرف مصيره وحسابه.",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design1",
+  "source_page": [
+   23,
+   24
+  ],
+  "notes": "p23 hero title خذوه فغلوه (series title)"
+ },
+ {
+  "id": "69-27",
+  "type": "secondary",
+  "surah_name": "الحاقة",
+  "surah_name_uthmani": "الحَاقَّةِ",
+  "surah_name_en": "Al-Haaqqa",
+  "surah_number": 69,
+  "ayah": 27,
+  "verse_uthmani": "يَٰلَيْتَهَا كَانَتِ ٱلْقَاضِيَةَ",
+  "verse_parts": [
+   {
+    "ayah": 27,
+    "text": "يَٰلَيْتَهَا كَانَتِ ٱلْقَاضِيَةَ"
+   }
+  ],
+  "tafsir": "ياليت المَوتة الأولى بالحياة الدُنيا كانت الأخيرة الّتي تقضي علي لكي لا أُبعث وأُحاسب.",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/69-27.webp",
+  "source_deck": "design1",
+  "source_page": [
+   25
+  ],
+  "notes": ""
+ },
+ {
+  "id": "69-28",
+  "type": "secondary",
+  "surah_name": "الحاقة",
+  "surah_name_uthmani": "الحَاقَّةِ",
+  "surah_name_en": "Al-Haaqqa",
+  "surah_number": 69,
+  "ayah": 28,
+  "verse_uthmani": "مَآ أَغْنَىٰ عَنِّى مَالِيَهْ ۜ",
+  "verse_parts": [
+   {
+    "ayah": 28,
+    "text": "مَآ أَغْنَىٰ عَنِّى مَالِيَهْ ۜ"
+   }
+  ],
+  "tafsir": "مانَفعني مَالي الّذي جَمعته ولم يدَفع عَنّي العَذاب.",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/69-28.webp",
+  "source_deck": "design1",
+  "source_page": [
+   25
+  ],
+  "notes": ""
+ },
+ {
+  "id": "69-29",
+  "type": "secondary",
+  "surah_name": "الحاقة",
+  "surah_name_uthmani": "الحَاقَّةِ",
+  "surah_name_en": "Al-Haaqqa",
+  "surah_number": 69,
+  "ayah": 29,
+  "verse_uthmani": "هَلَكَ عَنِّى سُلْطَٰنِيَهْ",
+  "verse_parts": [
+   {
+    "ayah": 29,
+    "text": "هَلَكَ عَنِّى سُلْطَٰنِيَهْ"
+   }
+  ],
+  "tafsir": "لا فَائدة للجّاه والنَسب والقَبيلة فلا مُعين ولا صَديق.",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/69-29.webp",
+  "source_deck": "design1",
+  "source_page": [
+   25
+  ],
+  "notes": ""
+ },
+ {
+  "id": "69-30",
+  "type": "secondary",
+  "surah_name": "الحاقة",
+  "surah_name_uthmani": "الحَاقَّةِ",
+  "surah_name_en": "Al-Haaqqa",
+  "surah_number": 69,
+  "ayah": 30,
+  "verse_uthmani": "خُذُوهُ فَغُلُّوهُ",
+  "verse_parts": [
+   {
+    "ayah": 30,
+    "text": "خُذُوهُ فَغُلُّوهُ"
+   }
+  ],
+  "tafsir": "يأمُر الله الزبانية : خُذوا هَذا المُجرم فشدّوه واربطوه بالأغلال.. فيأتي مَائة ألف مَلك ثُم تُجمع يده إلى رقبته فيُقَيد.",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/69-30.webp",
+  "source_deck": "design1",
+  "source_page": [
+   26
+  ],
+  "notes": ""
+ },
+ {
+  "id": "69-31",
+  "type": "secondary",
+  "surah_name": "الحاقة",
+  "surah_name_uthmani": "الحَاقَّةِ",
+  "surah_name_en": "Al-Haaqqa",
+  "surah_number": 69,
+  "ayah": 31,
+  "verse_uthmani": "ثُمَّ ٱلْجَحِيمَ صَلُّوهُ",
+  "verse_parts": [
+   {
+    "ayah": 31,
+    "text": "ثُمَّ ٱلْجَحِيمَ صَلُّوهُ"
+   }
+  ],
+  "tafsir": "ثم أَدخِلوه جَهنم ليصلَى حَرّها.",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/69-31.webp",
+  "source_deck": "design1",
+  "source_page": [
+   26
+  ],
+  "notes": ""
+ },
+ {
+  "id": "69-32",
+  "type": "secondary",
+  "surah_name": "الحاقة",
+  "surah_name_uthmani": "الحَاقَّةِ",
+  "surah_name_en": "Al-Haaqqa",
+  "surah_number": 69,
+  "ayah": 32,
+  "verse_uthmani": "ثُمَّ فِى سِلْسِلَةٍۢ ذَرْعُهَا سَبْعُونَ ذِرَاعًۭا فَٱسْلُكُوهُ",
+  "verse_parts": [
+   {
+    "ayah": 32,
+    "text": "ثُمَّ فِى سِلْسِلَةٍۢ ذَرْعُهَا سَبْعُونَ ذِرَاعًۭا فَٱسْلُكُوهُ"
+   }
+  ],
+  "tafsir": "أَمر للملائكة بإدخال الكافر في سِلسِلة طُولها سَبعون ذِراع ...فيُدخِلون السِلسِلة من دُبره(مؤخرته) وتخرج من حَلقه , ثم يُجمع بين مُقدمة رأسه وقدميه بسِلسِلة لكي لا يتحرك.",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/69-32.webp",
+  "source_deck": "design1",
+  "source_page": [
+   27
+  ],
+  "notes": ""
+ },
+ {
+  "id": "90-5",
+  "type": "main",
+  "surah_name": "البلد",
+  "surah_name_uthmani": "البَلَدِ",
+  "surah_name_en": "Al-Balad",
+  "surah_number": 90,
+  "ayah": 5,
+  "verse_uthmani": "أَيَحْسَبُ أَن لَّن يَقْدِرَ عَلَيْهِ أَحَدٌۭ",
+  "verse_parts": [
+   {
+    "ayah": 5,
+    "text": "أَيَحْسَبُ أَن لَّن يَقْدِرَ عَلَيْهِ أَحَدٌۭ"
+   }
+  ],
+  "tafsir": "نزلت في أبي الأشد بن كلدة..من شدّة بطشه\n\nأبي الأشد بن كلدة\n\n- نبذة عنه -\nمن أعداء النبي محمد ﷺ, كان ذا قوة وضخامة وجسم وعضلات ثقيلة , فكان مغتراً بقوته لدرجة أنه كان من عادته أن يقف بمنتصف السوق .. ويقول أحضِروا إلي الأديم ( أقوى انواع الجلد المشدود ) فيأتون ويبسطون الأديم تحت قدميه واقفاً في المنتصف.. فيشدونه حتى يتقطع الجلد القوي من ثقل وزنه!\n\n- قصة -\nأيضا من قصص بطشه, عندما نزلت الآية (عليها تسعة عشر) أي على النار 19 من الملائكة تمنعهم من الخروج , فقال ابو جهل : ثكلتكم أُمهاتكم!!! سَمعت مُحمدً يقول أن خَزنة النار 19! وأنتم الشجعان الكثار , أفيعجز كل عشرة منكم أن يغلبوا مَلكً منهم؟! , فقال أبي الأشد بن كلدة : أنا اكفيكم في 17 أغلِبهُم, وأنتم اكفلوني في الاثنين الباقين.",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design2",
+  "source_page": [
+   1,
+   2,
+   3,
+   5,
+   6
+  ],
+  "notes": "p1 hero وهديناه النجدين; p2 verse block 90:5-10 'سورة البلد'; story pages [5, 6] merged (story pages about the person in 90:5; merge into main entry for Al-Balad)"
+ },
+ {
+  "id": "90-6",
+  "type": "secondary",
+  "surah_name": "البلد",
+  "surah_name_uthmani": "البَلَدِ",
+  "surah_name_en": "Al-Balad",
+  "surah_number": 90,
+  "ayah": 6,
+  "verse_uthmani": "يَقُولُ أَهْلَكْتُ مَالًۭا لُّبَدًا",
+  "verse_parts": [
+   {
+    "ayah": 6,
+    "text": "يَقُولُ أَهْلَكْتُ مَالًۭا لُّبَدًا"
+   }
+  ],
+  "tafsir": "يقول هذا الكافر تفاخراً في إنفاقه لجميع أمواله لمعاداة الرسول (لُبَدًا = متراكم)",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/90-6.webp",
+  "source_deck": "design2",
+  "source_page": [
+   3
+  ],
+  "notes": ""
+ },
+ {
+  "id": "90-7",
+  "type": "secondary",
+  "surah_name": "البلد",
+  "surah_name_uthmani": "البَلَدِ",
+  "surah_name_en": "Al-Balad",
+  "surah_number": 90,
+  "ayah": 7,
+  "verse_uthmani": "أَيَحْسَبُ أَن لَّمْ يَرَهُۥٓ أَحَدٌ",
+  "verse_parts": [
+   {
+    "ayah": 7,
+    "text": "أَيَحْسَبُ أَن لَّمْ يَرَهُۥٓ أَحَدٌ"
+   }
+  ],
+  "tafsir": "هل يظن أن الله لا يراه ويرى أفعاله الشنيعة؟",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/90-7.webp",
+  "source_deck": "design2",
+  "source_page": [
+   3
+  ],
+  "notes": ""
+ },
+ {
+  "id": "90-8-10",
+  "type": "secondary",
+  "surah_name": "البلد",
+  "surah_name_uthmani": "البَلَدِ",
+  "surah_name_en": "Al-Balad",
+  "surah_number": 90,
+  "ayah": "8-10",
+  "verse_uthmani": "أَلَمْ نَجْعَل لَّهُۥ عَيْنَيْنِ ﴿٨﴾ وَلِسَانًۭا وَشَفَتَيْنِ ﴿٩﴾ وَهَدَيْنَٰهُ ٱلنَّجْدَيْنِ ﴿١٠﴾",
+  "verse_parts": [
+   {
+    "ayah": 8,
+    "text": "أَلَمْ نَجْعَل لَّهُۥ عَيْنَيْنِ"
+   },
+   {
+    "ayah": 9,
+    "text": "وَلِسَانًۭا وَشَفَتَيْنِ"
+   },
+   {
+    "ayah": 10,
+    "text": "وَهَدَيْنَٰهُ ٱلنَّجْدَيْنِ"
+   }
+  ],
+  "tafsir": "وضّحنا له طريق الخير والشر",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/90-8-10.webp",
+  "source_deck": "design2",
+  "source_page": [
+   4
+  ],
+  "notes": "p4 stacks 8,9,10 with one tafsir line (applies to 10 / النجدين)"
+ },
+ {
+  "id": "12-20",
+  "type": "main",
+  "surah_name": "يوسف",
+  "surah_name_uthmani": "يُوسُفَ",
+  "surah_name_en": "Yusuf",
+  "surah_number": 12,
+  "ayah": 20,
+  "verse_uthmani": "وَشَرَوْهُ بِثَمَنٍۭ بَخْسٍۢ دَرَٰهِمَ مَعْدُودَةٍۢ وَكَانُوا۟ فِيهِ مِنَ ٱلزَّٰهِدِينَ",
+  "verse_parts": [
+   {
+    "ayah": 20,
+    "text": "وَشَرَوْهُ بِثَمَنٍۭ بَخْسٍۢ دَرَٰهِمَ مَعْدُودَةٍۢ وَكَانُوا۟ فِيهِ مِنَ ٱلزَّٰهِدِينَ"
+   }
+  ],
+  "tafsir": "وَشَرَوْهُ: وباعه إخوته للواردين من المسافرين بثمن قليل من الدراهم والمعنى من كلمة الشراء هنا هي البيع وليس العكس",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design2",
+  "source_page": [
+   9,
+   10,
+   11
+  ],
+  "notes": "series 'أوهام لغوية' (p9 intro); keyword وشروه"
+ },
+ {
+  "id": "68-42",
+  "type": "main",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": 42,
+  "verse_uthmani": "يَوْمَ يُكْشَفُ عَن سَاقٍۢ وَيُدْعَوْنَ إِلَى ٱلسُّجُودِ فَلَا يَسْتَطِيعُونَ",
+  "verse_parts": [
+   {
+    "ayah": 42,
+    "text": "يَوْمَ يُكْشَفُ عَن سَاقٍۢ وَيُدْعَوْنَ إِلَى ٱلسُّجُودِ فَلَا يَسْتَطِيعُونَ"
+   }
+  ],
+  "tafsir": "يُكْشَفُ عَن سَاقٍ: هي تعبير مجازي من شدة الأمر يوم القيامة، يقال: كشفت الحرب عن ساق: يعني اشتد الأمر فيها\n\nوقال مفسرون أخرون أن الله يوم القيامة يكشف عن سَاقه التي لا يُشبهها شيء , فيدعون الناس للسجود فيسجد الجميع إلا الكفار والمنافقون لا يستطيعون لأن الله جعل الله ظهورهم طَبَقًا واحدًا لا تنثني",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design2",
+  "source_page": [
+   12,
+   13,
+   14
+  ],
+  "notes": "series 'أوهام لغوية'"
+ },
+ {
+  "id": "55-76",
+  "type": "main",
+  "surah_name": "الرحمن",
+  "surah_name_uthmani": "الرَّحۡمَٰن",
+  "surah_name_en": "Ar-Rahmaan",
+  "surah_number": 55,
+  "ayah": 76,
+  "verse_uthmani": "مُتَّكِـِٔينَ عَلَىٰ رَفْرَفٍ خُضْرٍۢ وَعَبْقَرِىٍّ حِسَانٍۢ",
+  "verse_parts": [
+   {
+    "ayah": 76,
+    "text": "مُتَّكِـِٔينَ عَلَىٰ رَفْرَفٍ خُضْرٍۢ وَعَبْقَرِىٍّ حِسَانٍۢ"
+   }
+  ],
+  "tafsir": "{على رفرف خضر} جمع رفرفة، أي بسط أو وسائد خضراء\n{وعبقري حسان} جمع عبقرية، ثياب منقوشة تبسط لأهل الجنة",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design2",
+  "source_page": [
+   15,
+   16,
+   17
+  ],
+  "notes": "series 'أوهام لغوية'. DESIGN ERROR: p17 header says «يُكْشَفُ عَن سَاقٍ» (copied from Qalam slide) but the text explains 55:76"
+ },
+ {
+  "id": "56-1",
+  "type": "secondary",
+  "surah_name": "الواقعة",
+  "surah_name_uthmani": "الوَاقِعَةِ",
+  "surah_name_en": "Al-Waaqia",
+  "surah_number": 56,
+  "ayah": 1,
+  "verse_uthmani": "إِذَا وَقَعَتِ ٱلْوَاقِعَةُ",
+  "verse_parts": [
+   {
+    "ayah": 1,
+    "text": "إِذَا وَقَعَتِ ٱلْوَاقِعَةُ"
+   }
+  ],
+  "tafsir": "إذا قَامت القيامة الّتي لا بُدَّ مِن وقوعها",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/56-1.webp",
+  "source_deck": "design2",
+  "source_page": [
+   20,
+   21
+  ],
+  "notes": "p20 hero وكنتم أزواجا ثلاثة"
+ },
+ {
+  "id": "56-2",
+  "type": "secondary",
+  "surah_name": "الواقعة",
+  "surah_name_uthmani": "الوَاقِعَةِ",
+  "surah_name_en": "Al-Waaqia",
+  "surah_number": 56,
+  "ayah": 2,
+  "verse_uthmani": "لَيْسَ لِوَقْعَتِهَا كَاذِبَةٌ",
+  "verse_parts": [
+   {
+    "ayah": 2,
+    "text": "لَيْسَ لِوَقْعَتِهَا كَاذِبَةٌ"
+   }
+  ],
+  "tafsir": "عندما تَقع القيامة لن يكون هُناك شخص يُمكنه تَكذيب وقوعها كما كذَّب بِها مِن قَبل",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/56-2.webp",
+  "source_deck": "design2",
+  "source_page": [
+   21
+  ],
+  "notes": ""
+ },
+ {
+  "id": "56-3",
+  "type": "secondary",
+  "surah_name": "الواقعة",
+  "surah_name_uthmani": "الوَاقِعَةِ",
+  "surah_name_en": "Al-Waaqia",
+  "surah_number": 56,
+  "ayah": 3,
+  "verse_uthmani": "خَافِضَةٌۭ رَّافِعَةٌ",
+  "verse_parts": [
+   {
+    "ayah": 3,
+    "text": "خَافِضَةٌۭ رَّافِعَةٌ"
+   }
+  ],
+  "tafsir": "تَخفِض الكُفّار في النار وترفَع المسلمين بالجنة",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/56-3.webp",
+  "source_deck": "design2",
+  "source_page": [
+   21
+  ],
+  "notes": ""
+ },
+ {
+  "id": "56-4",
+  "type": "secondary",
+  "surah_name": "الواقعة",
+  "surah_name_uthmani": "الوَاقِعَةِ",
+  "surah_name_en": "Al-Waaqia",
+  "surah_number": 56,
+  "ayah": 4,
+  "verse_uthmani": "إِذَا رُجَّتِ ٱلْأَرْضُ رَجًّۭا",
+  "verse_parts": [
+   {
+    "ayah": 4,
+    "text": "إِذَا رُجَّتِ ٱلْأَرْضُ رَجًّۭا"
+   }
+  ],
+  "tafsir": "زَلزَلت زِلزالاً عَنيفاً",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/56-4.webp",
+  "source_deck": "design2",
+  "source_page": [
+   22
+  ],
+  "notes": ""
+ },
+ {
+  "id": "56-5",
+  "type": "secondary",
+  "surah_name": "الواقعة",
+  "surah_name_uthmani": "الوَاقِعَةِ",
+  "surah_name_en": "Al-Waaqia",
+  "surah_number": 56,
+  "ayah": 5,
+  "verse_uthmani": "وَبُسَّتِ ٱلْجِبَالُ بَسًّۭا",
+  "verse_parts": [
+   {
+    "ayah": 5,
+    "text": "وَبُسَّتِ ٱلْجِبَالُ بَسًّۭا"
+   }
+  ],
+  "tafsir": "تَفتتت وصَارت كالدقيق المَبسوس(المُفتت) بُسَّت = فُتَت",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/56-5.webp",
+  "source_deck": "design2",
+  "source_page": [
+   22
+  ],
+  "notes": ""
+ },
+ {
+  "id": "56-6",
+  "type": "secondary",
+  "surah_name": "الواقعة",
+  "surah_name_uthmani": "الوَاقِعَةِ",
+  "surah_name_en": "Al-Waaqia",
+  "surah_number": 56,
+  "ayah": 6,
+  "verse_uthmani": "فَكَانَتْ هَبَآءًۭ مُّنۢبَثًّۭا",
+  "verse_parts": [
+   {
+    "ayah": 6,
+    "text": "فَكَانَتْ هَبَآءًۭ مُّنۢبَثًّۭا"
+   }
+  ],
+  "tafsir": "صَارت غُبار مُتطاير بالهواء",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/56-6.webp",
+  "source_deck": "design2",
+  "source_page": [
+   22
+  ],
+  "notes": ""
+ },
+ {
+  "id": "56-7",
+  "type": "main",
+  "surah_name": "الواقعة",
+  "surah_name_uthmani": "الوَاقِعَةِ",
+  "surah_name_en": "Al-Waaqia",
+  "surah_number": 56,
+  "ayah": 7,
+  "verse_uthmani": "وَكُنتُمْ أَزْوَٰجًۭا ثَلَٰثَةًۭ",
+  "verse_parts": [
+   {
+    "ayah": 7,
+    "text": "وَكُنتُمْ أَزْوَٰجًۭا ثَلَٰثَةًۭ"
+   }
+  ],
+  "tafsir": "وكان البشر يوم القيامة ثلاثة أنواع :\n\nأَصحب اليمين: مَن استلموا كِتابهم بيمينهم وَهُم أصحاب الجنة والنَعيم\nالسَّبِقُونَ: لهُم أعلى درجات الجنة وَهُم السابقون بالحسنات والنعيم والجنَّات وَهُم مُقَربون من الله\nأَصحب الشِمَال: مَن استلموا كِتابهم بِشمالهم وَهُم أصحاب النَّار والسَّعير",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design2",
+  "source_page": [
+   23
+  ],
+  "notes": "headings on design are written أَصۡحَٰبُ اليمين / ٱلسَّٰبِقُونَ / أَصۡحَٰبُ الشِمَال"
+ },
+ {
+  "id": "68-10-13",
+  "type": "main",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": "10-13",
+  "verse_uthmani": "وَلَا تُطِعْ كُلَّ حَلَّافٍۢ مَّهِينٍ ﴿١٠﴾ هَمَّازٍۢ مَّشَّآءٍۭ بِنَمِيمٍۢ ﴿١١﴾ مَّنَّاعٍۢ لِّلْخَيْرِ مُعْتَدٍ أَثِيمٍ ﴿١٢﴾ عُتُلٍّۭ بَعْدَ ذَٰلِكَ زَنِيمٍ ﴿١٣﴾",
+  "verse_parts": [
+   {
+    "ayah": 10,
+    "text": "وَلَا تُطِعْ كُلَّ حَلَّافٍۢ مَّهِينٍ"
+   },
+   {
+    "ayah": 11,
+    "text": "هَمَّازٍۢ مَّشَّآءٍۭ بِنَمِيمٍۢ"
+   },
+   {
+    "ayah": 12,
+    "text": "مَّنَّاعٍۢ لِّلْخَيْرِ مُعْتَدٍ أَثِيمٍ"
+   },
+   {
+    "ayah": 13,
+    "text": "عُتُلٍّۭ بَعْدَ ذَٰلِكَ زَنِيمٍ"
+   }
+  ],
+  "tafsir": "أنزل الله 4 آيات في سورة القلم.. ذَكرت 9 صفات ذميمه في (الوليد بن المغيرة) ... وهي :\n\nحَلَّافٍ: كثير الحلف مستهيناً بالله\nمَهِينٍ: فاجر حقير ذليل ضعيف\nهَمَّازٍ: مغتاب يأكل لحوم الناس بالطعن والتعييب\nمَشَّآءِۭ بِنَمِيمٍ: يمشي بين الناس بالنميمه\nمَنَّاعٍ لِّلْخَيْرِ: بخيل يمسك ماله عن الانفاق في سبيل الله\nمُعْتَدٍ: كثير الظلم والعداوة والاجرام\nأَثِيمٍ: كثير الوقوع بالمعاصي والأثام والذنوب متعمداً\nعُتُلٍّ: جاف غليظ قاسي القلب\nزَنِيمٍ: إبن زنا بلا نسب\n\nقصة أكبر فضيحة بالتاريخ\n\nعِندما نَزلت هَذه الآيات.. سَمِع عَنها (الوليد بن المُغيرة) أن اللّه ذمّهُ بالقرآن بِهذه الصِفات , فذهب إلى أُمّه وقال لها : لقد أنزل الله بالقران 9 صِفات عنّي.. 8 صِفات بالفعل واقعه فيني..إلا الصِفة الأخيرة لم أعرف عنها قَط .. وهي أني زنيم ( إبن زنا ) , فقام الوليد ووضع السيف على رقبة أُمّه وقال : إما تخبريني بالحقيقة الأن , أو سأقطعُ رأسكِ...\n\nفخافت أُمّه وقالت : إن أباك كان عنيناً ( مرض يمنعه من الإنجاب ) ولم أحمل مِنه قَط , فخِفتُ أن يموت ويذهب المال كله! فذهبت إلى راعي يعمل لدينا , وحمِلتُ مِنهُ ثُمّ أخبرتُ أباكَ بأني حمِلتُ منهُ ونَسبتُكَ بِنَسبِه.\n\nإنصَدم الوليد بالحقيقة , حيثُ كَشَف اللّه حقيقتهُ أمام جَميع الأُمم , حتى اليوم لا نَزال نقرأ الآيات ونتعظ.",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design2",
+  "source_page": [
+   26,
+   27,
+   28,
+   29,
+   30
+  ],
+  "notes": "p26 hero title سنسمه على الخرطوم (series title); story pages [29, 30] merged (merge into 68:10-13 main)"
+ },
+ {
+  "id": "68-14",
+  "type": "secondary",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": 14,
+  "verse_uthmani": "أَن كَانَ ذَا مَالٍۢ وَبَنِينَ",
+  "verse_parts": [
+   {
+    "ayah": 14,
+    "text": "أَن كَانَ ذَا مَالٍۢ وَبَنِينَ"
+   }
+  ],
+  "tafsir": "الوليد بن المغيرة كان له 10 أولاد 3 منهم أسلموا وخالد بن الوليد أحدهم",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/68-14.webp",
+  "source_deck": "design2",
+  "source_page": [
+   31
+  ],
+  "notes": ""
+ },
+ {
+  "id": "68-15",
+  "type": "secondary",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": 15,
+  "verse_uthmani": "إِذَا تُتْلَىٰ عَلَيْهِ ءَايَٰتُنَا قَالَ أَسَٰطِيرُ ٱلْأَوَّلِينَ",
+  "verse_parts": [
+   {
+    "ayah": 15,
+    "text": "إِذَا تُتْلَىٰ عَلَيْهِ ءَايَٰتُنَا قَالَ أَسَٰطِيرُ ٱلْأَوَّلِينَ"
+   }
+  ],
+  "tafsir": "كان يكذب بالقرآن إذا سمعه ويستهزء به",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/68-15.webp",
+  "source_deck": "design2",
+  "source_page": [
+   31
+  ],
+  "notes": ""
+ },
+ {
+  "id": "68-16",
+  "type": "main",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": 16,
+  "verse_uthmani": "سَنَسِمُهُۥ عَلَى ٱلْخُرْطُومِ",
+  "verse_parts": [
+   {
+    "ayah": 16,
+    "text": "سَنَسِمُهُۥ عَلَى ٱلْخُرْطُومِ"
+   }
+  ],
+  "tafsir": "سوف نوسمه ونضع علامة عليه ليعرفه كُل مَن ينظر إليه بأفعاله وجرائمه! وفِعلاً , في غزوة بدر إنجرح أنف الوليد بالسيف حيث تركت وسم على أنفه ففضحه الله مره أخرى حيث كل من يراه يعرف أنه المقصود بالآية\n\nوسبب ذكر الخرطوم , هو إهانة للوليد لأن الخرطوم للخنزير والفيل.",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design2",
+  "source_page": [
+   32
+  ],
+  "notes": ""
+ },
+ {
+  "id": "43-32",
+  "type": "main",
+  "surah_name": "الزخرف",
+  "surah_name_uthmani": "الزُّخۡرُفِ",
+  "surah_name_en": "Az-Zukhruf",
+  "surah_number": 43,
+  "ayah": 32,
+  "verse_uthmani": "أَهُمْ يَقْسِمُونَ رَحْمَتَ رَبِّكَ ۚ نَحْنُ قَسَمْنَا بَيْنَهُم مَّعِيشَتَهُمْ فِى ٱلْحَيَوٰةِ ٱلدُّنْيَا ۚ وَرَفَعْنَا بَعْضَهُمْ فَوْقَ بَعْضٍۢ دَرَجَٰتٍۢ لِّيَتَّخِذَ بَعْضُهُم بَعْضًۭا سُخْرِيًّۭا ۗ وَرَحْمَتُ رَبِّكَ خَيْرٌۭ مِّمَّا يَجْمَعُونَ",
+  "verse_parts": [
+   {
+    "ayah": 32,
+    "text": "أَهُمْ يَقْسِمُونَ رَحْمَتَ رَبِّكَ ۚ نَحْنُ قَسَمْنَا بَيْنَهُم مَّعِيشَتَهُمْ فِى ٱلْحَيَوٰةِ ٱلدُّنْيَا ۚ وَرَفَعْنَا بَعْضَهُمْ فَوْقَ بَعْضٍۢ دَرَجَٰتٍۢ لِّيَتَّخِذَ بَعْضُهُم بَعْضًۭا سُخْرِيًّۭا ۗ وَرَحْمَتُ رَبِّكَ خَيْرٌۭ مِّمَّا يَجْمَعُونَ"
+   }
+  ],
+  "tafsir": "سُخْرِيًّا: ليكون بعضهم مُسَخَّرًا لبعض في المعاش وليس بمعنى السخرية والاستهزاء\n\nأما إذا كانت السين مكسورة فهي بمعنى الاستهزاء",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design2",
+  "source_page": [
+   34,
+   35,
+   36
+  ],
+  "notes": "series 'أوهام لغوية'"
+ },
+ {
+  "id": "51-7",
+  "type": "secondary",
+  "surah_name": "الذاريات",
+  "surah_name_uthmani": "الذَّارِيَاتِ",
+  "surah_name_en": "Adh-Dhaariyat",
+  "surah_number": 51,
+  "ayah": 7,
+  "verse_uthmani": "وَٱلسَّمَآءِ ذَاتِ ٱلْحُبُكِ",
+  "verse_parts": [
+   {
+    "ayah": 7,
+    "text": "وَٱلسَّمَآءِ ذَاتِ ٱلْحُبُكِ"
+   }
+  ],
+  "tafsir": "أقسم الله بالسماء ذات الخلق الحسن المحبوكة",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/51-7.webp",
+  "source_deck": "design2",
+  "source_page": [
+   37
+  ],
+  "notes": "photo card (sky)"
+ },
+ {
+  "id": "16-68",
+  "type": "secondary",
+  "surah_name": "النحل",
+  "surah_name_uthmani": "النَّحۡلِ",
+  "surah_name_en": "An-Nahl",
+  "surah_number": 16,
+  "ayah": 68,
+  "verse_uthmani": "وَأَوْحَىٰ رَبُّكَ إِلَى ٱلنَّحْلِ أَنِ ٱتَّخِذِى مِنَ ٱلْجِبَالِ بُيُوتًۭا وَمِنَ ٱلشَّجَرِ وَمِمَّا يَعْرِشُونَ",
+  "verse_parts": [
+   {
+    "ayah": 68,
+    "text": "وَأَوْحَىٰ رَبُّكَ إِلَى ٱلنَّحْلِ أَنِ ٱتَّخِذِى مِنَ ٱلْجِبَالِ بُيُوتًۭا وَمِنَ ٱلشَّجَرِ وَمِمَّا يَعْرِشُونَ"
+   }
+  ],
+  "tafsir": "",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/16-68.webp",
+  "source_deck": "design2",
+  "source_page": [
+   38,
+   39
+  ],
+  "notes": "verse only, no tafsir on the design; photo card (bee); verse only, no tafsir text on design; 38/39 near-identical"
+ },
+ {
+  "id": "78-13",
+  "type": "secondary",
+  "surah_name": "النبإ",
+  "surah_name_uthmani": "النَّبَإِ",
+  "surah_name_en": "An-Naba",
+  "surah_number": 78,
+  "ayah": 13,
+  "verse_uthmani": "وَجَعَلْنَا سِرَاجًۭا وَهَّاجًۭا",
+  "verse_parts": [
+   {
+    "ayah": 13,
+    "text": "وَجَعَلْنَا سِرَاجًۭا وَهَّاجًۭا"
+   }
+  ],
+  "tafsir": "",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/78-13.webp",
+  "source_deck": "design2",
+  "source_page": [
+   40
+  ],
+  "notes": "verse only, no tafsir on the design; photo card (sun); verse only, no tafsir text"
+ },
+ {
+  "id": "68-17",
+  "type": "main",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": 17,
+  "verse_uthmani": "إِنَّا بَلَوْنَٰهُمْ كَمَا بَلَوْنَآ أَصْحَٰبَ ٱلْجَنَّةِ إِذْ أَقْسَمُوا۟ لَيَصْرِمُنَّهَا مُصْبِحِينَ",
+  "verse_parts": [
+   {
+    "ayah": 17,
+    "text": "إِنَّا بَلَوْنَٰهُمْ كَمَا بَلَوْنَآ أَصْحَٰبَ ٱلْجَنَّةِ إِذْ أَقْسَمُوا۟ لَيَصْرِمُنَّهَا مُصْبِحِينَ"
+   }
+  ],
+  "tafsir": "إنا اختبرنا أهل مكة بالجوع مثل اختبارنا أصحاب البستان\n\nلكن من هم أصحاب البستان؟ وماقصتهم المذكورة بالآيات التالية؟\n\nمن هم أصحاب البستان الثلاث؟\n١- كان لرجل مسلم قريب من صنعاء بستان فيه أنواع النخيل والزروع والثمار الكثيرة , وكان إذا جاء وقت الحصاد إعتاد الفقراء أن يأتون للبستان ويأخذون منه صدقه\n٢- مات الرجل , وورثه 3 أبناء فقالوا : أولادنا كثيرون ومالنا قليل فطمعوا أن يأخذون كل الثمار لهم وقرروا عدم إعطاء الفقراء في صباح اليوم التالي\n\nفكانت خطتهم :\n١ الذهاب للبستان قبل الفجر\n٢ التخفي وتخفيف أصواتهم\n٣ منع دخول الفقراء البستان\n٤ حصد كل الثمار والزروع بسرعة\nثم أقسموا بأنهم فاعلون ذلك دون قول إن شاء الله",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design2",
+  "source_page": [
+   42,
+   43
+  ],
+  "notes": "p42 hero title ولا يستثنون; p44 story; p45 plan"
+ },
+ {
+  "id": "68-18",
+  "type": "secondary",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": 18,
+  "verse_uthmani": "وَلَا يَسْتَثْنُونَ",
+  "verse_parts": [
+   {
+    "ayah": 18,
+    "text": "وَلَا يَسْتَثْنُونَ"
+   }
+  ],
+  "tafsir": "لم يقولوا إن شاء الله عندما أقسموا بفعلهم",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/68-18.webp",
+  "source_deck": "design2",
+  "source_page": [
+   46
+  ],
+  "notes": ""
+ },
+ {
+  "id": "68-19",
+  "type": "secondary",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": 19,
+  "verse_uthmani": "فَطَافَ عَلَيْهَا طَآئِفٌۭ مِّن رَّبِّكَ وَهُمْ نَآئِمُونَ",
+  "verse_parts": [
+   {
+    "ayah": 19,
+    "text": "فَطَافَ عَلَيْهَا طَآئِفٌۭ مِّن رَّبِّكَ وَهُمْ نَآئِمُونَ"
+   }
+  ],
+  "tafsir": "أرسل الله على البستان ملك (قيل إنه جبريل) من السماء يطوف ويحرق البستان وهم نائمون",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/68-19.webp",
+  "source_deck": "design2",
+  "source_page": [
+   46
+  ],
+  "notes": ""
+ },
+ {
+  "id": "68-20",
+  "type": "secondary",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": 20,
+  "verse_uthmani": "فَأَصْبَحَتْ كَٱلصَّرِيمِ",
+  "verse_parts": [
+   {
+    "ayah": 20,
+    "text": "فَأَصْبَحَتْ كَٱلصَّرِيمِ"
+   }
+  ],
+  "tafsir": "فأصبحت كالزرع المحصود اليابس والصريم له معنى اخر وهو الليل الأسود",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/68-20.webp",
+  "source_deck": "design2",
+  "source_page": [
+   46
+  ],
+  "notes": ""
+ },
+ {
+  "id": "68-21",
+  "type": "secondary",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": 21,
+  "verse_uthmani": "فَتَنَادَوْا۟ مُصْبِحِينَ",
+  "verse_parts": [
+   {
+    "ayah": 21,
+    "text": "فَتَنَادَوْا۟ مُصْبِحِينَ"
+   }
+  ],
+  "tafsir": "ينادون بعضهم البعض حين أصبحوا ليسرعوا للبستان",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/68-21.webp",
+  "source_deck": "design2",
+  "source_page": [
+   47
+  ],
+  "notes": ""
+ },
+ {
+  "id": "68-22",
+  "type": "secondary",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": 22,
+  "verse_uthmani": "أَنِ ٱغْدُوا۟ عَلَىٰ حَرْثِكُمْ إِن كُنتُمْ صَٰرِمِينَ",
+  "verse_parts": [
+   {
+    "ayah": 22,
+    "text": "أَنِ ٱغْدُوا۟ عَلَىٰ حَرْثِكُمْ إِن كُنتُمْ صَٰرِمِينَ"
+   }
+  ],
+  "tafsir": "اذهبوا مبكرين للبستان لجني الثمار والزروع إن كنتم تريدون حصادها بالفعل",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/68-22.webp",
+  "source_deck": "design2",
+  "source_page": [
+   47
+  ],
+  "notes": ""
+ },
+ {
+  "id": "68-23",
+  "type": "secondary",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": 23,
+  "verse_uthmani": "فَٱنطَلَقُوا۟ وَهُمْ يَتَخَٰفَتُونَ",
+  "verse_parts": [
+   {
+    "ayah": 23,
+    "text": "فَٱنطَلَقُوا۟ وَهُمْ يَتَخَٰفَتُونَ"
+   }
+  ],
+  "tafsir": "ذهبوا مخفضين أصواتهم خوفاً من أن يشعر بهم المساكين",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/68-23.webp",
+  "source_deck": "design2",
+  "source_page": [
+   47
+  ],
+  "notes": ""
+ },
+ {
+  "id": "68-24",
+  "type": "secondary",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": 24,
+  "verse_uthmani": "أَن لَّا يَدْخُلَنَّهَا ٱلْيَوْمَ عَلَيْكُم مِّسْكِينٌۭ",
+  "verse_parts": [
+   {
+    "ayah": 24,
+    "text": "أَن لَّا يَدْخُلَنَّهَا ٱلْيَوْمَ عَلَيْكُم مِّسْكِينٌۭ"
+   }
+  ],
+  "tafsir": "لا تدخلون أي فقير في هذا اليوم للبستان",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/68-24.webp",
+  "source_deck": "design2",
+  "source_page": [
+   48
+  ],
+  "notes": ""
+ },
+ {
+  "id": "68-25",
+  "type": "secondary",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": 25,
+  "verse_uthmani": "وَغَدَوْا۟ عَلَىٰ حَرْدٍۢ قَٰدِرِينَ",
+  "verse_parts": [
+   {
+    "ayah": 25,
+    "text": "وَغَدَوْا۟ عَلَىٰ حَرْدٍۢ قَٰدِرِينَ"
+   }
+  ],
+  "tafsir": "وذهبوا وهم معتقدين أن خطتهم نجحت بالفعل",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/68-25.webp",
+  "source_deck": "design2",
+  "source_page": [
+   48
+  ],
+  "notes": ""
+ },
+ {
+  "id": "68-26",
+  "type": "secondary",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": 26,
+  "verse_uthmani": "فَلَمَّا رَأَوْهَا قَالُوٓا۟ إِنَّا لَضَآلُّونَ",
+  "verse_parts": [
+   {
+    "ayah": 26,
+    "text": "فَلَمَّا رَأَوْهَا قَالُوٓا۟ إِنَّا لَضَآلُّونَ"
+   }
+  ],
+  "tafsir": "لما رأوا البستان محترق قالوا لقد ضللنا طريقنا هذا ليس بستاننا",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/68-26.webp",
+  "source_deck": "design2",
+  "source_page": [
+   48
+  ],
+  "notes": ""
+ },
+ {
+  "id": "68-27",
+  "type": "secondary",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": 27,
+  "verse_uthmani": "بَلْ نَحْنُ مَحْرُومُونَ",
+  "verse_parts": [
+   {
+    "ayah": 27,
+    "text": "بَلْ نَحْنُ مَحْرُومُونَ"
+   }
+  ],
+  "tafsir": "والله أنه بالفعل بستاننا والله لقد حرمنا نفسنا من ثمارها وخيرها",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/68-27.webp",
+  "source_deck": "design2",
+  "source_page": [
+   49
+  ],
+  "notes": ""
+ },
+ {
+  "id": "68-28",
+  "type": "secondary",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": 28,
+  "verse_uthmani": "قَالَ أَوْسَطُهُمْ أَلَمْ أَقُل لَّكُمْ لَوْلَا تُسَبِّحُونَ",
+  "verse_parts": [
+   {
+    "ayah": 28,
+    "text": "قَالَ أَوْسَطُهُمْ أَلَمْ أَقُل لَّكُمْ لَوْلَا تُسَبِّحُونَ"
+   }
+  ],
+  "tafsir": "قال أعقلهم وأفضلهم : هلا تسبحون الله؟ ثم نبههم ووبخهم , والمعنى أنه لو كنا نحمد الله ونسبحهم لما ضللنا الطريق وتركنا سنة أبينا في مساعدة الفقراء وطمعنا بالثمار الكثيرة",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/68-28.webp",
+  "source_deck": "design2",
+  "source_page": [
+   49
+  ],
+  "notes": "'ونسبحهم' as written (likely intended ونسبحه)"
+ },
+ {
+  "id": "68-29",
+  "type": "secondary",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": 29,
+  "verse_uthmani": "قَالُوا۟ سُبْحَٰنَ رَبِّنَآ إِنَّا كُنَّا ظَٰلِمِينَ",
+  "verse_parts": [
+   {
+    "ayah": 29,
+    "text": "قَالُوا۟ سُبْحَٰنَ رَبِّنَآ إِنَّا كُنَّا ظَٰلِمِينَ"
+   }
+  ],
+  "tafsir": "",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/68-29.webp",
+  "source_deck": "design2",
+  "source_page": [
+   50
+  ],
+  "notes": "verse only, no tafsir on the design; verse only, no tafsir text; closing page before logo p51"
+ },
+ {
+  "id": "21-78",
+  "type": "secondary",
+  "surah_name": "الأنبياء",
+  "surah_name_uthmani": "الأَنبِيَاءِ",
+  "surah_name_en": "Al-Anbiyaa",
+  "surah_number": 21,
+  "ayah": 78,
+  "verse_uthmani": "وَدَاوُۥدَ وَسُلَيْمَٰنَ إِذْ يَحْكُمَانِ فِى ٱلْحَرْثِ إِذْ نَفَشَتْ فِيهِ غَنَمُ ٱلْقَوْمِ وَكُنَّا لِحُكْمِهِمْ شَٰهِدِينَ",
+  "verse_parts": [
+   {
+    "ayah": 78,
+    "text": "وَدَاوُۥدَ وَسُلَيْمَٰنَ إِذْ يَحْكُمَانِ فِى ٱلْحَرْثِ إِذْ نَفَشَتْ فِيهِ غَنَمُ ٱلْقَوْمِ وَكُنَّا لِحُكْمِهِمْ شَٰهِدِينَ"
+   }
+  ],
+  "tafsir": "انتشرت الغنم بالليل لترعى بالأرض",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/21-78.webp",
+  "source_deck": "design3",
+  "source_page": [
+   2
+  ],
+  "notes": "verse shown is the fragment up to غنم القوم"
+ },
+ {
+  "id": "81-15-16",
+  "type": "main",
+  "surah_name": "التكوير",
+  "surah_name_uthmani": "التَّكۡوِيرِ",
+  "surah_name_en": "At-Takwir",
+  "surah_number": 81,
+  "ayah": "15-16",
+  "verse_uthmani": "فَلَآ أُقْسِمُ بِٱلْخُنَّسِ ﴿١٥﴾ ٱلْجَوَارِ ٱلْكُنَّسِ ﴿١٦﴾",
+  "verse_parts": [
+   {
+    "ayah": 15,
+    "text": "فَلَآ أُقْسِمُ بِٱلْخُنَّسِ"
+   },
+   {
+    "ayah": 16,
+    "text": "ٱلْجَوَارِ ٱلْكُنَّسِ"
+   }
+  ],
+  "tafsir": "التفسير :\nالنجوم المختفية بالنهار التي تجري بالفلك وتختفي بعد طلوع الشمس\n\nالمعنى باللغة العربية :\nيُقال خَنَس الشيءُ: أي تأخر أو غاب\nيُقال: كَنَس الظبيُ ، أي دخل في الكِناس وهو مأواه بين الشجر ليستتر فيه",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   4
+  ],
+  "notes": ""
+ },
+ {
+  "id": "45-36",
+  "type": "main",
+  "surah_name": "الجاثية",
+  "surah_name_uthmani": "الجَاثِيَةِ",
+  "surah_name_en": "Al-Jaathiya",
+  "surah_number": 45,
+  "ayah": 36,
+  "verse_uthmani": "فَلِلَّهِ ٱلْحَمْدُ رَبِّ ٱلسَّمَٰوَٰتِ وَرَبِّ ٱلْأَرْضِ رَبِّ ٱلْعَٰلَمِينَ",
+  "verse_parts": [
+   {
+    "ayah": 36,
+    "text": "فَلِلَّهِ ٱلْحَمْدُ رَبِّ ٱلسَّمَٰوَٰتِ وَرَبِّ ٱلْأَرْضِ رَبِّ ٱلْعَٰلَمِينَ"
+   }
+  ],
+  "tafsir": "لم يقل سبحانه (رب السماوات والأرض) بل قام تعالى بإفرادهم بذكرين ليبين أن كل واحد منهم له أسرار فيها لايعلمها إلا هو\n\nأعاد ذكر ربوبيته على الجميع عامةً ليبين أن رعايته وتدبيره يختلف باختلاف أحوال واحتياجات مخلوقاته",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   5
+  ],
+  "notes": ""
+ },
+ {
+  "id": "2-286",
+  "type": "secondary",
+  "surah_name": "البقرة",
+  "surah_name_uthmani": "البَقَرَةِ",
+  "surah_name_en": "Al-Baqara",
+  "surah_number": 2,
+  "ayah": 286,
+  "verse_uthmani": "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا ٱكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَآ إِن نَّسِينَآ أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَآ إِصْرًۭا كَمَا حَمَلْتَهُۥ عَلَى ٱلَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِۦ ۖ وَٱعْفُ عَنَّا وَٱغْفِرْ لَنَا وَٱرْحَمْنَآ ۚ أَنتَ مَوْلَىٰنَا فَٱنصُرْنَا عَلَى ٱلْقَوْمِ ٱلْكَٰفِرِينَ",
+  "verse_parts": [
+   {
+    "ayah": 286,
+    "text": "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا ٱكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَآ إِن نَّسِينَآ أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَآ إِصْرًۭا كَمَا حَمَلْتَهُۥ عَلَى ٱلَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِۦ ۖ وَٱعْفُ عَنَّا وَٱغْفِرْ لَنَا وَٱرْحَمْنَآ ۚ أَنتَ مَوْلَىٰنَا فَٱنصُرْنَا عَلَى ٱلْقَوْمِ ٱلْكَٰفِرِينَ"
+   }
+  ],
+  "tafsir": "ربنا لا تُكلفنا بأمور يصعب علينا فعلها فنُعذب",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/2-286.webp",
+  "source_deck": "design3",
+  "source_page": [
+   8,
+   7,
+   9
+  ],
+  "notes": "verse shown is the fragment ربنا ولا تحمل علينا إصرا كما حملته على الذين من قبلنا; pages 7 and 9 are animation-frame near-duplicates of 8 (weight icon labelled أثقال)"
+ },
+ {
+  "id": "34-52",
+  "type": "secondary",
+  "surah_name": "سبإ",
+  "surah_name_uthmani": "سَبَإٍ",
+  "surah_name_en": "Saba",
+  "surah_number": 34,
+  "ayah": 52,
+  "verse_uthmani": "وَقَالُوٓا۟ ءَامَنَّا بِهِۦ وَأَنَّىٰ لَهُمُ ٱلتَّنَاوُشُ مِن مَّكَانٍۭ بَعِيدٍۢ",
+  "verse_parts": [
+   {
+    "ayah": 52,
+    "text": "وَقَالُوٓا۟ ءَامَنَّا بِهِۦ وَأَنَّىٰ لَهُمُ ٱلتَّنَاوُشُ مِن مَّكَانٍۭ بَعِيدٍۢ"
+   }
+  ],
+  "tafsir": "",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/34-52.webp",
+  "source_deck": "design3",
+  "source_page": [
+   10
+  ],
+  "notes": "verse only, no tafsir on the design; verse only on the design (word التناوش highlighted); no tafsir page captured — likely missing"
+ },
+ {
+  "id": "34-13",
+  "type": "secondary",
+  "surah_name": "سبإ",
+  "surah_name_uthmani": "سَبَإٍ",
+  "surah_name_en": "Saba",
+  "surah_number": 34,
+  "ayah": 13,
+  "verse_uthmani": "يَعْمَلُونَ لَهُۥ مَا يَشَآءُ مِن مَّحَٰرِيبَ وَتَمَٰثِيلَ وَجِفَانٍۢ كَٱلْجَوَابِ وَقُدُورٍۢ رَّاسِيَٰتٍ ۚ ٱعْمَلُوٓا۟ ءَالَ دَاوُۥدَ شُكْرًۭا ۚ وَقَلِيلٌۭ مِّنْ عِبَادِىَ ٱلشَّكُورُ",
+  "verse_parts": [
+   {
+    "ayah": 13,
+    "text": "يَعْمَلُونَ لَهُۥ مَا يَشَآءُ مِن مَّحَٰرِيبَ وَتَمَٰثِيلَ وَجِفَانٍۢ كَٱلْجَوَابِ وَقُدُورٍۢ رَّاسِيَٰتٍ ۚ ٱعْمَلُوٓا۟ ءَالَ دَاوُۥدَ شُكْرًۭا ۚ وَقَلِيلٌۭ مِّنْ عِبَادِىَ ٱلشَّكُورُ"
+   }
+  ],
+  "tafsir": "يعمل الجن لسليمان ما يشاء من مساجد للعبادة، وصور من نحاس وزجاج، وقصاع كبيرة كالأحواض التي يجتمع فيها الماء، وقدور ثابتات لا تتحرك من أماكنها لعظمهن",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/34-13.webp",
+  "source_deck": "design3",
+  "source_page": [
+   16,
+   11
+  ],
+  "notes": "page-11 is a near-duplicate (same verse+text, green background variant)"
+ },
+ {
+  "id": "21-30",
+  "type": "secondary",
+  "surah_name": "الأنبياء",
+  "surah_name_uthmani": "الأَنبِيَاءِ",
+  "surah_name_en": "Al-Anbiyaa",
+  "surah_number": 21,
+  "ayah": 30,
+  "verse_uthmani": "أَوَلَمْ يَرَ ٱلَّذِينَ كَفَرُوٓا۟ أَنَّ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ كَانَتَا رَتْقًۭا فَفَتَقْنَٰهُمَا ۖ وَجَعَلْنَا مِنَ ٱلْمَآءِ كُلَّ شَىْءٍ حَىٍّ ۖ أَفَلَا يُؤْمِنُونَ",
+  "verse_parts": [
+   {
+    "ayah": 30,
+    "text": "أَوَلَمْ يَرَ ٱلَّذِينَ كَفَرُوٓا۟ أَنَّ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ كَانَتَا رَتْقًۭا فَفَتَقْنَٰهُمَا ۖ وَجَعَلْنَا مِنَ ٱلْمَآءِ كُلَّ شَىْءٍ حَىٍّ ۖ أَفَلَا يُؤْمِنُونَ"
+   }
+  ],
+  "tafsir": "أولم يعلم هؤلاء الذين كفروا أن السموات والأرض كانتا ملتصقتين لا فاصل بينهما، فلا مطر من السماء ولا نبات من الأرض، ففصلناهما بقدرتنا",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/21-30.webp",
+  "source_deck": "design3",
+  "source_page": [
+   14
+  ],
+  "notes": ""
+ },
+ {
+  "id": "38-20",
+  "type": "secondary",
+  "surah_name": "ص",
+  "surah_name_uthmani": "صٓ",
+  "surah_name_en": "Saad",
+  "surah_number": 38,
+  "ayah": 20,
+  "verse_uthmani": "وَشَدَدْنَا مُلْكَهُۥ وَءَاتَيْنَٰهُ ٱلْحِكْمَةَ وَفَصْلَ ٱلْخِطَابِ",
+  "verse_parts": [
+   {
+    "ayah": 20,
+    "text": "وَشَدَدْنَا مُلْكَهُۥ وَءَاتَيْنَٰهُ ٱلْحِكْمَةَ وَفَصْلَ ٱلْخِطَابِ"
+   }
+  ],
+  "tafsir": "وقوّينا له ملكه بالهيبة والقوة والنصر، وآتيناه النبوة، والفصل في الكلام والحكم",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/38-20.webp",
+  "source_deck": "design3",
+  "source_page": [
+   18
+  ],
+  "notes": ""
+ },
+ {
+  "id": "38-17",
+  "type": "secondary",
+  "surah_name": "ص",
+  "surah_name_uthmani": "صٓ",
+  "surah_name_en": "Saad",
+  "surah_number": 38,
+  "ayah": 17,
+  "verse_uthmani": "ٱصْبِرْ عَلَىٰ مَا يَقُولُونَ وَٱذْكُرْ عَبْدَنَا دَاوُۥدَ ذَا ٱلْأَيْدِ ۖ إِنَّهُۥٓ أَوَّابٌ",
+  "verse_parts": [
+   {
+    "ayah": 17,
+    "text": "ٱصْبِرْ عَلَىٰ مَا يَقُولُونَ وَٱذْكُرْ عَبْدَنَا دَاوُۥدَ ذَا ٱلْأَيْدِ ۖ إِنَّهُۥٓ أَوَّابٌ"
+   }
+  ],
+  "tafsir": "واذكر عبدنا داود صاحب القوة على أعداء الله والصبر على طاعته، إنه توّاب كثير الرجوع إلى الله",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/38-17.webp",
+  "source_deck": "design3",
+  "source_page": [
+   19
+  ],
+  "notes": ""
+ },
+ {
+  "id": "76-8",
+  "type": "secondary",
+  "surah_name": "الإنسان",
+  "surah_name_uthmani": "الإِنسَانِ",
+  "surah_name_en": "Al-Insaan",
+  "surah_number": 76,
+  "ayah": 8,
+  "verse_uthmani": "وَيُطْعِمُونَ ٱلطَّعَامَ عَلَىٰ حُبِّهِۦ مِسْكِينًۭا وَيَتِيمًۭا وَأَسِيرًا",
+  "verse_parts": [
+   {
+    "ayah": 8,
+    "text": "وَيُطْعِمُونَ ٱلطَّعَامَ عَلَىٰ حُبِّهِۦ مِسْكِينًۭا وَيَتِيمًۭا وَأَسِيرًا"
+   }
+  ],
+  "tafsir": "ويطعمون الطعام مع رغبتهم وحاجتهم إليه ، يطعمونه المحتاجين من الفقراء واليتامى والأسارى",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/76-8.webp",
+  "source_deck": "design3",
+  "source_page": [
+   20
+  ],
+  "notes": ""
+ },
+ {
+  "id": "68-9",
+  "type": "secondary",
+  "surah_name": "القلم",
+  "surah_name_uthmani": "القَلَمِ",
+  "surah_name_en": "Al-Qalam",
+  "surah_number": 68,
+  "ayah": 9,
+  "verse_uthmani": "وَدُّوا۟ لَوْ تُدْهِنُ فَيُدْهِنُونَ",
+  "verse_parts": [
+   {
+    "ayah": 9,
+    "text": "وَدُّوا۟ لَوْ تُدْهِنُ فَيُدْهِنُونَ"
+   }
+  ],
+  "tafsir": "يتمنى المشركين لو أن النبي يتساهل معهم في افعالهم وافكارهم قليلا ليتساهلون معه",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/68-9.webp",
+  "source_deck": "design3",
+  "source_page": [
+   21
+  ],
+  "notes": ""
+ },
+ {
+  "id": "85-1",
+  "type": "secondary",
+  "surah_name": "البروج",
+  "surah_name_uthmani": "البُرُوجِ",
+  "surah_name_en": "Al-Burooj",
+  "surah_number": 85,
+  "ayah": 1,
+  "verse_uthmani": "وَٱلسَّمَآءِ ذَاتِ ٱلْبُرُوجِ",
+  "verse_parts": [
+   {
+    "ayah": 1,
+    "text": "وَٱلسَّمَآءِ ذَاتِ ٱلْبُرُوجِ"
+   }
+  ],
+  "tafsir": "والسماء ذات المواضع والمنازل وهي إثنا عشر موضع أو برج, يسير القمر بكل برج يومين وثلث يوم , وتسير الشمس في كل برج منها شهر",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/85-1.webp",
+  "source_deck": "design3",
+  "source_page": [
+   23
+  ],
+  "notes": "text line overflows the page edges on the design"
+ },
+ {
+  "id": "23-50",
+  "type": "secondary",
+  "surah_name": "المؤمنون",
+  "surah_name_uthmani": "المُؤۡمِنُونَ",
+  "surah_name_en": "Al-Muminoon",
+  "surah_number": 23,
+  "ayah": 50,
+  "verse_uthmani": "وَجَعَلْنَا ٱبْنَ مَرْيَمَ وَأُمَّهُۥٓ ءَايَةًۭ وَءَاوَيْنَٰهُمَآ إِلَىٰ رَبْوَةٍۢ ذَاتِ قَرَارٍۢ وَمَعِينٍۢ",
+  "verse_parts": [
+   {
+    "ayah": 50,
+    "text": "وَجَعَلْنَا ٱبْنَ مَرْيَمَ وَأُمَّهُۥٓ ءَايَةًۭ وَءَاوَيْنَٰهُمَآ إِلَىٰ رَبْوَةٍۢ ذَاتِ قَرَارٍۢ وَمَعِينٍۢ"
+   }
+  ],
+  "tafsir": "وجعلنا عيسى وأمه علامة على قدرتنا؛ لأنه من غير أب، وجعلنا لهما مأوى في (ربوة) مكان مرتفع من الأرض، مستوٍ للاستقرار عليه، فيه خصوبة وماء جارٍ ظاهر للعيون",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/23-50.webp",
+  "source_deck": "design3",
+  "source_page": [
+   24
+  ],
+  "notes": ""
+ },
+ {
+  "id": "7-156",
+  "type": "secondary",
+  "surah_name": "الأعراف",
+  "surah_name_uthmani": "الأَعۡرَافِ",
+  "surah_name_en": "Al-A'raaf",
+  "surah_number": 7,
+  "ayah": 156,
+  "verse_uthmani": "۞ وَٱكْتُبْ لَنَا فِى هَٰذِهِ ٱلدُّنْيَا حَسَنَةًۭ وَفِى ٱلْءَاخِرَةِ إِنَّا هُدْنَآ إِلَيْكَ ۚ قَالَ عَذَابِىٓ أُصِيبُ بِهِۦ مَنْ أَشَآءُ ۖ وَرَحْمَتِى وَسِعَتْ كُلَّ شَىْءٍۢ ۚ فَسَأَكْتُبُهَا لِلَّذِينَ يَتَّقُونَ وَيُؤْتُونَ ٱلزَّكَوٰةَ وَٱلَّذِينَ هُم بِـَٔايَٰتِنَا يُؤْمِنُونَ",
+  "verse_parts": [
+   {
+    "ayah": 156,
+    "text": "۞ وَٱكْتُبْ لَنَا فِى هَٰذِهِ ٱلدُّنْيَا حَسَنَةًۭ وَفِى ٱلْءَاخِرَةِ إِنَّا هُدْنَآ إِلَيْكَ ۚ قَالَ عَذَابِىٓ أُصِيبُ بِهِۦ مَنْ أَشَآءُ ۖ وَرَحْمَتِى وَسِعَتْ كُلَّ شَىْءٍۢ ۚ فَسَأَكْتُبُهَا لِلَّذِينَ يَتَّقُونَ وَيُؤْتُونَ ٱلزَّكَوٰةَ وَٱلَّذِينَ هُم بِـَٔايَٰتِنَا يُؤْمِنُونَ"
+   }
+  ],
+  "tafsir": "ورحمتي شملت كل شيء في الدنيا؛ فلا مخلوق إلا وقد وصلت إليه رحمة الله",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/7-156.webp",
+  "source_deck": "design3",
+  "source_page": [
+   26
+  ],
+  "notes": "verse shown is only the fragment ورحمتي وسعت كل شيء"
+ },
+ {
+  "id": "67-30",
+  "type": "secondary",
+  "surah_name": "الملك",
+  "surah_name_uthmani": "المُلۡكِ",
+  "surah_name_en": "Al-Mulk",
+  "surah_number": 67,
+  "ayah": 30,
+  "verse_uthmani": "قُلْ أَرَءَيْتُمْ إِنْ أَصْبَحَ مَآؤُكُمْ غَوْرًۭا فَمَن يَأْتِيكُم بِمَآءٍۢ مَّعِينٍۭ",
+  "verse_parts": [
+   {
+    "ayah": 30,
+    "text": "قُلْ أَرَءَيْتُمْ إِنْ أَصْبَحَ مَآؤُكُمْ غَوْرًۭا فَمَن يَأْتِيكُم بِمَآءٍۢ مَّعِينٍۭ"
+   }
+  ],
+  "tafsir": "کہہ دیجیے، اے رسول، مشرکوں سے: مجھے بتاؤ، اگر تم زمین کے نیچے موجود پانی تک پہنچنے سے عاجز ہو جاؤ، تو پھر کون تمہارے لیے ایسا پانی لا سکتا ہے جس تک پہنچنا آسان ہو، جیسے جھیلوں، بارش اور کنوؤں کا پانی؟",
+  "tafsir_lang": "ur",
+  "image": "assets/verses/67-30.webp",
+  "source_deck": "design3",
+  "source_page": [
+   27
+  ],
+  "notes": "tafsir on design is in URDU"
+ },
+ {
+  "id": "16-16",
+  "type": "secondary",
+  "surah_name": "النحل",
+  "surah_name_uthmani": "النَّحۡلِ",
+  "surah_name_en": "An-Nahl",
+  "surah_number": 16,
+  "ayah": 16,
+  "verse_uthmani": "وَعَلَٰمَٰتٍۢ ۚ وَبِٱلنَّجْمِ هُمْ يَهْتَدُونَ",
+  "verse_parts": [
+   {
+    "ayah": 16,
+    "text": "وَعَلَٰمَٰتٍۢ ۚ وَبِٱلنَّجْمِ هُمْ يَهْتَدُونَ"
+   }
+  ],
+  "tafsir": "اور اللہ نے زمین میں ایسی نشانیاں بنائیں جن کے ذریعے تم دن کے وقت راستوں کی رہنمائی حاصل کرتے ہو، جیسے اس نے رات کے وقت راستہ معلوم کرنے کے لیے ستارے بنائے۔",
+  "tafsir_lang": "ur",
+  "image": "assets/verses/16-16.webp",
+  "source_deck": "design3",
+  "source_page": [
+   28
+  ],
+  "notes": "tafsir in URDU"
+ },
+ {
+  "id": "15-22",
+  "type": "secondary",
+  "surah_name": "الحجر",
+  "surah_name_uthmani": "الحِجۡرِ",
+  "surah_name_en": "Al-Hijr",
+  "surah_number": 15,
+  "ayah": 22,
+  "verse_uthmani": "وَأَرْسَلْنَا ٱلرِّيَٰحَ لَوَٰقِحَ فَأَنزَلْنَا مِنَ ٱلسَّمَآءِ مَآءًۭ فَأَسْقَيْنَٰكُمُوهُ وَمَآ أَنتُمْ لَهُۥ بِخَٰزِنِينَ",
+  "verse_parts": [
+   {
+    "ayah": 22,
+    "text": "وَأَرْسَلْنَا ٱلرِّيَٰحَ لَوَٰقِحَ فَأَنزَلْنَا مِنَ ٱلسَّمَآءِ مَآءًۭ فَأَسْقَيْنَٰكُمُوهُ وَمَآ أَنتُمْ لَهُۥ بِخَٰزِنِينَ"
+   }
+  ],
+  "tafsir": "اور ہم نے ہوائیں بھیجیں جو بادلوں کو بارآور کرتی ہیں، پھر ہم نے ان بارآور بادلوں سے بارش برسائی، پس ہم نے تمہیں بارش کے پانی سے سیراب کیا، اور اے لوگو تم اس پانی کو زمین میں ذخیرہ کرکے چشموں اور کنوؤں کی صورت میں رکھنے والے نہیں ہو۔",
+  "tafsir_lang": "ur",
+  "image": "assets/verses/15-22.webp",
+  "source_deck": "design3",
+  "source_page": [
+   29
+  ],
+  "notes": "tafsir in URDU"
+ },
+ {
+  "id": "79-30-31",
+  "type": "secondary",
+  "surah_name": "النازعات",
+  "surah_name_uthmani": "النَّازِعَاتِ",
+  "surah_name_en": "An-Naazi'aat",
+  "surah_number": 79,
+  "ayah": "30-31",
+  "verse_uthmani": "وَٱلْأَرْضَ بَعْدَ ذَٰلِكَ دَحَىٰهَآ ﴿٣٠﴾ أَخْرَجَ مِنْهَا مَآءَهَا وَمَرْعَىٰهَا ﴿٣١﴾",
+  "verse_parts": [
+   {
+    "ayah": 30,
+    "text": "وَٱلْأَرْضَ بَعْدَ ذَٰلِكَ دَحَىٰهَآ"
+   },
+   {
+    "ayah": 31,
+    "text": "أَخْرَجَ مِنْهَا مَآءَهَا وَمَرْعَىٰهَا"
+   }
+  ],
+  "tafsir": "اسے پھیلایا، حالانکہ وہ آسمان سے پہلے پیدا کی گئی تھی، مگر پھیلائی نہیں گئی تھی۔ (۳۱) ہم نے اس میں سے پانی نکالا، جو چشموں کی صورت میں جاری ہوا، اور اس میں ایسی نباتات اگائیں جنہیں جانور چرتے ہیں۔",
+  "tafsir_lang": "ur",
+  "image": "assets/verses/79-30-31.webp",
+  "source_deck": "design3",
+  "source_page": [
+   30
+  ],
+  "notes": "tafsir in URDU"
+ },
+ {
+  "id": "39-21",
+  "type": "secondary",
+  "surah_name": "الزمر",
+  "surah_name_uthmani": "الزُّمَرِ",
+  "surah_name_en": "Az-Zumar",
+  "surah_number": 39,
+  "ayah": 21,
+  "verse_uthmani": "أَلَمْ تَرَ أَنَّ ٱللَّهَ أَنزَلَ مِنَ ٱلسَّمَآءِ مَآءًۭ فَسَلَكَهُۥ يَنَٰبِيعَ فِى ٱلْأَرْضِ ثُمَّ يُخْرِجُ بِهِۦ زَرْعًۭا مُّخْتَلِفًا أَلْوَٰنُهُۥ ثُمَّ يَهِيجُ فَتَرَىٰهُ مُصْفَرًّۭا ثُمَّ يَجْعَلُهُۥ حُطَٰمًا ۚ إِنَّ فِى ذَٰلِكَ لَذِكْرَىٰ لِأُو۟لِى ٱلْأَلْبَٰبِ",
+  "verse_parts": [
+   {
+    "ayah": 21,
+    "text": "أَلَمْ تَرَ أَنَّ ٱللَّهَ أَنزَلَ مِنَ ٱلسَّمَآءِ مَآءًۭ فَسَلَكَهُۥ يَنَٰبِيعَ فِى ٱلْأَرْضِ ثُمَّ يُخْرِجُ بِهِۦ زَرْعًۭا مُّخْتَلِفًا أَلْوَٰنُهُۥ ثُمَّ يَهِيجُ فَتَرَىٰهُ مُصْفَرًّۭا ثُمَّ يَجْعَلُهُۥ حُطَٰمًا ۚ إِنَّ فِى ذَٰلِكَ لَذِكْرَىٰ لِأُو۟لِى ٱلْأَلْبَٰبِ"
+   }
+  ],
+  "tafsir": "اسی طرح ہم نے لوگوں کو ان کے بارے میں آگاہ کیا، تاکہ ان کے شہر کے باشندے جان لیں کہ اللہ کا مومنوں کی مدد کرنے کا وعدہ برحق ہے، اور یہ کہ قیامت آنے والی ہے، اس میں کوئی شک نہیں۔",
+  "tafsir_lang": "ur",
+  "image": "assets/verses/39-21.webp",
+  "source_deck": "design3",
+  "source_page": [
+   31
+  ],
+  "notes": "tafsir in URDU. DESIGN MISMATCH: verse is Az-Zumar 39:21 but the Urdu text is the explanation of Al-Kahf 18:21 (same as page-33) — recommend showing this card WITHOUT the Urdu text (verse + image only), do not reuse it as tafsir for 39:21"
+ },
+ {
+  "id": "15-19",
+  "type": "secondary",
+  "surah_name": "الحجر",
+  "surah_name_uthmani": "الحِجۡرِ",
+  "surah_name_en": "Al-Hijr",
+  "surah_number": 15,
+  "ayah": 19,
+  "verse_uthmani": "وَٱلْأَرْضَ مَدَدْنَٰهَا وَأَلْقَيْنَا فِيهَا رَوَٰسِىَ وَأَنۢبَتْنَا فِيهَا مِن كُلِّ شَىْءٍۢ مَّوْزُونٍۢ",
+  "verse_parts": [
+   {
+    "ayah": 19,
+    "text": "وَٱلْأَرْضَ مَدَدْنَٰهَا وَأَلْقَيْنَا فِيهَا رَوَٰسِىَ وَأَنۢبَتْنَا فِيهَا مِن كُلِّ شَىْءٍۢ مَّوْزُونٍۢ"
+   }
+  ],
+  "tafsir": "اور زمین کو ہم نے کشادہ پھیلایا، اور اس میں پہاڑ ڈال دیے جو اسے مضبوطی سے قائم رکھتے ہیں، اور اس میں ہر قسم کی نباتات اگائیں۔",
+  "tafsir_lang": "ur",
+  "image": "assets/verses/15-19.webp",
+  "source_deck": "design3",
+  "source_page": [
+   32
+  ],
+  "notes": "tafsir in URDU"
+ },
+ {
+  "id": "18-21",
+  "type": "secondary",
+  "surah_name": "الكهف",
+  "surah_name_uthmani": "الكَهۡفِ",
+  "surah_name_en": "Al-Kahf",
+  "surah_number": 18,
+  "ayah": 21,
+  "verse_uthmani": "وَكَذَٰلِكَ أَعْثَرْنَا عَلَيْهِمْ لِيَعْلَمُوٓا۟ أَنَّ وَعْدَ ٱللَّهِ حَقٌّۭ وَأَنَّ ٱلسَّاعَةَ لَا رَيْبَ فِيهَآ إِذْ يَتَنَٰزَعُونَ بَيْنَهُمْ أَمْرَهُمْ ۖ فَقَالُوا۟ ٱبْنُوا۟ عَلَيْهِم بُنْيَٰنًۭا ۖ رَّبُّهُمْ أَعْلَمُ بِهِمْ ۚ قَالَ ٱلَّذِينَ غَلَبُوا۟ عَلَىٰٓ أَمْرِهِمْ لَنَتَّخِذَنَّ عَلَيْهِم مَّسْجِدًۭا",
+  "verse_parts": [
+   {
+    "ayah": 21,
+    "text": "وَكَذَٰلِكَ أَعْثَرْنَا عَلَيْهِمْ لِيَعْلَمُوٓا۟ أَنَّ وَعْدَ ٱللَّهِ حَقٌّۭ وَأَنَّ ٱلسَّاعَةَ لَا رَيْبَ فِيهَآ إِذْ يَتَنَٰزَعُونَ بَيْنَهُمْ أَمْرَهُمْ ۖ فَقَالُوا۟ ٱبْنُوا۟ عَلَيْهِم بُنْيَٰنًۭا ۖ رَّبُّهُمْ أَعْلَمُ بِهِمْ ۚ قَالَ ٱلَّذِينَ غَلَبُوا۟ عَلَىٰٓ أَمْرِهِمْ لَنَتَّخِذَنَّ عَلَيْهِم مَّسْجِدًۭا"
+   }
+  ],
+  "tafsir": "اسی طرح ہم نے لوگوں کو ان کے حال سے آگاہ کیا، تاکہ ان کے شہر کے باشندے جان لیں کہ اللہ کا مؤمنوں کی مدد کرنے اور دوبارہ زندہ کیے جانے کا وعدہ برحق ہے، اور یہ کہ قیامت آنے والی ہے، اس میں کوئی شک نہیں۔",
+  "tafsir_lang": "ur",
+  "image": "assets/verses/18-21.webp",
+  "source_deck": "design3",
+  "source_page": [
+   33
+  ],
+  "notes": "tafsir in URDU; verse on design is partial (up to لا ريب فيها)"
+ },
+ {
+  "id": "27-88",
+  "type": "secondary",
+  "surah_name": "النمل",
+  "surah_name_uthmani": "النَّمۡلِ",
+  "surah_name_en": "An-Naml",
+  "surah_number": 27,
+  "ayah": 88,
+  "verse_uthmani": "وَتَرَى ٱلْجِبَالَ تَحْسَبُهَا جَامِدَةًۭ وَهِىَ تَمُرُّ مَرَّ ٱلسَّحَابِ ۚ صُنْعَ ٱللَّهِ ٱلَّذِىٓ أَتْقَنَ كُلَّ شَىْءٍ ۚ إِنَّهُۥ خَبِيرٌۢ بِمَا تَفْعَلُونَ",
+  "verse_parts": [
+   {
+    "ayah": 88,
+    "text": "وَتَرَى ٱلْجِبَالَ تَحْسَبُهَا جَامِدَةًۭ وَهِىَ تَمُرُّ مَرَّ ٱلسَّحَابِ ۚ صُنْعَ ٱللَّهِ ٱلَّذِىٓ أَتْقَنَ كُلَّ شَىْءٍ ۚ إِنَّهُۥ خَبِيرٌۢ بِمَا تَفْعَلُونَ"
+   }
+  ],
+  "tafsir": "تحسب الجبال بعد النفخه بالصور ثابته مكانها ولكنا تتفتت وتطير مع الرياح",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/27-88.webp",
+  "source_deck": "design3",
+  "source_page": [
+   34
+  ],
+  "notes": ""
+ },
+ {
+  "id": "52-44",
+  "type": "secondary",
+  "surah_name": "الطور",
+  "surah_name_uthmani": "الطُّورِ",
+  "surah_name_en": "At-Tur",
+  "surah_number": 52,
+  "ayah": 44,
+  "verse_uthmani": "وَإِن يَرَوْا۟ كِسْفًۭا مِّنَ ٱلسَّمَآءِ سَاقِطًۭا يَقُولُوا۟ سَحَابٌۭ مَّرْكُومٌۭ",
+  "verse_parts": [
+   {
+    "ayah": 44,
+    "text": "وَإِن يَرَوْا۟ كِسْفًۭا مِّنَ ٱلسَّمَآءِ سَاقِطًۭا يَقُولُوا۟ سَحَابٌۭ مَّرْكُومٌۭ"
+   }
+  ],
+  "tafsir": "من شدة تكذيبهم لله، حتى لو نزل العذاب العظيم من السماء قالوا: سحاب ممطر وكذبوه",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/52-44.webp",
+  "source_deck": "design3",
+  "source_page": [
+   35
+  ],
+  "notes": ""
+ },
+ {
+  "id": "20-53",
+  "type": "secondary",
+  "surah_name": "طه",
+  "surah_name_uthmani": "طه",
+  "surah_name_en": "Taa-Haa",
+  "surah_number": 20,
+  "ayah": 53,
+  "verse_uthmani": "ٱلَّذِى جَعَلَ لَكُمُ ٱلْأَرْضَ مَهْدًۭا وَسَلَكَ لَكُمْ فِيهَا سُبُلًۭا وَأَنزَلَ مِنَ ٱلسَّمَآءِ مَآءًۭ فَأَخْرَجْنَا بِهِۦٓ أَزْوَٰجًۭا مِّن نَّبَاتٍۢ شَتَّىٰ",
+  "verse_parts": [
+   {
+    "ayah": 53,
+    "text": "ٱلَّذِى جَعَلَ لَكُمُ ٱلْأَرْضَ مَهْدًۭا وَسَلَكَ لَكُمْ فِيهَا سُبُلًۭا وَأَنزَلَ مِنَ ٱلسَّمَآءِ مَآءًۭ فَأَخْرَجْنَا بِهِۦٓ أَزْوَٰجًۭا مِّن نَّبَاتٍۢ شَتَّىٰ"
+   }
+  ],
+  "tafsir": "وأنزل من السماء مطرًا، فأخرج به أنواعًا مختلفة من النبات",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/20-53.webp",
+  "source_deck": "design3",
+  "source_page": [
+   36
+  ],
+  "notes": "verse on design is the fragment وأنزل من السماء ماء فأخرجنا به أزواجا من نبات شتى"
+ },
+ {
+  "id": "21-33",
+  "type": "secondary",
+  "surah_name": "الأنبياء",
+  "surah_name_uthmani": "الأَنبِيَاءِ",
+  "surah_name_en": "Al-Anbiyaa",
+  "surah_number": 21,
+  "ayah": 33,
+  "verse_uthmani": "وَهُوَ ٱلَّذِى خَلَقَ ٱلَّيْلَ وَٱلنَّهَارَ وَٱلشَّمْسَ وَٱلْقَمَرَ ۖ كُلٌّۭ فِى فَلَكٍۢ يَسْبَحُونَ",
+  "verse_parts": [
+   {
+    "ayah": 33,
+    "text": "وَهُوَ ٱلَّذِى خَلَقَ ٱلَّيْلَ وَٱلنَّهَارَ وَٱلشَّمْسَ وَٱلْقَمَرَ ۖ كُلٌّۭ فِى فَلَكٍۢ يَسْبَحُونَ"
+   }
+  ],
+  "tafsir": "كل من الشمس والقمر يجري في مداره الخاص به، لا ينحرف عنه ولا يميل",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/21-33.webp",
+  "source_deck": "design3",
+  "source_page": [
+   37
+  ],
+  "notes": ""
+ },
+ {
+  "id": "47-15",
+  "type": "secondary",
+  "surah_name": "محمد",
+  "surah_name_uthmani": "مُحَمَّدٍ",
+  "surah_name_en": "Muhammad",
+  "surah_number": 47,
+  "ayah": 15,
+  "verse_uthmani": "مَّثَلُ ٱلْجَنَّةِ ٱلَّتِى وُعِدَ ٱلْمُتَّقُونَ ۖ فِيهَآ أَنْهَٰرٌۭ مِّن مَّآءٍ غَيْرِ ءَاسِنٍۢ وَأَنْهَٰرٌۭ مِّن لَّبَنٍۢ لَّمْ يَتَغَيَّرْ طَعْمُهُۥ وَأَنْهَٰرٌۭ مِّنْ خَمْرٍۢ لَّذَّةٍۢ لِّلشَّٰرِبِينَ وَأَنْهَٰرٌۭ مِّنْ عَسَلٍۢ مُّصَفًّۭى ۖ وَلَهُمْ فِيهَا مِن كُلِّ ٱلثَّمَرَٰتِ وَمَغْفِرَةٌۭ مِّن رَّبِّهِمْ ۖ كَمَنْ هُوَ خَٰلِدٌۭ فِى ٱلنَّارِ وَسُقُوا۟ مَآءً حَمِيمًۭا فَقَطَّعَ أَمْعَآءَهُمْ",
+  "verse_parts": [
+   {
+    "ayah": 15,
+    "text": "مَّثَلُ ٱلْجَنَّةِ ٱلَّتِى وُعِدَ ٱلْمُتَّقُونَ ۖ فِيهَآ أَنْهَٰرٌۭ مِّن مَّآءٍ غَيْرِ ءَاسِنٍۢ وَأَنْهَٰرٌۭ مِّن لَّبَنٍۢ لَّمْ يَتَغَيَّرْ طَعْمُهُۥ وَأَنْهَٰرٌۭ مِّنْ خَمْرٍۢ لَّذَّةٍۢ لِّلشَّٰرِبِينَ وَأَنْهَٰرٌۭ مِّنْ عَسَلٍۢ مُّصَفًّۭى ۖ وَلَهُمْ فِيهَا مِن كُلِّ ٱلثَّمَرَٰتِ وَمَغْفِرَةٌۭ مِّن رَّبِّهِمْ ۖ كَمَنْ هُوَ خَٰلِدٌۭ فِى ٱلنَّارِ وَسُقُوا۟ مَآءً حَمِيمًۭا فَقَطَّعَ أَمْعَآءَهُمْ"
+   }
+  ],
+  "tafsir": "فيها أنهار لها ماء لايتغير وهو أعذب المياه وأصفاها، وأطيبها ريحا، وألذها شربا",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/47-15.webp",
+  "source_deck": "design3",
+  "source_page": [
+   38
+  ],
+  "notes": "verse on design is the fragment مثل الجنة التي وعد المتقون فيها أنهار من ماء غير آسن"
+ },
+ {
+  "id": "76-13",
+  "type": "secondary",
+  "surah_name": "الإنسان",
+  "surah_name_uthmani": "الإِنسَانِ",
+  "surah_name_en": "Al-Insaan",
+  "surah_number": 76,
+  "ayah": 13,
+  "verse_uthmani": "مُّتَّكِـِٔينَ فِيهَا عَلَى ٱلْأَرَآئِكِ ۖ لَا يَرَوْنَ فِيهَا شَمْسًۭا وَلَا زَمْهَرِيرًۭا",
+  "verse_parts": [
+   {
+    "ayah": 13,
+    "text": "مُّتَّكِـِٔينَ فِيهَا عَلَى ٱلْأَرَآئِكِ ۖ لَا يَرَوْنَ فِيهَا شَمْسًۭا وَلَا زَمْهَرِيرًۭا"
+   }
+  ],
+  "tafsir": "متكئون فيها على الأسرّة المُزَيَّنة، لا يرون في هذه الجنة شمسًا يؤذيهم شعاعها، ولا بردًا شديدًا",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/76-13.webp",
+  "source_deck": "design3",
+  "source_page": [
+   39
+  ],
+  "notes": ""
+ },
+ {
+  "id": "36-39",
+  "type": "secondary",
+  "surah_name": "يس",
+  "surah_name_uthmani": "يسٓ",
+  "surah_name_en": "Yaseen",
+  "surah_number": 36,
+  "ayah": 39,
+  "verse_uthmani": "وَٱلْقَمَرَ قَدَّرْنَٰهُ مَنَازِلَ حَتَّىٰ عَادَ كَٱلْعُرْجُونِ ٱلْقَدِيمِ",
+  "verse_parts": [
+   {
+    "ayah": 39,
+    "text": "وَٱلْقَمَرَ قَدَّرْنَٰهُ مَنَازِلَ حَتَّىٰ عَادَ كَٱلْعُرْجُونِ ٱلْقَدِيمِ"
+   }
+  ],
+  "tafsir": "القمر جعلنا له أطوار والعرجون هو ما يحمل ثِمار النخله واذا يَبَس صار مُنحنياً",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/36-39.webp",
+  "source_deck": "design3",
+  "source_page": [
+   40
+  ],
+  "notes": ""
+ },
+ {
+  "id": "24-40",
+  "type": "secondary",
+  "surah_name": "النور",
+  "surah_name_uthmani": "النُّورِ",
+  "surah_name_en": "An-Noor",
+  "surah_number": 24,
+  "ayah": 40,
+  "verse_uthmani": "أَوْ كَظُلُمَٰتٍۢ فِى بَحْرٍۢ لُّجِّىٍّۢ يَغْشَىٰهُ مَوْجٌۭ مِّن فَوْقِهِۦ مَوْجٌۭ مِّن فَوْقِهِۦ سَحَابٌۭ ۚ ظُلُمَٰتٌۢ بَعْضُهَا فَوْقَ بَعْضٍ إِذَآ أَخْرَجَ يَدَهُۥ لَمْ يَكَدْ يَرَىٰهَا ۗ وَمَن لَّمْ يَجْعَلِ ٱللَّهُ لَهُۥ نُورًۭا فَمَا لَهُۥ مِن نُّورٍ",
+  "verse_parts": [
+   {
+    "ayah": 40,
+    "text": "أَوْ كَظُلُمَٰتٍۢ فِى بَحْرٍۢ لُّجِّىٍّۢ يَغْشَىٰهُ مَوْجٌۭ مِّن فَوْقِهِۦ مَوْجٌۭ مِّن فَوْقِهِۦ سَحَابٌۭ ۚ ظُلُمَٰتٌۢ بَعْضُهَا فَوْقَ بَعْضٍ إِذَآ أَخْرَجَ يَدَهُۥ لَمْ يَكَدْ يَرَىٰهَا ۗ وَمَن لَّمْ يَجْعَلِ ٱللَّهُ لَهُۥ نُورًۭا فَمَا لَهُۥ مِن نُّورٍ"
+   }
+  ],
+  "tafsir": "أو أعمالهم مثل ظلمات في بحر عميق يعلوه موج، من فوق الموج موج آخر، ومِن فوقه سحاب كثيف",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/24-40.webp",
+  "source_deck": "design3",
+  "source_page": [
+   41
+  ],
+  "notes": "verse on design is a fragment (up to من فوقه سحاب)"
+ },
+ {
+  "id": "31-14",
+  "type": "main",
+  "surah_name": "لقمان",
+  "surah_name_uthmani": "لُقۡمَانَ",
+  "surah_name_en": "Luqman",
+  "surah_number": 31,
+  "ayah": 14,
+  "verse_uthmani": "وَوَصَّيْنَا ٱلْإِنسَٰنَ بِوَٰلِدَيْهِ حَمَلَتْهُ أُمُّهُۥ وَهْنًا عَلَىٰ وَهْنٍۢ وَفِصَٰلُهُۥ فِى عَامَيْنِ أَنِ ٱشْكُرْ لِى وَلِوَٰلِدَيْكَ إِلَىَّ ٱلْمَصِيرُ",
+  "verse_parts": [
+   {
+    "ayah": 14,
+    "text": "وَوَصَّيْنَا ٱلْإِنسَٰنَ بِوَٰلِدَيْهِ حَمَلَتْهُ أُمُّهُۥ وَهْنًا عَلَىٰ وَهْنٍۢ وَفِصَٰلُهُۥ فِى عَامَيْنِ أَنِ ٱشْكُرْ لِى وَلِوَٰلِدَيْكَ إِلَىَّ ٱلْمَصِيرُ"
+   }
+  ],
+  "tafsir": "مشقة على مشقة، من حين يكون نطفة، من الوحم، والمرض، والضعف، والثقل، وتغير الحال، ثم وجع الولادة\n\n(وَفِصَالُهُ فِي عَامَيْنِ)\nوقَطعُ الرضيع عن الرضاعة في عامين يكون",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   42,
+   43,
+   44
+  ],
+  "notes": "p43 question title 'ما معنى وهنا على وهن وفصاله في عامين؟'; last sentence ends at 'يكون' on the design (appears unfinished)"
+ },
+ {
+  "id": "20-39",
+  "type": "main",
+  "surah_name": "طه",
+  "surah_name_uthmani": "طه",
+  "surah_name_en": "Taa-Haa",
+  "surah_number": 20,
+  "ayah": 39,
+  "verse_uthmani": "أَنِ ٱقْذِفِيهِ فِى ٱلتَّابُوتِ فَٱقْذِفِيهِ فِى ٱلْيَمِّ فَلْيُلْقِهِ ٱلْيَمُّ بِٱلسَّاحِلِ يَأْخُذْهُ عَدُوٌّۭ لِّى وَعَدُوٌّۭ لَّهُۥ ۚ وَأَلْقَيْتُ عَلَيْكَ مَحَبَّةًۭ مِّنِّى وَلِتُصْنَعَ عَلَىٰ عَيْنِىٓ",
+  "verse_parts": [
+   {
+    "ayah": 39,
+    "text": "أَنِ ٱقْذِفِيهِ فِى ٱلتَّابُوتِ فَٱقْذِفِيهِ فِى ٱلْيَمِّ فَلْيُلْقِهِ ٱلْيَمُّ بِٱلسَّاحِلِ يَأْخُذْهُ عَدُوٌّۭ لِّى وَعَدُوٌّۭ لَّهُۥ ۚ وَأَلْقَيْتُ عَلَيْكَ مَحَبَّةًۭ مِّنِّى وَلِتُصْنَعَ عَلَىٰ عَيْنِىٓ"
+   }
+  ],
+  "tafsir": "ضعي ابنك موسى بعد ولادته في التابوت، ثم اطرحيه في النيل، فسوف يلقيه النيل على الساحل، فيأخذه فرعون عدوي وعدوه.\n\n(وَلِتُصْنَعَ عَلَىٰ عَيْنِي) تعني ولتربي موسى على نظري وفي حفظي لك\n\nوفي الآية إثبات صفة العين لله التي لايشبهها شيء",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   45,
+   46,
+   49
+  ],
+  "notes": "p45 question title 'ما معنى ولتصنع على عيني؟'"
+ },
+ {
+  "id": "37-86",
+  "type": "main",
+  "surah_name": "الصافات",
+  "surah_name_uthmani": "الصَّافَّاتِ",
+  "surah_name_en": "As-Saaffaat",
+  "surah_number": 37,
+  "ayah": 86,
+  "verse_uthmani": "أَئِفْكًا ءَالِهَةًۭ دُونَ ٱللَّهِ تُرِيدُونَ",
+  "verse_parts": [
+   {
+    "ayah": 86,
+    "text": "أَئِفْكًا ءَالِهَةًۭ دُونَ ٱللَّهِ تُرِيدُونَ"
+   }
+  ],
+  "tafsir": "الإفك أسوأ الكذب , والمعنى من الآية : أتعبدون من دون الله آلهة مكذوبة؟، ليست بآلهة، ولا تصلح للعبادة",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   47,
+   48,
+   50
+  ],
+  "notes": "p47 question title"
+ },
+ {
+  "id": "20-22",
+  "type": "main",
+  "surah_name": "طه",
+  "surah_name_uthmani": "طه",
+  "surah_name_en": "Taa-Haa",
+  "surah_number": 20,
+  "ayah": 22,
+  "verse_uthmani": "وَٱضْمُمْ يَدَكَ إِلَىٰ جَنَاحِكَ تَخْرُجْ بَيْضَآءَ مِنْ غَيْرِ سُوٓءٍ ءَايَةً أُخْرَىٰ",
+  "verse_parts": [
+   {
+    "ayah": 22,
+    "text": "وَٱضْمُمْ يَدَكَ إِلَىٰ جَنَاحِكَ تَخْرُجْ بَيْضَآءَ مِنْ غَيْرِ سُوٓءٍ ءَايَةً أُخْرَىٰ"
+   }
+  ],
+  "tafsir": "وأدخل كف يدك تحت إبطك لتخرج بيضاء اللون ناصعة.\n\n(من غير سوء) يعني بيضاء من غير مرض مثل البرص يغير لونها.\n\n(آية اخرى) يعني معجزة أخرى غير معجزة العصا لموسى.",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   52,
+   51,
+   53
+  ],
+  "notes": "p52 question title 'ما معنى واضمم يدك إلى جناحك؟ وما المقصد من (من غير سوء)؟'"
+ },
+ {
+  "id": "106-1-2",
+  "type": "main",
+  "surah_name": "قريش",
+  "surah_name_uthmani": "قُرَيۡشٍ",
+  "surah_name_en": "Quraish",
+  "surah_number": 106,
+  "ayah": "1-2",
+  "verse_uthmani": "لِإِيلَٰفِ قُرَيْشٍ ﴿١﴾ إِۦلَٰفِهِمْ رِحْلَةَ ٱلشِّتَآءِ وَٱلصَّيْفِ ﴿٢﴾",
+  "verse_parts": [
+   {
+    "ayah": 1,
+    "text": "لِإِيلَٰفِ قُرَيْشٍ"
+   },
+   {
+    "ayah": 2,
+    "text": "إِۦلَٰفِهِمْ رِحْلَةَ ٱلشِّتَآءِ وَٱلصَّيْفِ"
+   }
+  ],
+  "tafsir": "الإيلاف : من الأُلفه والأعتياد , ومعنى الأية هو تسهيل الله لرحلتهم بالشتاء والصيف حتى أعتادوها ليسرها وراحتهم فيها\n\nكان اللّه مُنعم على قريش بأمان وراحة ويُسر في رحلتهم وكانت:\nفي الشتاء يرحلون إلى اليمن\nفي الصيف يرحلون إلى الشام",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   3,
+   55,
+   56
+  ],
+  "notes": "p3 hero title لإيلاف قريش; p56 is an infographic map (winter→Yemen, summer→Sham)"
+ },
+ {
+  "id": "106-3",
+  "type": "main",
+  "surah_name": "قريش",
+  "surah_name_uthmani": "قُرَيۡشٍ",
+  "surah_name_en": "Quraish",
+  "surah_number": 106,
+  "ayah": 3,
+  "verse_uthmani": "فَلْيَعْبُدُوا۟ رَبَّ هَٰذَا ٱلْبَيْتِ",
+  "verse_parts": [
+   {
+    "ayah": 3,
+    "text": "فَلْيَعْبُدُوا۟ رَبَّ هَٰذَا ٱلْبَيْتِ"
+   }
+  ],
+  "tafsir": "أي ليعبدوا الله , وإضافة حرف الفاء في (فليعبدوا) مقصدها , إن لم تعبدوا الله لخلقه لكم ولعظمته ومعجزاته , فاعبدوه لأنه سّهل عليكم رحلة الشتاء والصيف",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   54
+  ],
+  "notes": ""
+ },
+ {
+  "id": "106-4",
+  "type": "main",
+  "surah_name": "قريش",
+  "surah_name_uthmani": "قُرَيۡشٍ",
+  "surah_name_en": "Quraish",
+  "surah_number": 106,
+  "ayah": 4,
+  "verse_uthmani": "ٱلَّذِىٓ أَطْعَمَهُم مِّن جُوعٍۢ وَءَامَنَهُم مِّنْ خَوْفٍۭ",
+  "verse_parts": [
+   {
+    "ayah": 4,
+    "text": "ٱلَّذِىٓ أَطْعَمَهُم مِّن جُوعٍۢ وَءَامَنَهُم مِّنْ خَوْفٍۭ"
+   }
+  ],
+  "tafsir": "كانوا في الرحلتين لايجوعون لتوفر الطعام ولا يخافون من قطاع الطرق والليل بسبب إنعام الله عليهم , ولأن الناس كانوا يقولون هؤلاء جيران بيت الله وسكان حرمه فلا تؤذوهم ولا تظلموهم",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   57
+  ],
+  "notes": ""
+ },
+ {
+  "id": "34-14",
+  "type": "main",
+  "surah_name": "سبإ",
+  "surah_name_uthmani": "سَبَإٍ",
+  "surah_name_en": "Saba",
+  "surah_number": 34,
+  "ayah": 14,
+  "verse_uthmani": "فَلَمَّا قَضَيْنَا عَلَيْهِ ٱلْمَوْتَ مَا دَلَّهُمْ عَلَىٰ مَوْتِهِۦٓ إِلَّا دَآبَّةُ ٱلْأَرْضِ تَأْكُلُ مِنسَأَتَهُۥ ۖ فَلَمَّا خَرَّ تَبَيَّنَتِ ٱلْجِنُّ أَن لَّوْ كَانُوا۟ يَعْلَمُونَ ٱلْغَيْبَ مَا لَبِثُوا۟ فِى ٱلْعَذَابِ ٱلْمُهِينِ",
+  "verse_parts": [
+   {
+    "ayah": 14,
+    "text": "فَلَمَّا قَضَيْنَا عَلَيْهِ ٱلْمَوْتَ مَا دَلَّهُمْ عَلَىٰ مَوْتِهِۦٓ إِلَّا دَآبَّةُ ٱلْأَرْضِ تَأْكُلُ مِنسَأَتَهُۥ ۖ فَلَمَّا خَرَّ تَبَيَّنَتِ ٱلْجِنُّ أَن لَّوْ كَانُوا۟ يَعْلَمُونَ ٱلْغَيْبَ مَا لَبِثُوا۟ فِى ٱلْعَذَابِ ٱلْمُهِينِ"
+   }
+  ],
+  "tafsir": "فلما قضينا على سليمان بالموت ما دلَّ الجن على موته إلا الأرَضَةُ تأكل عصاه التي كان متكئًا عليها\n\nومعنى منسأته = عصاه\n\nمات سليمان وهو على عصاته فظن الجن انه يراقبهم فكانوا يعملون لسنين طويلة وهم يظنونه حياً\n\n, لكن عندما اكل النمل عصاته وسقط عند ذلك علمت الجن أنهم لو كانوا يعلمون الغيب ما أقاموا في العمل الشاق لسليمان. وفي الآية إبطال لاعتقاد بعض الناس أن الجن يعلمون الغيب",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   22,
+   25,
+   59,
+   60,
+   61,
+   64
+  ],
+  "notes": "p22/p25 multilingual teaser 'What does this mean / اس کا مطلب کیا ہے: منسأته' with languages 1 Bahasa Indonesia 2 اردو 3 বাংলা 4 Türkçe 5 English (translated versions NOT in capture); p59 question 'ما معنى منسأته؟ وماهو العذاب المهين؟'; p60 ayah badge reads ٦ but the verse is Saba 34:14"
+ },
+ {
+  "id": "15-91",
+  "type": "main",
+  "surah_name": "الحجر",
+  "surah_name_uthmani": "الحِجۡرِ",
+  "surah_name_en": "Al-Hijr",
+  "surah_number": 15,
+  "ayah": 91,
+  "verse_uthmani": "ٱلَّذِينَ جَعَلُوا۟ ٱلْقُرْءَانَ عِضِينَ",
+  "verse_parts": [
+   {
+    "ayah": 91,
+    "text": "ٱلَّذِينَ جَعَلُوا۟ ٱلْقُرْءَانَ عِضِينَ"
+   }
+  ],
+  "tafsir": "قسموا القران لأقسام , آمنوا ببعض وكفروا ببعض الأقسام\n\nوقيل: \" المقتسمون \" قوم اقتسموا القرآن , قال بعضهم أنه شعر وأخرون أنه سحر وكذب وأساطير الأولين",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   62,
+   63,
+   67
+  ],
+  "notes": "p62 question title 'ما معنى عضين؟'"
+ },
+ {
+  "id": "40-81",
+  "type": "secondary",
+  "surah_name": "غافر",
+  "surah_name_uthmani": "غَافِرٍ",
+  "surah_name_en": "Ghafir",
+  "surah_number": 40,
+  "ayah": 81,
+  "verse_uthmani": "وَيُرِيكُمْ ءَايَٰتِهِۦ فَأَىَّ ءَايَٰتِ ٱللَّهِ تُنكِرُونَ",
+  "verse_parts": [
+   {
+    "ayah": 81,
+    "text": "وَيُرِيكُمْ ءَايَٰتِهِۦ فَأَىَّ ءَايَٰتِ ٱللَّهِ تُنكِرُونَ"
+   }
+  ],
+  "tafsir": "ويريكم دلائل قدرته ووحدانيته في خلقه، فأيَّها تنكرون؟",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/40-81.webp",
+  "source_deck": "design3",
+  "source_page": [
+   65
+  ],
+  "notes": ""
+ },
+ {
+  "id": "39-6",
+  "type": "main",
+  "surah_name": "الزمر",
+  "surah_name_uthmani": "الزُّمَرِ",
+  "surah_name_en": "Az-Zumar",
+  "surah_number": 39,
+  "ayah": 6,
+  "verse_uthmani": "خَلَقَكُم مِّن نَّفْسٍۢ وَٰحِدَةٍۢ ثُمَّ جَعَلَ مِنْهَا زَوْجَهَا وَأَنزَلَ لَكُم مِّنَ ٱلْأَنْعَٰمِ ثَمَٰنِيَةَ أَزْوَٰجٍۢ ۚ يَخْلُقُكُمْ فِى بُطُونِ أُمَّهَٰتِكُمْ خَلْقًۭا مِّنۢ بَعْدِ خَلْقٍۢ فِى ظُلُمَٰتٍۢ ثَلَٰثٍۢ ۚ ذَٰلِكُمُ ٱللَّهُ رَبُّكُمْ لَهُ ٱلْمُلْكُ ۖ لَآ إِلَٰهَ إِلَّا هُوَ ۖ فَأَنَّىٰ تُصْرَفُونَ",
+  "verse_parts": [
+   {
+    "ayah": 6,
+    "text": "خَلَقَكُم مِّن نَّفْسٍۢ وَٰحِدَةٍۢ ثُمَّ جَعَلَ مِنْهَا زَوْجَهَا وَأَنزَلَ لَكُم مِّنَ ٱلْأَنْعَٰمِ ثَمَٰنِيَةَ أَزْوَٰجٍۢ ۚ يَخْلُقُكُمْ فِى بُطُونِ أُمَّهَٰتِكُمْ خَلْقًۭا مِّنۢ بَعْدِ خَلْقٍۢ فِى ظُلُمَٰتٍۢ ثَلَٰثٍۢ ۚ ذَٰلِكُمُ ٱللَّهُ رَبُّكُمْ لَهُ ٱلْمُلْكُ ۖ لَآ إِلَٰهَ إِلَّا هُوَ ۖ فَأَنَّىٰ تُصْرَفُونَ"
+   }
+  ],
+  "tafsir": "{ خَلْقًا مِنْ بَعْدِ خَلْقٍ } : طورا بعد طور.\n{ فِي ظُلُمَاتٍ ثَلَاثٍ }: ظلمة البطن، ثم ظلمة الرحم، ثم ظلمة المشيمة",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   66,
+   69,
+   68
+  ],
+  "notes": "p66 question title 'ما معنى في ظلمات ثلاث؟'; p69 shows the verse fragment"
+ },
+ {
+  "id": "18-74",
+  "type": "main",
+  "surah_name": "الكهف",
+  "surah_name_uthmani": "الكَهۡفِ",
+  "surah_name_en": "Al-Kahf",
+  "surah_number": 18,
+  "ayah": 74,
+  "verse_uthmani": "فَٱنطَلَقَا حَتَّىٰٓ إِذَا لَقِيَا غُلَٰمًۭا فَقَتَلَهُۥ قَالَ أَقَتَلْتَ نَفْسًۭا زَكِيَّةًۢ بِغَيْرِ نَفْسٍۢ لَّقَدْ جِئْتَ شَيْـًۭٔا نُّكْرًۭا",
+  "verse_parts": [
+   {
+    "ayah": 74,
+    "text": "فَٱنطَلَقَا حَتَّىٰٓ إِذَا لَقِيَا غُلَٰمًۭا فَقَتَلَهُۥ قَالَ أَقَتَلْتَ نَفْسًۭا زَكِيَّةًۢ بِغَيْرِ نَفْسٍۢ لَّقَدْ جِئْتَ شَيْـًۭٔا نُّكْرًۭا"
+   }
+  ],
+  "tafsir": "فانطلقا بعد نزولهما من السفينة يمشيان على الساحل، فلاحظ فتى لم يبلغ الحلم يلعب مع الفتيان، فقتله الخَضِر، فقال له موسى: أقتلت نفسًا طاهرة لم تبلغ الحلم بلا ذنب؟! لقد أتيت أمرًا مُنْكَرًا!\n\nومعنى بغير نفس : يعني لم تقتل النفس لسبب يستحق القتل",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   70,
+   71,
+   73
+  ],
+  "notes": "p70 question title 'ما معنى نفسا زكية بغير نفس؟'"
+ },
+ {
+  "id": "74-18",
+  "type": "main",
+  "surah_name": "المدثر",
+  "surah_name_uthmani": "المُدَّثِّرِ",
+  "surah_name_en": "Al-Muddaththir",
+  "surah_number": 74,
+  "ayah": 18,
+  "verse_uthmani": "إِنَّهُۥ فَكَّرَ وَقَدَّرَ",
+  "verse_parts": [
+   {
+    "ayah": 18,
+    "text": "إِنَّهُۥ فَكَّرَ وَقَدَّرَ"
+   }
+  ],
+  "tafsir": "لَمّا سمع الكافر الوليد بن المغيرة القران تأثربه , وقال :\n\"إن لهُ لحلاوة، وإن عليه لطلاوة\nوإن أعلاه لمثمر، وإن أسفله لمغدق\nوإنه ليعلو ولا يُعلى عليه\"\n\nفلما بلغ ذلك أبا جهل، خشي أن يُسلم الوليد ، فجاء إليه وأخذ يثير فيه الكِبر، وقال له: إن الناس تقول إنك إنما اتبعت محمدًا طمعًا في ماله وطعامه!\n\nفغضب الوليد، وقال: ألا يعلم الناس أني من أكثرهم مالًا؟\n(الوليد كان يملك أراضي ومزارع تمتد من الطائف إلى مكه)\n\nثم قرر أن يقول في القرآن قولًا يصد الناس عنه!\n\nوهنا نزلت الآيات من سورة المدثر لتصف مادار في نفسه\n\nكان ذلك اليوم دار الندوة وهو اجتماع قريش للتشاور في أمر النبي\n\nوالمعنى من الاية هو أن الوليد بدأ يفكر ويهيأ في نفسه ما سيقول عن القران",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   81,
+   74,
+   80,
+   82,
+   83
+  ],
+  "notes": "p81 hero title 'ثم عبس وبسر'; p74 background-only page (no text); p80 + p82 story; p83 card for ayah 18"
+ },
+ {
+  "id": "7-187",
+  "type": "main",
+  "surah_name": "الأعراف",
+  "surah_name_uthmani": "الأَعۡرَافِ",
+  "surah_name_en": "Al-A'raaf",
+  "surah_number": 7,
+  "ayah": 187,
+  "verse_uthmani": "يَسْـَٔلُونَكَ عَنِ ٱلسَّاعَةِ أَيَّانَ مُرْسَىٰهَا ۖ قُلْ إِنَّمَا عِلْمُهَا عِندَ رَبِّى ۖ لَا يُجَلِّيهَا لِوَقْتِهَآ إِلَّا هُوَ ۚ ثَقُلَتْ فِى ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۚ لَا تَأْتِيكُمْ إِلَّا بَغْتَةًۭ ۗ يَسْـَٔلُونَكَ كَأَنَّكَ حَفِىٌّ عَنْهَا ۖ قُلْ إِنَّمَا عِلْمُهَا عِندَ ٱللَّهِ وَلَٰكِنَّ أَكْثَرَ ٱلنَّاسِ لَا يَعْلَمُونَ",
+  "verse_parts": [
+   {
+    "ayah": 187,
+    "text": "يَسْـَٔلُونَكَ عَنِ ٱلسَّاعَةِ أَيَّانَ مُرْسَىٰهَا ۖ قُلْ إِنَّمَا عِلْمُهَا عِندَ رَبِّى ۖ لَا يُجَلِّيهَا لِوَقْتِهَآ إِلَّا هُوَ ۚ ثَقُلَتْ فِى ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۚ لَا تَأْتِيكُمْ إِلَّا بَغْتَةًۭ ۗ يَسْـَٔلُونَكَ كَأَنَّكَ حَفِىٌّ عَنْهَا ۖ قُلْ إِنَّمَا عِلْمُهَا عِندَ ٱللَّهِ وَلَٰكِنَّ أَكْثَرَ ٱلنَّاسِ لَا يَعْلَمُونَ"
+   }
+  ],
+  "tafsir": "يسألك -أيها الرسول- كفار \"مكة\" عن القيامه متى مرساها؟ بمعنى متى تحدث؟ فقُل لهم: عِلْمُ قيامها عند الله لا يظهرها إلا هو، ثقيلٌ علمها، ومخفيٌ على أهل السموات والأرض، فلا يعلم وقت قيامها ملَك مقرَّب ولا نبي مرسل.",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   77,
+   76,
+   75
+  ],
+  "notes": "p77 question title 'ما معنى أيان مرساها؟'; p76 shows the verse fragment up to إلا هو and the ayah badge reads ٢٩ (expected ١٨٧)"
+ },
+ {
+  "id": "50-10",
+  "type": "secondary",
+  "surah_name": "ق",
+  "surah_name_uthmani": "قٓ",
+  "surah_name_en": "Qaaf",
+  "surah_number": 50,
+  "ayah": 10,
+  "verse_uthmani": "وَٱلنَّخْلَ بَاسِقَٰتٍۢ لَّهَا طَلْعٌۭ نَّضِيدٌۭ",
+  "verse_parts": [
+   {
+    "ayah": 10,
+    "text": "وَٱلنَّخْلَ بَاسِقَٰتٍۢ لَّهَا طَلْعٌۭ نَّضِيدٌۭ"
+   }
+  ],
+  "tafsir": "وأنبتنا النخل طِوالا لها ثمر يتراص بعضه فوق بعض",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/50-10.webp",
+  "source_deck": "design3",
+  "source_page": [
+   78
+  ],
+  "notes": "word يتراص partly hidden behind palm trunk"
+ },
+ {
+  "id": "81-6",
+  "type": "secondary",
+  "surah_name": "التكوير",
+  "surah_name_uthmani": "التَّكۡوِيرِ",
+  "surah_name_en": "At-Takwir",
+  "surah_number": 81,
+  "ayah": 6,
+  "verse_uthmani": "وَإِذَا ٱلْبِحَارُ سُجِّرَتْ",
+  "verse_parts": [
+   {
+    "ayah": 6,
+    "text": "وَإِذَا ٱلْبِحَارُ سُجِّرَتْ"
+   }
+  ],
+  "tafsir": "وإذا البحار أُوقِدت حتى تصير نارًا",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/81-6.webp",
+  "source_deck": "design3",
+  "source_page": [
+   79
+  ],
+  "notes": ""
+ },
+ {
+  "id": "74-19",
+  "type": "secondary",
+  "surah_name": "المدثر",
+  "surah_name_uthmani": "المُدَّثِّرِ",
+  "surah_name_en": "Al-Muddaththir",
+  "surah_number": 74,
+  "ayah": 19,
+  "verse_uthmani": "فَقُتِلَ كَيْفَ قَدَّرَ",
+  "verse_parts": [
+   {
+    "ayah": 19,
+    "text": "فَقُتِلَ كَيْفَ قَدَّرَ"
+   }
+  ],
+  "tafsir": "دعا الله عليه باللعن والعذاب بسبب تفكيره هذا",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/74-19.webp",
+  "source_deck": "design3",
+  "source_page": [
+   83
+  ],
+  "notes": "card 2/3 on p83"
+ },
+ {
+  "id": "74-20",
+  "type": "secondary",
+  "surah_name": "المدثر",
+  "surah_name_uthmani": "المُدَّثِّرِ",
+  "surah_name_en": "Al-Muddaththir",
+  "surah_number": 74,
+  "ayah": 20,
+  "verse_uthmani": "ثُمَّ قُتِلَ كَيْفَ قَدَّرَ",
+  "verse_parts": [
+   {
+    "ayah": 20,
+    "text": "ثُمَّ قُتِلَ كَيْفَ قَدَّرَ"
+   }
+  ],
+  "tafsir": "دعا الله عليه مره أخرى للتأكيد",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/74-20.webp",
+  "source_deck": "design3",
+  "source_page": [
+   83
+  ],
+  "notes": "card 3/3 on p83"
+ },
+ {
+  "id": "74-21",
+  "type": "secondary",
+  "surah_name": "المدثر",
+  "surah_name_uthmani": "المُدَّثِّرِ",
+  "surah_name_en": "Al-Muddaththir",
+  "surah_number": 74,
+  "ayah": 21,
+  "verse_uthmani": "ثُمَّ نَظَرَ",
+  "verse_parts": [
+   {
+    "ayah": 21,
+    "text": "ثُمَّ نَظَرَ"
+   }
+  ],
+  "tafsir": "ثم أعاد النظر والتروِّي فيما سيقول من التكذيب",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/74-21.webp",
+  "source_deck": "design3",
+  "source_page": [
+   84
+  ],
+  "notes": ""
+ },
+ {
+  "id": "74-22",
+  "type": "secondary",
+  "surah_name": "المدثر",
+  "surah_name_uthmani": "المُدَّثِّرِ",
+  "surah_name_en": "Al-Muddaththir",
+  "surah_number": 74,
+  "ayah": 22,
+  "verse_uthmani": "ثُمَّ عَبَسَ وَبَسَرَ",
+  "verse_parts": [
+   {
+    "ayah": 22,
+    "text": "ثُمَّ عَبَسَ وَبَسَرَ"
+   }
+  ],
+  "tafsir": "أصبح وجهه عبوسا وضاق لأنه لم يجد مايقوله",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/74-22.webp",
+  "source_deck": "design3",
+  "source_page": [
+   84
+  ],
+  "notes": ""
+ },
+ {
+  "id": "74-23",
+  "type": "secondary",
+  "surah_name": "المدثر",
+  "surah_name_uthmani": "المُدَّثِّرِ",
+  "surah_name_en": "Al-Muddaththir",
+  "surah_number": 74,
+  "ayah": 23,
+  "verse_uthmani": "ثُمَّ أَدْبَرَ وَٱسْتَكْبَرَ",
+  "verse_parts": [
+   {
+    "ayah": 23,
+    "text": "ثُمَّ أَدْبَرَ وَٱسْتَكْبَرَ"
+   }
+  ],
+  "tafsir": "ثم ترك الإيمان بالله وأستكبر عن إتباع الرسول ﷺ",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/74-23.webp",
+  "source_deck": "design3",
+  "source_page": [
+   84
+  ],
+  "notes": ""
+ },
+ {
+  "id": "74-24",
+  "type": "secondary",
+  "surah_name": "المدثر",
+  "surah_name_uthmani": "المُدَّثِّرِ",
+  "surah_name_en": "Al-Muddaththir",
+  "surah_number": 74,
+  "ayah": 24,
+  "verse_uthmani": "فَقَالَ إِنْ هَٰذَآ إِلَّا سِحْرٌۭ يُؤْثَرُ",
+  "verse_parts": [
+   {
+    "ayah": 24,
+    "text": "فَقَالَ إِنْ هَٰذَآ إِلَّا سِحْرٌۭ يُؤْثَرُ"
+   }
+  ],
+  "tafsir": "ليس هذا الذي جاء به محمد كلام الله، بل هو سحر يرويه عن غيره",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/74-24.webp",
+  "source_deck": "design3",
+  "source_page": [
+   85
+  ],
+  "notes": ""
+ },
+ {
+  "id": "74-25",
+  "type": "secondary",
+  "surah_name": "المدثر",
+  "surah_name_uthmani": "المُدَّثِّرِ",
+  "surah_name_en": "Al-Muddaththir",
+  "surah_number": 74,
+  "ayah": 25,
+  "verse_uthmani": "إِنْ هَٰذَآ إِلَّا قَوْلُ ٱلْبَشَرِ",
+  "verse_parts": [
+   {
+    "ayah": 25,
+    "text": "إِنْ هَٰذَآ إِلَّا قَوْلُ ٱلْبَشَرِ"
+   }
+  ],
+  "tafsir": "ليس هذا كلام الله، بل هو كلام الإنس",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/74-25.webp",
+  "source_deck": "design3",
+  "source_page": [
+   85
+  ],
+  "notes": ""
+ },
+ {
+  "id": "74-26",
+  "type": "secondary",
+  "surah_name": "المدثر",
+  "surah_name_uthmani": "المُدَّثِّرِ",
+  "surah_name_en": "Al-Muddaththir",
+  "surah_number": 74,
+  "ayah": 26,
+  "verse_uthmani": "سَأُصْلِيهِ سَقَرَ",
+  "verse_parts": [
+   {
+    "ayah": 26,
+    "text": "سَأُصْلِيهِ سَقَرَ"
+   }
+  ],
+  "tafsir": "سأدخل هذا الكافر طبقة من طبقات النار، وهي سَقَر ليواجه حرّها",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/74-26.webp",
+  "source_deck": "design3",
+  "source_page": [
+   85
+  ],
+  "notes": ""
+ },
+ {
+  "id": "74-27-29",
+  "type": "secondary",
+  "surah_name": "المدثر",
+  "surah_name_uthmani": "المُدَّثِّرِ",
+  "surah_name_en": "Al-Muddaththir",
+  "surah_number": 74,
+  "ayah": "27-29",
+  "verse_uthmani": "وَمَآ أَدْرَىٰكَ مَا سَقَرُ ﴿٢٧﴾ لَا تُبْقِى وَلَا تَذَرُ ﴿٢٨﴾ لَوَّاحَةٌۭ لِّلْبَشَرِ ﴿٢٩﴾",
+  "verse_parts": [
+   {
+    "ayah": 27,
+    "text": "وَمَآ أَدْرَىٰكَ مَا سَقَرُ"
+   },
+   {
+    "ayah": 28,
+    "text": "لَا تُبْقِى وَلَا تَذَرُ"
+   },
+   {
+    "ayah": 29,
+    "text": "لَوَّاحَةٌۭ لِّلْبَشَرِ"
+   }
+  ],
+  "tafsir": "(لَا تُبْقِي وَلَا تَذَرُ)\nلاتبقي لحم ولا عصب إلا أهلكته ثم يعود كما كان.\n\n(لَوَّاحَةٌ لِّلْبَشَرِ)\nتحرق الجلد(البشرة) حتى تجعله أسوداً",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/74-27-29.webp",
+  "source_deck": "design3",
+  "source_page": [
+   89
+  ],
+  "notes": "ayah 27 (وما أدراك ما سقر) shown as title without its own tafsir"
+ },
+ {
+  "id": "74-30",
+  "type": "secondary",
+  "surah_name": "المدثر",
+  "surah_name_uthmani": "المُدَّثِّرِ",
+  "surah_name_en": "Al-Muddaththir",
+  "surah_number": 74,
+  "ayah": 30,
+  "verse_uthmani": "عَلَيْهَا تِسْعَةَ عَشَرَ",
+  "verse_parts": [
+   {
+    "ayah": 30,
+    "text": "عَلَيْهَا تِسْعَةَ عَشَرَ"
+   }
+  ],
+  "tafsir": "عليها تسعة عشر ملك من الغلاظ الشداد يحرسونها",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/74-30.webp",
+  "source_deck": "design3",
+  "source_page": [
+   86
+  ],
+  "notes": ""
+ },
+ {
+  "id": "53-22",
+  "type": "main",
+  "surah_name": "النجم",
+  "surah_name_uthmani": "النَّجۡمِ",
+  "surah_name_en": "An-Najm",
+  "surah_number": 53,
+  "ayah": 22,
+  "verse_uthmani": "تِلْكَ إِذًۭا قِسْمَةٌۭ ضِيزَىٰٓ",
+  "verse_parts": [
+   {
+    "ayah": 22,
+    "text": "تِلْكَ إِذًۭا قِسْمَةٌۭ ضِيزَىٰٓ"
+   }
+  ],
+  "tafsir": "أي قسمة ظالمة حيث جعلتم لربكم ما تكرهون لأنفسكم.\n\nوأصل ضيزى مأخوذة من الفعل (ضَازَ يضيز ضيزاً) بمعنى ظلم، نقص، أو بخس الحق.",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   88,
+   92,
+   90
+  ],
+  "notes": "series 'أوهام لغوية' (p88 title)"
+ },
+ {
+  "id": "18-29",
+  "type": "main",
+  "surah_name": "الكهف",
+  "surah_name_uthmani": "الكَهۡفِ",
+  "surah_name_en": "Al-Kahf",
+  "surah_number": 18,
+  "ayah": 29,
+  "verse_uthmani": "وَقُلِ ٱلْحَقُّ مِن رَّبِّكُمْ ۖ فَمَن شَآءَ فَلْيُؤْمِن وَمَن شَآءَ فَلْيَكْفُرْ ۚ إِنَّآ أَعْتَدْنَا لِلظَّٰلِمِينَ نَارًا أَحَاطَ بِهِمْ سُرَادِقُهَا ۚ وَإِن يَسْتَغِيثُوا۟ يُغَاثُوا۟ بِمَآءٍۢ كَٱلْمُهْلِ يَشْوِى ٱلْوُجُوهَ ۚ بِئْسَ ٱلشَّرَابُ وَسَآءَتْ مُرْتَفَقًا",
+  "verse_parts": [
+   {
+    "ayah": 29,
+    "text": "وَقُلِ ٱلْحَقُّ مِن رَّبِّكُمْ ۖ فَمَن شَآءَ فَلْيُؤْمِن وَمَن شَآءَ فَلْيَكْفُرْ ۚ إِنَّآ أَعْتَدْنَا لِلظَّٰلِمِينَ نَارًا أَحَاطَ بِهِمْ سُرَادِقُهَا ۚ وَإِن يَسْتَغِيثُوا۟ يُغَاثُوا۟ بِمَآءٍۢ كَٱلْمُهْلِ يَشْوِى ٱلْوُجُوهَ ۚ بِئْسَ ٱلشَّرَابُ وَسَآءَتْ مُرْتَفَقًا"
+   }
+  ],
+  "tafsir": "والمعنى سورها المحيط بها، فليس لهم منفذ ولا طريق ولا مخلص منها، تصلاهم النار الحامية.\n\nوأصل سرادقها هو سردق والسرادق: ما أحاط بالبناء.",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   91,
+   93,
+   95
+  ],
+  "notes": "series 'أوهام لغوية' (p91 title); p93 verse fragment up to سرادقها"
+ },
+ {
+  "id": "2-15",
+  "type": "main",
+  "surah_name": "البقرة",
+  "surah_name_uthmani": "البَقَرَةِ",
+  "surah_name_en": "Al-Baqara",
+  "surah_number": 2,
+  "ayah": 15,
+  "verse_uthmani": "ٱللَّهُ يَسْتَهْزِئُ بِهِمْ وَيَمُدُّهُمْ فِى طُغْيَٰنِهِمْ يَعْمَهُونَ",
+  "verse_parts": [
+   {
+    "ayah": 15,
+    "text": "ٱللَّهُ يَسْتَهْزِئُ بِهِمْ وَيَمُدُّهُمْ فِى طُغْيَٰنِهِمْ يَعْمَهُونَ"
+   }
+  ],
+  "tafsir": "يجازيهم الله جزاء استهزائهم بالمؤمنين , ومن أنواع الجزاء يوم القيامة، أنه يعطيهم مع المؤمنين نورا ظاهرا, فإذا مشي المؤمنون بنورهم, طفئ نور المنافقين, وبقوا في الظلمة متحيرين",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   94,
+   96,
+   97
+  ],
+  "notes": "series 'أوهام لغوية' (p94 title)"
+ },
+ {
+  "id": "9-67",
+  "type": "main",
+  "surah_name": "التوبة",
+  "surah_name_uthmani": "التَّوۡبَةِ",
+  "surah_name_en": "At-Tawba",
+  "surah_number": 9,
+  "ayah": 67,
+  "verse_uthmani": "ٱلْمُنَٰفِقُونَ وَٱلْمُنَٰفِقَٰتُ بَعْضُهُم مِّنۢ بَعْضٍۢ ۚ يَأْمُرُونَ بِٱلْمُنكَرِ وَيَنْهَوْنَ عَنِ ٱلْمَعْرُوفِ وَيَقْبِضُونَ أَيْدِيَهُمْ ۚ نَسُوا۟ ٱللَّهَ فَنَسِيَهُمْ ۗ إِنَّ ٱلْمُنَٰفِقِينَ هُمُ ٱلْفَٰسِقُونَ",
+  "verse_parts": [
+   {
+    "ayah": 67,
+    "text": "ٱلْمُنَٰفِقُونَ وَٱلْمُنَٰفِقَٰتُ بَعْضُهُم مِّنۢ بَعْضٍۢ ۚ يَأْمُرُونَ بِٱلْمُنكَرِ وَيَنْهَوْنَ عَنِ ٱلْمَعْرُوفِ وَيَقْبِضُونَ أَيْدِيَهُمْ ۚ نَسُوا۟ ٱللَّهَ فَنَسِيَهُمْ ۗ إِنَّ ٱلْمُنَٰفِقِينَ هُمُ ٱلْفَٰسِقُونَ"
+   }
+  ],
+  "tafsir": "المقصود هنا ليس أن الله سبحانه ينسى , لأنه منزه من ذلك وإنما المعنى هو :أنهم تركوا طاعة الله وخشيته ومراقبته، فتركهم- سبحانه - وحرمهم من هدايته ورحمته وفضله.",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   98,
+   99,
+   100
+  ],
+  "notes": "series 'أوهام لغوية' (p98 title); DESIGN MISMATCH: p100 header reads 'الله يستهزئ بهم' (copied from the 2:15 slide) but the text explains نسوا الله فنسيهم (9:67)"
+ }
+]
