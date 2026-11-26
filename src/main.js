@@ -1,878 +1,883 @@
-import { createUniverse } from "./space.js";
+import { createSky } from "./space.js";
 
 const BASE = "/tafsir";
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mobile = window.matchMedia("(max-width: 800px)").matches || navigator.maxTouchPoints > 0;
-const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.35 : 1.6);
+const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.6);
+const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+const AR = "٠١٢٣٤٥٦٧٨٩";
+const ar = (value) => String(value).replace(/\d/g, (digit) => AR[digit]);
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const canvas = document.getElementById("space");
 const logo = document.getElementById("logo");
-const preview = document.getElementById("preview");
-const previewVerse = document.getElementById("pv-verse");
-const previewMeta = document.getElementById("pv-meta");
-const verseLayer = document.getElementById("verse");
-const tiltEl = document.getElementById("tilt");
-const backBtn = document.getElementById("back");
-const metaEl = document.getElementById("meta");
-const eyebrow = document.getElementById("eyebrow");
-const quranEl = document.getElementById("quran");
-const meaningEl = document.getElementById("meaning");
-const tafsirEl = document.getElementById("tafsir");
-const hintEl = document.getElementById("hint");
-const searchForm = document.getElementById("search");
-const searchInput = document.getElementById("q");
-const awhamLabel = document.getElementById("awham");
-const gyroBtn = document.getElementById("gyro");
-const panel = document.getElementById("panel");
-const panelTitle = document.getElementById("panel-title");
-const panelMeta = document.getElementById("panel-meta");
-const panelSvg = document.getElementById("panel-svg");
-const playBtn = document.getElementById("play");
+const logoHit = document.getElementById("logo-hit");
+const gate = document.getElementById("gate");
+const join = document.getElementById("join");
+const hud = document.getElementById("hud");
+const labels = document.getElementById("labels");
+const card = document.getElementById("card");
+const timeline = document.getElementById("timeline");
+const calendar = document.getElementById("calendar");
 const finale = document.getElementById("finale");
 const finaleB = document.getElementById("finale-b");
-const basmala = document.getElementById("basmala");
-const enterBtn = document.getElementById("enter");
-const searchToggle = document.getElementById("search-toggle");
-const logoHit = document.getElementById("logo-hit");
-const fx = document.getElementById("fx");
-const fxCtx = fx.getContext("2d");
+const toast = document.getElementById("toast");
+const replayDate = document.getElementById("replay-date");
 
-const AR = "٠١٢٣٤٥٦٧٨٩";
-const arNum = (value) => String(value).replace(/\d/g, (d) => AR[d]);
-const ayahLabel = (ayah) => {
-  const text = String(ayah);
-  return text.includes("-") ? `الآيات ${text.split("-").map(arNum).join("–")}` : `الآية ${arNum(text)}`;
+const data = await fetch(`${BASE}/assets/hifz-demo.json`).then((res) => res.json());
+const sky = createSky(canvas, { reduced, mobile, dpr });
+const surahBy = new Map(data.surahs.map((surah) => [surah.n, surah]));
+const juzBy = new Map(data.juzs.map((juz) => [juz.n, juz]));
+const you = data.galaxy.members[0];
+
+const months = [];
+for (let year = 2024; year <= 2026; year += 1) {
+  for (let month = 1; month <= 12; month += 1) {
+    if (year === 2026 && month > 11) break;
+    const end = year === 2026 && month === 11 ? data.today : lastDay(year, month);
+    months.push({ year, month, end, label: `${MONTHS[month - 1]} ${ar(year)}` });
+  }
+}
+
+const state = {
+  screen: "boot",
+  roster: [],
+  galaxyName: "",
+  code: "",
+  asOf: data.today,
+  focus: null,
+  map: false,
+  team: false,
+  holeGone: false,
+  reviews: new Map(),
+  replaying: false,
+  finale: false,
+  introToken: 0,
+  introRunning: false,
+  calYear: 2026,
+  calMonth: null
 };
 
-function fold(value) {
-  return String(value || "")
-    .replace(/\u0670/g, "ا")
-    .replace(/[\u064B-\u065F\u0640\u06D6-\u06ED]/g, "")
-    .replace(/[أإآٱ]/g, "ا")
-    .replace(/\u0649/g, "ي")
-    .replace(/\u06CC/g, "ي")
-    .replace(/\u06D2/g, "ي")
-    .replace(/\u0624/g, "و")
-    .replace(/\u0626/g, "ي")
-    .replace(/\u06A9/g, "ك")
-    .replace(/\u0629/g, "ه")
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .replace(/\s+/g, " ")
-    .toLowerCase()
-    .trim();
+function lastDay(year, month) {
+  const date = new Date(Date.UTC(year, month, 0));
+  return date.toISOString().slice(0, 10);
+}
+function shift(iso, days) {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+function daysBetween(from, to) {
+  return Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
+}
+function prettyDate(iso) {
+  const [year, month, day] = iso.split("-").map(Number);
+  return `${ar(day)} ${MONTHS[month - 1]} ${ar(year)}`;
+}
+function titleFor(streak) {
+  if (streak >= 46) return { id: "light", name: "سديم نور" };
+  if (streak >= 21) return { id: "galaxy", name: "مجرة" };
+  if (streak >= 7) return { id: "star", name: "نجم" };
+  if (streak >= 1) return { id: "spark", name: "شرارة" };
+  return { id: "none", name: "" };
+}
+function hexToRgb(hex) {
+  const value = hex.replace("#", "");
+  return [parseInt(value.slice(0, 2), 16) / 255, parseInt(value.slice(2, 4), 16) / 255, parseInt(value.slice(4, 6), 16) / 255];
+}
+function mix(hex, amount) {
+  const [r, g, b] = hexToRgb(hex);
+  return [r * amount + 0.05, g * amount + 0.04, b * amount + 0.08];
 }
 
-const data = await fetch(`${BASE}/assets/data.json`).then((res) => res.json());
-const byId = Object.fromEntries(data.verses.map((verse) => [verse.id, verse]));
-const seriesById = Object.fromEntries(data.series.map((series) => [series.id, series]));
-data.byId = byId;
-
-const universe = createUniverse(canvas, data, { reduced, mobile, dpr });
-let mode = "home";
-let current = null;
-let seriesIndex = 0;
-let hovered = null;
-let touchStar = null;
-let shattered = null;
-const particles = [];
-let gyroOn = false;
-let introDone = false;
-let introStarted = 0;
-let introToken = 0;
-let introRunning = false;
-let finaleBusy = false;
-let autoPlay = true;
-let flight = 0;
-let filtering = false;
-const visited = new Set();
-const BASMALA_URL = "https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/001001.mp3";
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-function seriesOf(verse) {
-  return verse.seriesId ? seriesById[verse.seriesId] : null;
+function memberEvents(id, date) {
+  return data.events.filter((event) => event.m === id && event.d <= date);
 }
-
-function meaningFor(verse, token) {
-  const map = data.meanings[verse.id] || {};
-  if (map[token]) return map[token];
-  const folded = fold(token);
-  for (const [key, value] of Object.entries(map)) {
-    if (fold(key) === folded) return value;
+function progress(id, date) {
+  const map = new Map();
+  for (const event of memberEvents(id, date)) {
+    if (!event.j) continue;
+    const key = `${event.j}:${event.s}`;
+    const row = map.get(key) || { pages: 0, reviews: 0, first: event.d, done: null, last: null };
+    if (event.k === "m") {
+      row.pages += 1;
+      row.last = event.d;
+      if (!row.first) row.first = event.d;
+    } else if (event.k === "c") {
+      row.done = event.d;
+      row.last = event.d;
+    } else if (event.k === "r") {
+      row.reviews += 1;
+      row.last = event.d;
+    }
+    map.set(key, row);
   }
-  return "(تفسير الكلمة)";
+  for (const [key, extra] of state.reviews) {
+    if (!key.startsWith(`${id}:`) || extra.date > date) continue;
+    const local = key.slice(id.length + 1);
+    const row = map.get(local) || { pages: 0, reviews: 0, first: extra.date, done: null, last: null };
+    row.reviews += extra.n;
+    row.last = extra.date;
+    map.set(local, row);
+  }
+  return map;
+}
+function streak(id, date) {
+  const days = new Set(memberEvents(id, date).map((event) => event.d));
+  for (const [key, extra] of state.reviews) {
+    if (key.startsWith(`${id}:`) && extra.date <= date) days.add(extra.date);
+  }
+  let count = 0;
+  let cursor = date;
+  while (days.has(cursor)) {
+    count += 1;
+    cursor = shift(cursor, -1);
+  }
+  return count;
+}
+function lastActive(id, date) {
+  const dates = memberEvents(id, date).map((event) => event.d);
+  return dates.length ? dates[dates.length - 1] : null;
+}
+function brightness(row, total, date, drain) {
+  if (!row || row.pages <= 0) return 0.06;
+  const frac = Math.min(1, row.pages / total);
+  if (!row.done) return 0.14 + frac * 0.42;
+  const age = daysBetween(row.last || row.done, date);
+  let value = 1;
+  if (age > 40) value = 0.25;
+  else if (age > 20) value = 0.42;
+  else if (age > 9) value = 0.66;
+  else if (age > 3) value = 0.84;
+  if (drain) value *= 0.36;
+  return value;
+}
+function sliceOf(juz, surah) {
+  return juz.surahs.find((item) => item.n === surah);
 }
 
-function resizeFx() {
-  fx.width = window.innerWidth;
-  fx.height = window.innerHeight;
+function activeMembers() {
+  return state.roster.filter((member) => member.joined <= state.asOf);
+}
+function anchorFor(index, count) {
+  if (count === 1) return { x: 0, y: 0.2, z: 0 };
+  const angle = (index / count) * Math.PI * 2 - Math.PI / 2;
+  return { x: Math.cos(angle) * 17, y: 0.2, z: Math.sin(angle) * 17 };
 }
 
-function showPreview(star, x, y) {
-  const verse = byId[star.id];
-  previewVerse.textContent = `﴿ ${verse.text} ﴾`;
-  previewMeta.textContent = `سورة ${verse.surahName} · ${verse.ayahLabel}`;
-  preview.hidden = false;
-  const left = Math.min(window.innerWidth - 40, Math.max(40, x));
-  const top = Math.max(70, y);
-  preview.style.left = `${left}px`;
-  preview.style.top = `${top}px`;
-}
+function buildWorld() {
+  const members = activeMembers();
+  const stars = [];
+  const clouds = [];
+  const holes = [];
+  const anchors = [];
+  const drain = (id) => id === "fahd" && !state.holeGone && daysBetween(lastActive("fahd", state.asOf) || state.asOf, state.asOf) >= 8;
 
-function hidePreview() {
-  preview.hidden = true;
-  hovered = null;
-}
-
-function renderWords(verse) {
-  quranEl.replaceChildren();
-  const open = document.createElement("span");
-  open.className = "orn";
-  open.setAttribute("aria-hidden", "true");
-  open.textContent = "﴿ ";
-  quranEl.append(open);
-  verse.tokens.forEach((token) => {
-    if (token.space) {
-      quranEl.append(document.createTextNode(token.text));
-      return;
+  members.forEach((member, index) => {
+    const anchor = anchorFor(index, members.length);
+    const rows = progress(member.id, state.asOf);
+    const juzNums = [...new Set([...rows.keys()].map((key) => Number(key.split(":")[0])))].sort((a, b) => b - a);
+    if (!juzNums.length) juzNums.push(30);
+    juzNums.forEach((juzNumber, juzIndex) => {
+      const juz = juzBy.get(juzNumber);
+      const center = {
+        x: anchor.x + (juzIndex - (juzNums.length - 1) / 2) * 5.4,
+        y: anchor.y + 0.4,
+        z: anchor.z
+      };
+      let lit = 0;
+      juz.surahs.forEach((slice, starIndex) => {
+        const row = rows.get(`${juzNumber}:${slice.n}`);
+        if (row && row.done) lit += 1;
+        const u = juz.surahs.length === 1 ? 0.5 : starIndex / (juz.surahs.length - 1);
+        const ang = u * Math.PI * 1.5 - 0.75;
+        const glow = brightness(row, slice.pages, state.asOf, drain(member.id));
+        const [r, g, b] = mix(member.color, 0.35 + glow * 0.9);
+        stars.push({
+          id: `${member.id}:${juzNumber}:${slice.n}`,
+          kind: "star",
+          member: member.id,
+          juz: juzNumber,
+          surah: slice.n,
+          x: center.x + Math.cos(ang) * 2.5,
+          y: center.y + (u - 0.5) * 2.1,
+          z: center.z + Math.sin(ang) * 2.3,
+          r, g, b,
+          size: (row && row.done ? 1.55 : 0.85) * (mobile ? 0.8 : 1)
+        });
+      });
+      const rich = juz.surahs.length ? lit / juz.surahs.length : 0.08;
+      clouds.push({
+        id: `${member.id}:${juzNumber}`,
+        kind: "cloud",
+        member: member.id,
+        juz: juzNumber,
+        x: center.x, y: center.y, z: center.z,
+        color: member.color,
+        opacity: 0.18 + rich * 0.55,
+        scale: (mobile ? 4.2 : 5.4) * (0.72 + rich * 0.7)
+      });
+    });
+    anchors.push({ ...anchor, id: member.id, name: member.name, color: member.color });
+    if (drain(member.id)) {
+      holes.push({ x: anchor.x + 1.6, y: anchor.y + 0.2, z: anchor.z + 0.4, scale: 0.85 });
     }
-    if (!token.word) {
-      const span = document.createElement("span");
-      span.textContent = token.text;
-      quranEl.append(span);
-      return;
+  });
+
+  if (state.roster.length > 1) {
+    const team = teamStars();
+    clouds.push({
+      id: "team", kind: "team", x: 0, y: 1.4, z: 0, color: "#f4efe8",
+      opacity: 0.22 + team.frac * 0.5, scale: (mobile ? 6 : 8) * (0.8 + team.frac * 0.5)
+    });
+    team.stars.forEach((star) => stars.push(star));
+  }
+
+  data.surahs.forEach((surah, index) => {
+    const angle = (index / data.surahs.length) * Math.PI * 2;
+    const lit = surahLit(surah.n);
+    const [r, g, b] = lit ? [1, 0.93, 0.72] : [0.18, 0.16, 0.28];
+    stars.push({
+      id: `map:${surah.n}`,
+      kind: "map",
+      surah: surah.n,
+      x: Math.cos(angle) * 46,
+      y: Math.sin(index * 0.7) * 5,
+      z: Math.sin(angle) * 46 - 8,
+      r, g, b,
+      size: lit ? 1.15 : 0.45
+    });
+  });
+
+  return { stars, clouds, holes, anchors };
+}
+
+function surahLit(number) {
+  return activeMembers().some((member) => {
+    const rows = progress(member.id, state.asOf);
+    const slices = data.juzs.flatMap((juz) => juz.surahs.filter((slice) => slice.n === number).map((slice) => `${juz.n}:${number}`));
+    return slices.length > 0 && slices.every((key) => rows.get(key) && rows.get(key).done);
+  });
+}
+
+function teamStars() {
+  let donePages = 0;
+  let totalPages = 0;
+  const stars = [];
+  data.juzs.forEach((juz, index) => {
+    const pages = juz.surahs.reduce((sum, slice) => sum + slice.pages, 0);
+    totalPages += pages;
+    let have = 0;
+    for (const member of activeMembers()) {
+      const rows = progress(member.id, state.asOf);
+      for (const slice of juz.surahs) have += Math.min(slice.pages, rows.get(`${juz.n}:${slice.n}`)?.pages || 0);
     }
+    donePages += Math.min(pages, have);
+    const frac = pages ? Math.min(1, have / pages) : 0;
+    const angle = (index / 30) * Math.PI * 2;
+    stars.push({
+      id: `team:${juz.n}`,
+      kind: "team-star",
+      juz: juz.n,
+      x: Math.cos(angle) * 3.1,
+      y: 1.4 + Math.sin(angle) * 0.7,
+      z: Math.sin(angle) * 3.1,
+      r: 0.35 + frac * 0.65,
+      g: 0.3 + frac * 0.6,
+      b: 0.22 + frac * 0.35,
+      size: 0.7 + frac * 1.1
+    });
+  });
+  return { stars, frac: totalPages ? donePages / totalPages : 0 };
+}
+
+function contributions() {
+  return activeMembers().map((member) => {
+    const rows = progress(member.id, state.asOf);
+    let pages = 0;
+    let surahs = 0;
+    for (const row of rows.values()) {
+      pages += row.pages;
+      if (row.done) surahs += 1;
+    }
+    return { member, pages, surahs };
+  }).sort((a, b) => b.pages - a.pages);
+}
+
+let world = { stars: [], clouds: [], holes: [], anchors: [] };
+function showWorld() {
+  world = buildWorld();
+  sky.setWorld(world);
+  sky.setAtmosphere(0.78, 0);
+  paintHud();
+}
+
+function paintHud() {
+  const name = document.getElementById("galaxy-name");
+  const who = document.getElementById("who");
+  name.textContent = state.code ? `${state.galaxyName} · ${state.code}` : state.galaxyName;
+  const mine = streak(you.id, state.asOf);
+  const title = titleFor(mine);
+  who.innerHTML = "";
+  const person = document.createElement("span");
+  person.className = `title title-${title.id}`;
+  person.textContent = you.name;
+  who.append(person);
+  if (title.name) {
+    const badge = document.createElement("span");
+    badge.className = `badge badge-${title.id}`;
+    badge.textContent = title.name;
+    who.append(badge);
+  }
+  const marks = document.createElement("span");
+  marks.className = "streak";
+  marks.textContent = mine ? `${"★".repeat(Math.min(mine, 8))} ${ar(mine)}` : "";
+  who.append(marks);
+  const when = document.getElementById("when");
+  const count = document.getElementById("count");
+  const month = months.find((item) => item.end === state.asOf) || months[months.length - 1];
+  when.textContent = month ? month.label : prettyDate(state.asOf);
+  const lit = world.stars.filter((star) => star.kind === "star" && star.r + star.g + star.b > 1.15).length;
+  count.textContent = `${ar(lit)} نجمًا مضيئًا`;
+  document.getElementById("scrub").value = String(Math.max(0, months.findIndex((item) => item.end === state.asOf)));
+  paintMembers();
+  paintSide();
+  const meteorBtn = document.getElementById("meteor-open");
+  const absent = state.roster.some((member) => member.id === "fahd") && !state.holeGone && daysBetween(lastActive("fahd", state.asOf) || state.asOf, state.asOf) >= 8;
+  meteorBtn.hidden = !absent;
+  document.getElementById("to-team").hidden = state.roster.length < 2;
+}
+
+function paintMembers() {
+  const host = document.getElementById("members");
+  host.replaceChildren();
+  for (const anchor of world.anchors) {
+    const member = state.roster.find((item) => item.id === anchor.id);
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "word";
-    button.textContent = token.text;
-    button.addEventListener("click", (event) => {
-      event.stopPropagation();
-      onWord(verse, token.text, button);
-    });
-    quranEl.append(button);
-  });
-  const close = document.createElement("span");
-  close.className = "orn";
-  close.setAttribute("aria-hidden", "true");
-  close.textContent = " ﴾";
-  quranEl.append(close);
+    const value = streak(member.id, state.asOf);
+    const title = titleFor(value);
+    button.className = `chip title-${title.id}`;
+    button.style.borderColor = member.color;
+    button.textContent = title.name ? `${member.name} · ${title.name}` : member.name;
+    button.addEventListener("click", () => focusMember(member.id));
+    host.append(button);
+  }
 }
 
-function renderTafsir(verse) {
-  tafsirEl.replaceChildren();
-  if (!verse.tafsir) {
-    tafsirEl.hidden = true;
+function paintSide() {
+  const side = document.getElementById("side");
+  if (!state.team && !state.focus) {
+    side.hidden = true;
     return;
   }
-  tafsirEl.hidden = false;
-  tafsirEl.lang = verse.lang === "ur" ? "ur" : "ar";
-  verse.tafsir.split(/\n{2,}/).forEach((block) => {
-    const p = document.createElement("p");
-    p.textContent = block.trim();
-    tafsirEl.append(p);
-  });
-}
-
-function showVerse(verse, series, index) {
-  current = verse;
-  shattered = null;
-  particles.length = 0;
-  eyebrow.hidden = !(series && series.kind === "awham");
-  eyebrow.textContent = "أوهام لغوية";
-  const count = series && series.entries.length > 1 ? ` · ${arNum(index + 1)} من ${arNum(series.entries.length)}` : "";
-  metaEl.textContent = `سورة ${verse.surahName} · ${verse.ayahLabel}${count}`;
-  renderWords(verse);
-  meaningEl.hidden = true;
-  renderTafsir(verse);
-  hintEl.textContent = series && series.entries.length > 1 ? "مرّر للنزول على خط الكوكبة" : "";
-  verseLayer.hidden = false;
-  backBtn.hidden = false;
-  playBtn.hidden = true;
-  playBtn.classList.remove("is-on");
-  document.body.classList.add("in-verse");
-  hidePreview();
-}
-
-let painting = false;
-function paintLoop() {
-  fxCtx.clearRect(0, 0, fx.width, fx.height);
-  for (let i = particles.length - 1; i >= 0; i -= 1) {
-    const p = particles[i];
-    p.x += p.vx;
-    p.y += p.vy;
-    p.life -= reduced ? 0.2 : 0.018;
-    if (p.life <= 0) {
-      particles.splice(i, 1);
-      continue;
+  side.hidden = false;
+  side.replaceChildren();
+  if (state.team) {
+    const title = document.createElement("h2");
+    title.textContent = "سديم الختمة";
+    const note = document.createElement("p");
+    note.textContent = "نجوم الأجزاء الثلاثين. يضيء الجزء بقدر ما حفظه الفريق.";
+    side.append(title, note);
+    for (const row of contributions()) {
+      const line = document.createElement("p");
+      line.textContent = `${row.member.name}: ${ar(row.surahs)} سورة · ${ar(row.pages)} صفحة`;
+      side.append(line);
     }
-    fxCtx.fillStyle = `rgba(252,244,223,${p.life})`;
-    fxCtx.beginPath();
-    fxCtx.arc(p.x, p.y, 1.7, 0, Math.PI * 2);
-    fxCtx.fill();
-  }
-  if (particles.length) requestAnimationFrame(paintLoop);
-  else painting = false;
-}
-function burstFrom(rect) {
-  const n = reduced ? 4 : 14;
-  for (let i = 0; i < n; i += 1) {
-    const ang = Math.random() * Math.PI * 2;
-    const speed = 1.2 + Math.random() * 3.2;
-    particles.push({
-      x: rect.left + rect.width / 2,
-      y: rect.top + rect.height / 2,
-      vx: Math.cos(ang) * speed,
-      vy: Math.sin(ang) * speed,
-      life: 1
-    });
-  }
-  if (!painting) {
-    painting = true;
-    requestAnimationFrame(paintLoop);
-  }
-}
-
-function onWord(verse, token, button) {
-  if (shattered === token) {
-    reassemble();
     return;
   }
-  reassemble();
-  shattered = token;
-  quranEl.querySelectorAll(".word").forEach((el) => {
-    if (el === button) {
-      el.classList.add("grow");
-      return;
-    }
-    burstFrom(el.getBoundingClientRect());
-    el.classList.add("gone");
-  });
-  meaningEl.hidden = false;
-  meaningEl.textContent = meaningFor(verse, token);
+  const [memberId, juzNumber] = state.focus.split(":");
+  const member = state.roster.find((item) => item.id === memberId);
+  const juz = juzBy.get(Number(juzNumber));
+  const title = document.createElement("h2");
+  title.textContent = `سديم جزء ${juz.label}`;
+  const note = document.createElement("p");
+  note.textContent = member.name;
+  side.append(title, note);
 }
 
-function reassemble() {
-  shattered = null;
-  particles.length = 0;
-  quranEl.querySelectorAll(".word").forEach((el) => el.classList.remove("grow", "gone"));
-  meaningEl.hidden = true;
+function paintLabels() {
+  if (state.screen === "boot" || state.screen === "gate" || state.map) {
+    labels.hidden = true;
+    return;
+  }
+  labels.hidden = false;
+  labels.replaceChildren();
+  for (const anchor of world.anchors) {
+    const point = sky.project(anchor.x, anchor.y + 2.2, anchor.z);
+    if (!point || point.behind) continue;
+    const member = state.roster.find((item) => item.id === anchor.id);
+    const value = streak(member.id, state.asOf);
+    const title = titleFor(value);
+    const tag = document.createElement("p");
+    tag.className = `float-name title-${title.id}`;
+    tag.style.left = `${point.x}px`;
+    tag.style.top = `${point.y}px`;
+    tag.textContent = title.name ? `${member.name} · ${title.name}` : member.name;
+    labels.append(tag);
+  }
 }
 
-let audioCtx = null;
-let audioStop = null;
-function stopAudio() {
-  if (audioStop) audioStop();
-  audioStop = null;
-  playBtn.classList.remove("is-on");
+function enterApp() {
+  gate.hidden = true;
+  join.hidden = true;
+  hud.hidden = false;
+  timeline.hidden = false;
+  logoHit.hidden = false;
+  state.screen = "world";
+  state.focus = null;
+  state.map = false;
+  state.team = false;
+  card.hidden = true;
+  sky.home();
+  showWorld();
 }
-function audioGraph() {
-  if (audioCtx) return audioCtx;
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  audioCtx = new Ctx();
-  const delay = audioCtx.createDelay(1);
-  delay.delayTime.value = 0.17;
-  const feedback = audioCtx.createGain();
-  feedback.gain.value = 0.22;
-  const wet = audioCtx.createGain();
-  wet.gain.value = 0.18;
-  delay.connect(feedback);
-  feedback.connect(delay);
-  delay.connect(wet);
-  wet.connect(audioCtx.destination);
-  const dry = audioCtx.createGain();
-  dry.gain.value = 0.92;
-  dry.connect(audioCtx.destination);
-  audioCtx._bus = audioCtx.createGain();
-  audioCtx._bus.connect(dry);
-  audioCtx._bus.connect(delay);
-  return audioCtx;
+
+function openOwn() {
+  state.roster = [you];
+  state.galaxyName = "مجرتك الخاصة";
+  state.code = "";
+  enterApp();
 }
-function playBuffer(buffer) {
-  const ctx = audioGraph();
-  const source = ctx.createBufferSource();
-  source.buffer = buffer;
-  source.connect(ctx._bus);
-  source.start();
-  return new Promise((resolve) => {
-    let settled = false;
-    const finish = (natural) => {
-      if (settled) return;
-      settled = true;
-      resolve(natural);
-    };
-    source.onended = () => finish(true);
-    audioStop = () => {
-      try { source.stop(); } catch { /* already stopped */ }
-      finish(false);
-    };
-  });
+function openGalaxy(name, code, roster) {
+  state.roster = roster;
+  state.galaxyName = name;
+  state.code = code;
+  enterApp();
 }
-let highlightRaf = 0;
-let playGen = 0;
-function clearSpoken() {
-  if (highlightRaf) cancelAnimationFrame(highlightRaf);
-  highlightRaf = 0;
-  quranEl.querySelectorAll(".word.spoken").forEach((el) => el.classList.remove("spoken"));
+
+function focusMember(id) {
+  const cloud = world.clouds.find((item) => item.member === id);
+  if (!cloud) return;
+  state.focus = cloud.id;
+  state.map = false;
+  state.team = false;
+  state.screen = "world";
+  sky.flyTo(cloud.x, cloud.y, cloud.z, 11);
+  paintHud();
+  document.getElementById("back").hidden = false;
 }
-function followWords(buffer, segments, buttons) {
-  clearSpoken();
-  if (!buttons.length || !buffer) return;
-  const duration = buffer.duration * 1000;
-  let spans;
-  if (segments && segments.length === buttons.length) {
-    const end = segments[segments.length - 1][1] || duration;
-    const scale = end > 30 ? duration / end : 1;
-    spans = segments.map(([start, stop]) => [start * scale, stop * scale]);
+function focusCloud(id) {
+  const cloud = world.clouds.find((item) => item.id === id);
+  if (!cloud) return;
+  if (cloud.kind === "team") {
+    state.team = true;
+    state.focus = null;
+    state.map = false;
+    sky.flyTo(0, 1.2, 0, 16);
   } else {
-    const weights = buttons.map((button) => Math.max(1, fold(button.textContent).length));
-    const total = weights.reduce((sum, weight) => sum + weight, 0);
-    let cursor = 0;
-    spans = weights.map((weight) => {
-      const start = (cursor / total) * duration;
-      cursor += weight;
-      return [start, (cursor / total) * duration];
-    });
+    state.team = false;
+    state.focus = id;
+    state.map = false;
+    sky.flyTo(cloud.x, cloud.y, cloud.z, 11);
   }
-  const t0 = audioCtx.currentTime;
-  const tick = () => {
-    const ms = (audioCtx.currentTime - t0) * 1000;
-    let active = -1;
-    for (let i = 0; i < spans.length; i += 1) {
-      if (ms >= spans[i][0] && ms <= spans[i][1]) active = i;
-    }
-    buttons.forEach((button, index) => button.classList.toggle("spoken", index === active));
-    if (ms < duration + 40) highlightRaf = requestAnimationFrame(tick);
-  };
-  highlightRaf = requestAnimationFrame(tick);
+  document.getElementById("back").hidden = false;
+  paintHud();
 }
-async function playRecitation(verse) {
-  const gen = ++playGen;
-  stopAudio();
-  clearSpoken();
-  if (!verse.audio || !verse.audio.length) return false;
-  const ctx = audioGraph();
-  if (ctx.state === "suspended") {
-    try { await ctx.resume(); } catch { return false; }
+function showMap() {
+  state.map = true;
+  state.focus = null;
+  state.team = false;
+  document.getElementById("back").hidden = false;
+  sky.flyTo(0, 2, -6, 62);
+  paintHud();
+}
+function backOut() {
+  card.hidden = true;
+  if (state.focus || state.map || state.team) {
+    state.focus = null;
+    state.map = false;
+    state.team = false;
+    document.getElementById("back").hidden = true;
+    sky.home();
+    paintHud();
+    return;
   }
-  if (gen !== playGen) return false;
-  playBtn.hidden = false;
-  playBtn.classList.add("is-on");
-  playBtn.textContent = "إيقاف";
-  const buttons = [...quranEl.querySelectorAll(".word")];
-  let offset = 0;
-  for (let i = 0; i < verse.audio.length; i += 1) {
-    if (gen !== playGen) return false;
-    const count = (verse.wordCounts && verse.wordCounts[i]) || (verse.audio.length === 1 ? buttons.length : 0);
-    const slice = buttons.slice(offset, offset + count);
-    offset += count;
-    try {
-      const raw = await fetch(verse.audio[i]).then((res) => {
-        if (!res.ok) throw new Error(String(res.status));
-        return res.arrayBuffer();
-      });
-      if (gen !== playGen) return false;
-      const buffer = await ctx.decodeAudioData(raw.slice(0));
-      if (gen !== playGen) return false;
-      const pending = playBuffer(buffer);
-      followWords(buffer, verse.timings && verse.timings[i], slice);
-      const natural = await pending;
-      clearSpoken();
-      if (!natural || gen !== playGen) {
-        playBtn.classList.remove("is-on");
-        return false;
+  hud.hidden = true;
+  timeline.hidden = true;
+  labels.hidden = true;
+  calendar.hidden = true;
+  logoHit.hidden = false;
+  state.screen = "gate";
+  gate.hidden = false;
+  sky.showLogo(1);
+}
+
+function starRecord(id) {
+  const [memberId, juzNumber, surahNumber] = id.split(":");
+  const juz = juzBy.get(Number(juzNumber));
+  const slice = sliceOf(juz, Number(surahNumber));
+  const row = progress(memberId, state.asOf).get(`${juzNumber}:${surahNumber}`);
+  return { memberId, juz, slice, row, surah: surahBy.get(Number(surahNumber)) };
+}
+
+function openStar(id) {
+  const info = starRecord(id);
+  if (!info.row || info.row.pages <= 0) {
+    card.hidden = false;
+    card.innerHTML = `<h2>${info.surah.name}</h2><p>جزء ${info.juz.label}</p><p>لم يُحفظ بعد.</p>`;
+    return;
+  }
+  const days = info.row.done ? Math.max(1, daysBetween(info.row.first, info.row.done) + 1) : null;
+  card.hidden = false;
+  card.replaceChildren();
+  const title = document.createElement("h2");
+  title.textContent = info.surah.name;
+  const meta = document.createElement("p");
+  meta.textContent = `جزء ${info.juz.label} · ${state.roster.find((item) => item.id === info.memberId).name}`;
+  card.append(title, meta);
+  if (info.row.done) {
+    const lit = document.createElement("p");
+    lit.textContent = `أُضيء في ${prettyDate(info.row.done)}`;
+    const took = document.createElement("p");
+    took.textContent = `استغرق ${ar(days)} يومًا`;
+    const reviews = document.createElement("p");
+    reviews.textContent = `رُوجع ${ar(info.row.reviews)} مرة`;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "راجعت";
+    button.addEventListener("click", () => reviewStar(id));
+    card.append(lit, took, reviews, button);
+  } else {
+    const partial = document.createElement("p");
+    partial.textContent = `قيد الحفظ: ${ar(Math.min(info.row.pages, info.slice.pages))} من ${ar(info.slice.pages)} صفحة`;
+    card.append(partial);
+  }
+}
+
+function reviewStar(id) {
+  const [memberId, juzNumber, surahNumber] = id.split(":");
+  const key = `${memberId}:${juzNumber}:${surahNumber}`;
+  const prev = state.reviews.get(key) || { date: data.today, n: 0 };
+  state.reviews.set(key, { date: data.today, n: prev.n + 1 });
+  if (memberId === "fahd") state.holeGone = true;
+  showWorld();
+  openStar(id);
+  toastMessage("عادت إضاءة النجم");
+}
+
+function toastMessage(text) {
+  toast.hidden = false;
+  toast.textContent = text;
+  clearTimeout(toastMessage.timer);
+  toastMessage.timer = setTimeout(() => { toast.hidden = true; }, 2200);
+}
+
+async function replay() {
+  if (state.replaying) return;
+  state.replaying = true;
+  document.getElementById("replay").disabled = true;
+  const completions = data.events.filter((event) => event.m === you.id && event.k === "c").sort((a, b) => a.d.localeCompare(b.d));
+  const dim = world.stars.map((star) => ({ ...star, r: 0.04, g: 0.04, b: 0.06, size: 0.35 }));
+  sky.setAtmosphere(0.05, 0);
+  sky.setWorld({ ...world, stars: dim, clouds: world.clouds.map((cloud) => ({ ...cloud, opacity: 0.04 })) });
+  for (let i = 0; i < completions.length; i += 1) {
+    if (!state.replaying) return;
+    const event = completions[i];
+    const id = `${you.id}:${event.j}:${event.s}`;
+    const star = dim.find((item) => item.id === id);
+    if (star) {
+      const [r, g, b] = mix(you.color, 1);
+      star.r = r; star.g = g; star.b = b; star.size = 1.7;
+      sky.paint(dim);
+    }
+    replayDate.hidden = false;
+    replayDate.textContent = prettyDate(event.d);
+    sky.setAtmosphere(Math.min(0.85, 0.08 + (i + 1) / completions.length), 0);
+    const delay = i < 6 ? 640 : i < 18 ? 280 : i < 40 ? 120 : 48;
+    await wait(reduced ? 16 : delay);
+  }
+  replayDate.hidden = true;
+  state.replaying = false;
+  document.getElementById("replay").disabled = false;
+  state.asOf = data.today;
+  showWorld();
+}
+
+function openCalendar() {
+  state.calMonth = null;
+  calendar.hidden = false;
+  paintCalendar();
+}
+function paintCalendar() {
+  calendar.replaceChildren();
+  const head = document.createElement("div");
+  head.className = "cal-head";
+  const close = document.createElement("button");
+  close.type = "button";
+  close.textContent = "إغلاق";
+  close.addEventListener("click", () => { calendar.hidden = true; });
+  head.append(close);
+  if (state.calMonth) {
+    const back = document.createElement("button");
+    back.type = "button";
+    back.textContent = "الأشهر";
+    back.addEventListener("click", () => { state.calMonth = null; paintCalendar(); });
+    head.append(back);
+  } else {
+    for (const year of [2024, 2025, 2026]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = ar(year);
+      button.className = year === state.calYear ? "is-on" : "";
+      button.addEventListener("click", () => { state.calYear = year; paintCalendar(); });
+      head.append(button);
+    }
+  }
+  calendar.append(head);
+  const grid = document.createElement("div");
+  grid.className = state.calMonth ? "day-grid" : "month-grid";
+  if (!state.calMonth) {
+    MONTHS.forEach((name, index) => {
+      if (state.calYear === 2026 && index > 10) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "month";
+      const pages = pagesInMonth(state.calYear, index + 1);
+      button.innerHTML = `<span>${name}</span><small>${pages ? ar(pages) : ""}</small>`;
+      button.addEventListener("click", () => { state.calMonth = index + 1; paintCalendar(); });
+      grid.append(button);
+    });
+  } else {
+    const count = new Date(Date.UTC(state.calYear, state.calMonth, 0)).getUTCDate();
+    for (let day = 1; day <= count; day += 1) {
+      const iso = `${state.calYear}-${String(state.calMonth).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const pages = pagesOn(iso);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = pages ? "day has" : "day";
+      const orbs = document.createElement("span");
+      orbs.className = "orbs";
+      for (let i = 0; i < Math.min(pages, 4); i += 1) {
+        const orb = document.createElement("i");
+        orbs.append(orb);
       }
-    } catch {
-      clearSpoken();
-      playBtn.classList.remove("is-on");
-      return false;
+      button.append(document.createTextNode(ar(day)), orbs);
+      button.addEventListener("click", () => showDay(iso));
+      grid.append(button);
     }
   }
-  playBtn.classList.remove("is-on");
-  playBtn.hidden = !autoPlay ? false : true;
-  if (!autoPlay) playBtn.textContent = "متابعة";
-  return true;
+  calendar.append(grid);
+  const detail = document.createElement("div");
+  detail.id = "day-detail";
+  calendar.append(detail);
 }
-async function playUrl(url) {
-  const ctx = audioGraph();
-  if (ctx.state === "suspended") await ctx.resume();
-  const raw = await fetch(url).then((res) => {
-    if (!res.ok) throw new Error(String(res.status));
-    return res.arrayBuffer();
-  });
-  const buffer = await ctx.decodeAudioData(raw.slice(0));
-  return playBuffer(buffer);
+function viewerEvents(iso) {
+  return data.events.filter((event) => event.m === you.id && event.d === iso && event.k === "m");
 }
-
-function closePanel() {
-  panel.hidden = true;
-  if (mode === "home") backBtn.hidden = true;
-  document.body.classList.remove("has-panel");
+function pagesOn(iso) {
+  return viewerEvents(iso).length;
 }
-
-function openPanel(series, activeId) {
-  panelTitle.textContent = series.title;
-  panelMeta.textContent = series.kind === "awham"
-    ? `أوهام لغوية · سورة ${series.surahName}`
-    : `سورة ${series.surahName}`;
-  const members = series.entries.map((id) => universe.stars.find((star) => star.id === id)).filter(Boolean);
-  const at = (index) => {
-    if (members.length === 1) return [114, 120];
-    const u = index / (members.length - 1);
-    return [28 + u * 172, 188 - Math.sin(u * Math.PI) * 96];
-  };
-  panelSvg.replaceChildren();
-  const ns = "http://www.w3.org/2000/svg";
-  if (members.length > 1) {
-    const line = document.createElementNS(ns, "polyline");
-    line.setAttribute("points", members.map((star, index) => at(index).join(",")).join(" "));
-    line.setAttribute("class", "diagram-line");
-    panelSvg.append(line);
-  }
-  members.forEach((star, index) => {
-    const [x, y] = at(index);
-    const node = document.createElementNS(ns, "circle");
-    node.setAttribute("cx", x);
-    node.setAttribute("cy", y);
-    node.setAttribute("r", "9");
-    node.setAttribute("class", star.id === activeId ? "diagram-star is-active" : "diagram-star");
-    node.addEventListener("click", (event) => {
-      event.stopPropagation();
-      enterStar(star.id);
-    });
-    panelSvg.append(node);
-  });
-  panel.hidden = false;
-  backBtn.hidden = false;
-  document.body.classList.add("has-panel");
+function pagesInMonth(year, month) {
+  const prefix = `${year}-${String(month).padStart(2, "0")}`;
+  return data.events.filter((event) => event.m === you.id && event.k === "m" && event.d.startsWith(prefix)).length;
 }
-
-function paintStars() {
-  const query = fold(searchInput.value);
-  filtering = Boolean(query);
-  const focus = filtering
-    ? new Set(data.verses.filter((verse) => verse.search.includes(query)).map((verse) => verse.id))
-    : null;
-  universe.paint({ visited, focus });
-}
-
-async function reciteAndContinue(verse, series, index, flightId) {
-  if (!autoPlay) {
-    playBtn.hidden = false;
-    playBtn.classList.remove("is-on");
-    playBtn.textContent = "متابعة";
+function showDay(iso) {
+  const detail = document.getElementById("day-detail");
+  const events = viewerEvents(iso);
+  detail.replaceChildren();
+  const title = document.createElement("h3");
+  title.textContent = prettyDate(iso);
+  detail.append(title);
+  if (!events.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "لا حفظ في هذا اليوم";
+    detail.append(empty);
     return;
   }
-  const finished = await playRecitation(verse);
-  if (flightId !== flight || !finished || !autoPlay) return;
-  if (series && index + 1 < series.entries.length) {
-    await enterStar(series.entries[index + 1], { push: false });
+  const seen = new Set();
+  for (const event of events) {
+    const key = `${event.j}:${event.s}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const count = events.filter((item) => item.j === event.j && item.s === event.s).length;
+    const line = document.createElement("p");
+    line.textContent = `${surahBy.get(event.s).name} · ${ar(count)} صفحة`;
+    detail.append(line);
   }
 }
 
-async function enterStar(id, { push = true } = {}) {
-  const verse = byId[id];
-  if (!verse || !introDone || finaleBusy) return;
-  const mine = ++flight;
-  const series = seriesOf(verse);
-  const index = series ? Math.max(0, series.entries.indexOf(verse.id)) : 0;
-  const star = universe.stars.find((item) => item.id === verse.id);
-  if (!star) return;
-  hidePreview();
-  playGen += 1;
-  stopAudio();
-  clearSpoken();
-  logoHit.hidden = true;
-  const hash = series ? `#/series/${series.id}/${index}` : `#/verse/${verse.id}`;
-  if (push) {
-    if (location.hash !== hash) history.pushState({ id: verse.id }, "", hash);
-  } else if (location.hash !== hash) history.replaceState({ id: verse.id }, "", hash);
-  const arrived = await universe.flyTo(star.position);
-  if (!arrived || mine !== flight) return;
-  showVerse(verse, series, index);
-  visited.add(verse.id);
-  paintStars();
-  universe.hideLogo();
-  if (series) openPanel(series, verse.id);
-  else closePanel();
-  seriesIndex = index;
-  mode = series ? "series" : "verse";
-  await reciteAndContinue(verse, series, index, mine);
+async function sendMeteor() {
+  const input = document.getElementById("meteor-text");
+  const message = input.value.trim() || "ثبّت، نحن معك";
+  document.getElementById("meteor").hidden = true;
+  const from = world.anchors.find((item) => item.id === "you") || { x: 0, y: 0, z: 8 };
+  const to = world.anchors.find((item) => item.id === "fahd") || { x: 4, y: 0, z: -4 };
+  await sky.launchMeteor(
+    { clone() { return this; }, x: from.x, y: from.y, z: from.z },
+    { clone() { return this; }, x: to.x, y: to.y, z: to.z }
+  );
+  toastMessage(`شهاب إلى فهد: ${message}`);
 }
 
-async function stepSeries(delta) {
-  if (mode !== "series" || !current) return;
-  const series = seriesOf(current);
-  if (!series || series.entries.length < 2) return;
-  const next = seriesIndex + delta;
-  if (next < 0 || next >= series.entries.length) return;
-  await enterStar(series.entries[next], { push: false });
+function onPick(item) {
+  if (!item || state.replaying) return;
+  if (item.kind === "star") openStar(item.id);
+  else if (item.kind === "map") {
+    const surah = surahBy.get(item.surah);
+    card.hidden = false;
+    card.innerHTML = `<h2>${surah.name}</h2><p>${surahLit(surah.n) ? "حفظتها المجرة" : "لم تكتمل في المجرة بعد"}</p>`;
+  } else if (item.kind === "team-star") {
+    const juz = juzBy.get(item.juz);
+    card.hidden = false;
+    card.innerHTML = `<h2>جزء ${juz.label}</h2><p>من سديم الختمة</p>`;
+  } else if (item.kind === "cloud" || item.kind === "team") focusCloud(item.id);
 }
 
-function goHome({ pop = false } = {}) {
-  flight += 1;
-  playGen += 1;
-  autoPlay = true;
-  stopAudio();
-  clearSpoken();
-  reassemble();
-  closePanel();
-  verseLayer.hidden = true;
-  backBtn.hidden = true;
-  playBtn.hidden = true;
-  document.body.classList.remove("in-verse");
-  finale.hidden = true;
-  basmala.hidden = true;
-  universe.snapHome();
-  paintStars();
-  mode = "home";
-  current = null;
-  touchStar = null;
-  if (introDone) {
-    logoHit.hidden = false;
-    searchToggle.hidden = false;
-  }
-  if (!pop && location.hash) history.pushState({}, "", `${BASE}/`);
-}
-
-function parseHash() {
-  const hash = decodeURIComponent(location.hash);
-  const series = hash.match(/^#\/series\/([^/]+)(?:\/(\d+))?/);
-  if (series) {
-    const item = seriesById[series[1]];
-    if (!item) return null;
-    const index = Math.min(item.entries.length - 1, Math.max(0, Number(series[2] || 0)));
-    return item.entries[index];
-  }
-  const verse = hash.match(/^#\/verse\/([^/]+)/);
-  return verse ? verse[1] : null;
-}
-
-function applyLook() {
-  if (awhamLabel && universe.awhamCenter && mode === "home" && introDone) {
-    const pos = universe.projectVec(universe.awhamCenter);
-    const visible = pos && !pos.behind && pos.x > 0 && pos.x < window.innerWidth && pos.y > 0 && pos.y < window.innerHeight;
-    awhamLabel.hidden = !visible;
-    if (visible) {
-      awhamLabel.style.left = `${pos.x}px`;
-      awhamLabel.style.top = `${pos.y - 28}px`;
-    }
-  } else if (awhamLabel) awhamLabel.hidden = true;
-}
-
-function activateStar(star) {
-  if (filtering) {
-    enterStar(star.id);
+document.getElementById("own").addEventListener("click", openOwn);
+document.getElementById("join-open").addEventListener("click", () => { join.hidden = false; });
+document.getElementById("join-go").addEventListener("click", () => {
+  const code = document.getElementById("code").value.trim().toUpperCase();
+  const error = document.getElementById("join-error");
+  if (code === data.galaxy.code) {
+    error.hidden = true;
+    openGalaxy(data.galaxy.name, data.galaxy.code, data.galaxy.members);
     return;
   }
-  const series = seriesById[star.seriesId];
-  if (series) openPanel(series, null);
-  else enterStar(star.id);
-}
-
-canvas.addEventListener("pointermove", (event) => {
-  if (!introDone || mode !== "home") return;
-  if (drag && event.pointerType === "mouse") return;
-  const star = universe.pickAt(event.clientX, event.clientY);
-  if (!star) {
-    hidePreview();
-    canvas.style.cursor = "default";
-    return;
-  }
-  hovered = star;
-  canvas.style.cursor = "pointer";
-  const at = universe.project(star.id);
-  if (at) showPreview(star, at.x, at.y);
+  error.hidden = false;
+  error.textContent = "لا توجد مجرة بهذا الرمز";
 });
+document.getElementById("create-go").addEventListener("click", () => {
+  const name = document.getElementById("new-name").value.trim() || "مجرتي";
+  const code = `H${100 + (name.length * 37) % 900}`;
+  openGalaxy(name, code, [you]);
+  toastMessage(`رمز الدعوة ${code}`);
+});
+document.getElementById("back").addEventListener("click", backOut);
+document.getElementById("to-map").addEventListener("click", showMap);
+document.getElementById("to-team").addEventListener("click", () => focusCloud("team"));
+document.getElementById("to-cal").addEventListener("click", openCalendar);
+document.getElementById("replay").addEventListener("click", () => { replay(); });
+document.getElementById("meteor-open").addEventListener("click", () => { document.getElementById("meteor").hidden = false; });
+document.getElementById("meteor-send").addEventListener("click", () => { sendMeteor(); });
+document.getElementById("scrub").addEventListener("input", (event) => {
+  if (state.replaying) return;
+  const month = months[Number(event.target.value)];
+  state.asOf = month.end;
+  showWorld();
+});
+document.getElementById("scrub").max = String(months.length - 1);
+document.getElementById("scrub").value = String(months.length - 1);
 
 let drag = null;
-let suppressClick = false;
-const pointers = new Map();
 canvas.addEventListener("pointerdown", (event) => {
-  if (finaleBusy) return;
-  if (!introDone) {
-    if (introRunning && performance.now() - introStarted > 1200) skipIntro(event);
+  if (state.introRunning && performance.now() - introStarted > 1200) {
+    skipIntro();
     return;
   }
-  canvas.setPointerCapture(event.pointerId);
-  pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-  drag = { x: event.clientX, y: event.clientY, moved: false, pointer: event.pointerType, pinch: 0 };
+  drag = { x: event.clientX, y: event.clientY, moved: false };
 });
 window.addEventListener("pointermove", (event) => {
-  if (!pointers.has(event.pointerId)) return;
-  const prev = pointers.get(event.pointerId);
-  const dx = event.clientX - prev.x;
-  const dy = event.clientY - prev.y;
-  pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-  if (pointers.size === 2) {
-    const pts = [...pointers.values()];
-    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-    if (drag && drag.pinch) universe.zoomBy(dist / drag.pinch);
-    if (drag) drag.pinch = dist;
-    drag.moved = true;
-    return;
-  }
   if (!drag) return;
-  if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 6) drag.moved = true;
-  if (mode === "home") universe.drag(dx, dy);
+  const dx = event.clientX - drag.x;
+  const dy = event.clientY - drag.y;
+  if (Math.hypot(dx, dy) > 5) drag.moved = true;
+  drag.x = event.clientX;
+  drag.y = event.clientY;
+  if (state.screen === "world" && !state.replaying) sky.drag(dx, dy);
 });
-window.addEventListener("pointerup", async (event) => {
-  pointers.delete(event.pointerId);
+window.addEventListener("pointerup", (event) => {
   if (!drag) return;
-  const info = drag;
-  if (pointers.size === 0) drag = null;
-  if (info.moved && info.pointer === "mouse") suppressClick = true;
-  if (!info.moved && info.pointer !== "mouse") {
-    const star = universe.pickAt(event.clientX, event.clientY);
-    if (!star) {
-      hidePreview();
-      touchStar = null;
-      if (mode !== "home" || !panel.hidden) goHome();
-      return;
+  const moved = drag.moved;
+  drag = null;
+  if (moved || state.screen !== "world") return;
+  let best = null;
+  let bestD = 70;
+  for (const item of [...world.stars, ...world.clouds]) {
+    const point = sky.project(item.x, item.y, item.z);
+    if (!point || point.behind) continue;
+    const dist = Math.hypot(point.x - event.clientX, point.y - event.clientY);
+    const limit = item.kind === "star" || item.kind === "map" || item.kind === "team-star" ? 24 : 54;
+    if (dist < limit && dist < bestD) {
+      best = item;
+      bestD = dist;
     }
-    if (touchStar !== star.id) {
-      touchStar = star.id;
-      const at = universe.project(star.id);
-      if (at) showPreview(star, at.x, at.y);
-      return;
-    }
-    touchStar = null;
-    activateStar(star);
-    return;
   }
-  if (info.moved && info.pointer !== "mouse" && mode === "series") {
-    const dy = event.clientY - info.y;
-    if (Math.abs(dy) > 56) stepSeries(dy > 0 ? -1 : 1);
-  }
+  onPick(best);
 });
-
-canvas.addEventListener("click", (event) => {
-  if (suppressClick) { suppressClick = false; return; }
-  if (!introDone || finaleBusy) return;
-  if (event.pointerType && event.pointerType !== "mouse") return;
-  const star = universe.pickAt(event.clientX, event.clientY);
-  if (star && mode === "home") {
-    activateStar(star);
-    return;
-  }
-  if (!star && (mode !== "home" || !panel.hidden)) goHome();
-});
-
 window.addEventListener("wheel", (event) => {
-  if (!introDone || finaleBusy) return;
-  if (event.shiftKey && mode === "series") {
-    event.preventDefault();
-    if (wheelLock) return;
-    wheelLock = true;
-    stepSeries(event.deltaY > 0 ? 1 : -1).finally(() => {
-      setTimeout(() => { wheelLock = false; }, 500);
-    });
-    return;
-  }
-  if (mode === "home" || mode === "verse" || mode === "series") {
-    universe.zoomBy(event.deltaY > 0 ? 1.06 : 0.94);
-  }
-}, { passive: false });
-let wheelLock = false;
+  if (event.target.closest("input, #calendar, #card, #join, #meteor, #gate")) return;
+  if (state.screen === "world") sky.zoom(event.deltaY > 0 ? 1.08 : 0.92);
+}, { passive: true });
 
-backBtn.addEventListener("click", (event) => {
-  event.stopPropagation();
-  goHome();
-});
-playBtn.addEventListener("click", async (event) => {
-  event.stopPropagation();
-  if (!current) return;
-  if (playBtn.classList.contains("is-on")) {
-    autoPlay = false;
-    playGen += 1;
-    stopAudio();
-    clearSpoken();
-    playBtn.classList.remove("is-on");
-    playBtn.textContent = "متابعة";
-    return;
-  }
-  autoPlay = true;
-  await reciteAndContinue(current, seriesOf(current), seriesIndex, flight);
-});
-logoHit.addEventListener("click", async (event) => {
-  event.stopPropagation();
-  if (!introDone || mode !== "home" || finaleBusy) return;
-  finaleBusy = true;
-  flight += 1;
-  playGen += 1;
-  stopAudio();
-  closePanel();
-  hidePreview();
+logoHit.addEventListener("click", async () => {
+  if (state.introRunning || state.finale || state.replaying) return;
+  state.finale = true;
   logoHit.hidden = true;
-  searchToggle.hidden = true;
-  searchForm.hidden = true;
-  const swallowed = await universe.blackHole();
-  if (!swallowed) {
-    finaleBusy = false;
-    logoHit.hidden = false;
-    searchToggle.hidden = false;
-    return;
-  }
-  await universe.formLine("صدق الله العظيم", 0.42);
-  universe.hideScript();
+  hud.hidden = true;
+  timeline.hidden = true;
+  card.hidden = true;
+  calendar.hidden = true;
+  gate.hidden = true;
+  join.hidden = true;
+  const swallowed = await sky.blackHole();
+  if (!swallowed) { state.finale = false; return; }
+  await sky.formLine("صدق الله العظيم", 0.42);
+  sky.hideScript();
   finaleB.hidden = true;
   finale.hidden = false;
-  await wait(reduced ? 280 : 850);
+  await wait(reduced ? 250 : 800);
   finaleB.hidden = false;
-  await wait(reduced ? 280 : 1200);
+  await wait(reduced ? 250 : 1100);
   finale.hidden = true;
   finaleB.hidden = true;
-  await universe.shatterLines(["صدق الله العظيم", "جزاك الله خيراً"]);
-  finaleBusy = false;
+  await sky.shatterLines(["صدق الله العظيم", "جزاك الله خيراً"]);
+  state.finale = false;
   await runIntro();
 });
 
+let introStarted = 0;
 async function runIntro() {
-  const token = ++introToken;
-  introDone = false;
-  introRunning = true;
+  const token = ++state.introToken;
+  state.introRunning = true;
+  state.screen = "boot";
   introStarted = performance.now();
+  gate.hidden = true;
+  join.hidden = true;
+  hud.hidden = true;
+  timeline.hidden = true;
+  labels.hidden = true;
   logoHit.hidden = true;
-  searchToggle.hidden = true;
-  basmala.hidden = true;
-  finale.hidden = true;
-  finaleB.hidden = true;
   logo.style.opacity = "0";
-  universe.prepareIntro();
-  const sky = await universe.revealSky();
-  if (!sky || token !== introToken) { introRunning = false; return; }
-  basmala.hidden = false;
-  try { await playUrl(BASMALA_URL); } catch { await wait(reduced ? 250 : 1400); }
-  if (token !== introToken) { introRunning = false; return; }
-  basmala.hidden = true;
+  sky.prepareIntro();
+  const skyOk = await sky.revealSky();
+  if (!skyOk || token !== state.introToken) return;
   logo.style.opacity = "1";
-  await wait(reduced ? 200 : 820);
-  if (token !== introToken) { introRunning = false; return; }
-  const settled = universe.showStarLogo();
+  await wait(reduced ? 180 : 800);
+  if (token !== state.introToken) return;
+  const settled = sky.showStarLogo();
   logo.style.opacity = "0";
   await settled;
-  if (token !== introToken) { introRunning = false; return; }
-  introDone = true;
-  introRunning = false;
+  if (token !== state.introToken) return;
+  state.introRunning = false;
+  state.screen = "gate";
+  gate.hidden = false;
   logoHit.hidden = false;
-  searchToggle.hidden = false;
-  paintStars();
 }
-
-function skipIntro(event) {
-  if (!introRunning || introDone) return;
-  if (event && event.target && event.target.closest && event.target.closest("#enter, #back, #play, #search, #search-toggle, #panel, #logo-hit, #gyro")) return;
-  if (performance.now() - introStarted < 1200) return;
-  introToken += 1;
-  playGen += 1;
-  stopAudio();
-  clearSpoken();
-  basmala.hidden = true;
-  finale.hidden = true;
+function skipIntro() {
+  if (!state.introRunning || performance.now() - introStarted < 1200) return;
+  state.introToken += 1;
+  state.introRunning = false;
+  sky.stop();
+  sky.showLogo(1);
+  sky.setAtmosphere(0.72, 0);
+  state.screen = "gate";
+  gate.hidden = false;
   logo.style.opacity = "0";
-  universe.snapHome();
-  introDone = true;
-  introRunning = false;
   logoHit.hidden = false;
-  searchToggle.hidden = false;
-  paintStars();
 }
-window.addEventListener("pointerdown", skipIntro);
-
-window.addEventListener("keydown", (event) => {
-  if (event.key === "/" && document.activeElement !== searchInput) {
-    if (!introDone) return;
-    event.preventDefault();
-    searchForm.hidden = false;
-    searchInput.focus();
-    return;
-  }
-  if (event.key === "Escape") {
-    if (!searchForm.hidden) {
-      searchForm.hidden = true;
-      searchInput.value = "";
-      paintStars();
-      return;
-    }
-    if (mode !== "home" || !panel.hidden || shattered) goHome();
-  }
-});
-
-searchToggle.addEventListener("click", (event) => {
-  event.stopPropagation();
-  if (!searchForm.hidden) {
-    searchForm.hidden = true;
-    searchInput.value = "";
-    paintStars();
-    return;
-  }
-  searchForm.hidden = false;
-  searchInput.focus();
-});
-searchInput.addEventListener("input", () => paintStars());
-searchForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  paintStars();
-});
-
-window.addEventListener("popstate", () => {
-  const id = parseHash();
-  if (!id) {
-    goHome({ pop: true });
-    return;
-  }
-  if (current && current.id === id) return;
-  enterStar(id, { push: false });
-});
-
-function enableGyro(event) {
-  if (!gyroOn || !introDone) return;
-  universe.setGyro(event.gamma || 0, event.beta || 0);
-}
-
-gyroBtn.addEventListener("click", async () => {
-  const request = DeviceOrientationEvent && DeviceOrientationEvent.requestPermission;
-  if (typeof request === "function") {
-    const result = await DeviceOrientationEvent.requestPermission();
-    if (result !== "granted") return;
-  }
-  gyroOn = true;
-  window.addEventListener("deviceorientation", enableGyro);
-  gyroBtn.hidden = true;
-});
-
-if (mobile && DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function") {
-  gyroBtn.hidden = false;
-} else if (mobile) {
-  gyroOn = true;
-  window.addEventListener("deviceorientation", enableGyro);
-}
-
-window.addEventListener("resize", () => {
-  resizeFx();
-  universe.resize();
-});
-resizeFx();
 
 function frame() {
-  applyLook();
+  paintLabels();
   requestAnimationFrame(frame);
 }
 frame();
+window.addEventListener("resize", () => sky.resize());
 
-enterBtn.addEventListener("click", async () => {
-  enterBtn.hidden = true;
-  const ctx = audioGraph();
-  try { await ctx.resume(); } catch { /* play still attempts */ }
-  await runIntro();
-  const id = parseHash();
-  if (id && introDone) await enterStar(id, { push: false });
-});
 logo.addEventListener("load", () => {
-  universe.setLogo(logo);
+  sky.setLogo(logo);
   logo.style.opacity = "0";
-  universe.prepareIntro();
-  enterBtn.hidden = false;
+  runIntro();
 });
 logo.src = `${BASE}/assets/logo-transparent.png`;
-
-window.__tafsir = { data, enterStar, byId, goHome, openPanel: (id) => openPanel(seriesById[id]) };
+window.__hifz = { data, state, openOwn, openGalaxy };

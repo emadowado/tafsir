@@ -1,10 +1,10 @@
-# تَفَسَر
+# تَفَسَر · الحفظ
 
-معرض آيات وتفسيرها من سلسلة عماد الغامدي.
+مجرة لحفظ القرآن. بعد مقدمة بصرية قصيرة تختار «مجرتك الخاصة» أو «انضم إلى مجرة».
 
 الموقع المنشور: https://emadowado.github.io/tafsir/
 
-حقل نجوم ثلاثي الأبعاد. المحتوى في `content/verses.json` و`content/series.json` و`content/word-meanings.json`. طريقة الإضافة في [HOW-TO-ADD.md](HOW-TO-ADD.md).
+البيانات التجريبية في `content/hifz-demo.json`: أسماء السور والأجزاء من [api.alquran.cloud](https://api.alquran.cloud/v1/meta)، ومجرة «الأخوياء» بخمسة أفراد ومسار حفظ من يناير ٢٠٢٤ حتى نوفمبر ٢٠٢٦. لا قاعدة بيانات ولا تسجيل دخول؛ الأزرار تغيّر الحالة في الذاكرة فقط.
 
 ```bash
 npm ci
@@ -12,4 +12,4 @@ npm run build
 npm run preview
 ```
 
-البناء يخرج موقعًا ثابتًا في `dist/`، وGitHub Pages ينشره من فرع `main` عبر workflow.
+البناء يخرج موقعًا ثابتًا في `dist/`، وGitHub Pages ينشره من فرع `main`.

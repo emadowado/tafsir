@@ -14,7 +14,6 @@
   src: url("fonts/scheherazade-new-arabic-400-normal.woff2") format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF;
 }
-
 @font-face {
   font-family: "Noto Naskh Arabic";
   font-style: normal;
@@ -23,7 +22,6 @@
   src: url("fonts/noto-naskh-arabic-arabic-400-normal.woff2") format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF;
 }
-
 @font-face {
   font-family: "IBM Plex Sans Arabic";
   font-style: normal;
@@ -32,7 +30,6 @@
   src: url("fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+2000-206F;
 }
-
 @font-face {
   font-family: "IBM Plex Sans Arabic";
   font-style: normal;
@@ -41,7 +38,6 @@
   src: url("fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+2000-206F;
 }
-
 @font-face {
   font-family: "IBM Plex Sans Arabic";
   font-style: normal;
@@ -51,17 +47,7 @@
   unicode-range: U+0000-00FF, U+2013-2014, U+2018-201E, U+2026;
 }
 
-@font-face {
-  font-family: "Noto Nastaliq Urdu";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("fonts/noto-nastaliq-urdu-arabic-400-normal.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF;
-}
-
 * { box-sizing: border-box; }
-
 html, body {
   margin: 0;
   height: 100%;
@@ -70,253 +56,247 @@ html, body {
   color: var(--cream);
   font-family: "IBM Plex Sans Arabic", "Noto Naskh Arabic", sans-serif;
 }
-
 body { touch-action: none; }
-
-#space {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  z-index: 0;
-}
-
-body.in-verse #logo { opacity: 0 !important; }
-
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+#space { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #logo {
   position: fixed;
   left: 50%;
-  top: 46%;
-  transform: translate(-50%, -50%) scale(1.35);
-  width: min(78vw, 540px);
+  top: 42%;
+  transform: translate(-50%, -50%);
+  width: min(78vw, 520px);
   height: auto;
   z-index: 3;
   pointer-events: none;
-  filter: drop-shadow(0 0 28px rgba(90, 40, 255, 0.45));
   opacity: 0;
   transition: opacity 0.7s ease;
+  filter: drop-shadow(0 0 28px rgba(120, 70, 255, 0.45));
 }
-
-#fx {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 4;
-  pointer-events: none;
-}
-
-#preview {
-  position: fixed;
-  z-index: 5;
-  max-width: min(34rem, 86vw);
-  pointer-events: none;
-  text-align: center;
-  transform: translate(-50%, calc(-100% - 18px));
-  text-shadow: 0 0 16px rgba(0, 0, 0, 0.85);
-}
-
-#preview[hidden],
-#verse[hidden],
-#search[hidden],
-#awham[hidden],
-#gyro[hidden],
-#panel[hidden],
-#basmala[hidden],
-#finale[hidden],
-#back[hidden],
-#logo-hit[hidden],
-#play[hidden],
-#enter[hidden],
-#search-toggle[hidden],
-#finale-b[hidden] { display: none !important; }
-
-.pv-verse {
-  margin: 0;
-  font-family: "Scheherazade New", "Noto Naskh Arabic", serif;
-  font-size: clamp(1.25rem, 2.6vw, 1.9rem);
-  line-height: 2.1;
-  color: var(--cream);
-}
-
-.pv-meta {
-  margin: 0.15rem 0 0;
-  font-size: 0.82rem;
-  color: var(--gold);
-}
-
-#verse {
-  position: fixed;
-  inset: 0;
-  z-index: 6;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: max(4.2rem, 10vh) 1rem 2.2rem;
-  overflow: auto;
-  pointer-events: none;
-  perspective: 900px;
-}
-
-.verse-tilt {
-  width: min(48rem, 100%);
-  margin-inline: auto;
-  text-align: center;
-  pointer-events: auto;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-.eyebrow {
-  margin: 0 0 0.35rem;
-  color: var(--gold);
-  font-size: 0.95rem;
-}
-
-.meta {
-  margin: 0;
-  color: rgba(252, 244, 223, 0.78);
-  font-size: 0.95rem;
-}
-
-.quran {
-  margin: 0.8rem 0 0;
-  font-family: "Scheherazade New", "Noto Naskh Arabic", serif;
-  font-weight: 400;
-  font-size: clamp(1.7rem, 4.6vw, 3.15rem);
-  line-height: 2.25;
-  color: var(--cream);
-  text-shadow: 0 0 22px rgba(180, 140, 255, 0.45), 0 2px 16px rgba(0, 0, 0, 0.65);
-}
-
-.orn { color: #d9c8ff; }
-
-.word {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  border-radius: 0.2em;
-}
-
-.word:hover,
-.word:focus-visible { color: var(--gold); }
-
-.word.spoken {
-  color: #fff8ea;
-  text-shadow: 0 0 16px rgba(255, 214, 150, 0.95), 0 0 2px rgba(255, 244, 220, 0.9);
-}
-
-.word.grow {
-  display: inline-block;
-  transform: scale(1.55);
-  color: #fff8ea;
-  text-shadow: 0 0 24px rgba(255, 210, 140, 0.75);
-}
-
-.word.gone { visibility: hidden; }
-
-.meaning {
-  margin: 0.85rem auto 0;
-  max-width: 38rem;
-  color: var(--gold);
-  font-size: 1.05rem;
-  line-height: 1.9;
-}
-
-.tafsir {
-  margin: 1.3rem auto 0;
-  max-width: 40rem;
-  text-align: start;
-  background: rgba(4, 4, 18, 0.46);
-  border: 1px solid rgba(252, 244, 223, 0.12);
-  border-radius: 18px;
-  padding: 0.95rem 1.1rem 1.1rem;
-  line-height: 1.95;
-}
-
-.tafsir p { margin: 0 0 0.75rem; white-space: pre-line; }
-.tafsir p:last-child { margin: 0; }
-
-.tafsir[lang="ur"] {
-  font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
-  font-size: 1.18rem;
-  line-height: 2.6;
-}
-
-.hint {
-  position: fixed;
-  bottom: 0.8rem;
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  color: rgba(252, 244, 223, 0.55);
-  font-size: 0.82rem;
-  pointer-events: none;
-  z-index: 7;
-}
-
-#back, #play {
-  position: fixed;
-  top: max(0.7rem, env(safe-area-inset-top));
-  z-index: 12;
-  min-height: 48px;
-  padding: 0.35rem 1rem;
-  border-radius: 999px;
-  border: 1px solid var(--cream);
-  background: rgba(12, 6, 28, 0.88);
-  color: var(--cream);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  pointer-events: auto;
-}
-#back { inset-inline-start: 0.8rem; }
-#play {
-  inset-inline-end: auto;
-  inset-inline-start: 6.4rem;
-  background: rgba(12, 6, 28, 0.55);
-}
-#play.is-on { color: var(--gold); border-color: var(--gold); }
-
 #logo-hit {
   position: fixed;
-  z-index: 7;
+  z-index: 8;
   left: 50%;
-  top: 46%;
-  width: 150px;
+  top: 42%;
+  width: 160px;
   height: 64px;
   transform: translate(-50%, -50%);
   background: transparent;
   border: 0;
-  cursor: pointer;
-  pointer-events: auto;
 }
+#gate, #join, #hud, #card, #timeline, #calendar, #meteor, #finale, #toast, #replay-date, #labels, #side, #back, #meteor-open {
+  z-index: 6;
+}
+[hidden] { display: none !important; }
 
-#panel {
+#gate {
   position: fixed;
-  z-index: 11;
-  top: 0;
-  left: 0;
-  width: min(320px, 88vw);
-  height: 100%;
-  padding: 4.5rem 1rem 1.2rem;
-  background: rgba(6, 4, 18, 0.88);
-  border-right: 1px solid rgba(252, 244, 223, 0.16);
-  pointer-events: auto;
-  overflow: auto;
+  inset: 0;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(8vh, 2rem) 7vw 9vh;
+  pointer-events: none;
+  text-align: center;
 }
-#panel h2 { margin: 0; font-size: 1.45rem; }
-#panel p { margin: 0.35rem 0 0.8rem; color: var(--gold); }
-.diagram-line { fill: none; stroke: rgba(203, 182, 255, 0.8); stroke-width: 1.4; }
-.diagram-star { fill: #fcf4df; cursor: pointer; }
-.diagram-star:hover, .diagram-star.is-active { fill: #f0d7a6; }
-.diagram-star.is-active { stroke: #f0d7a6; stroke-width: 3; }
+#gate h1 {
+  margin: 0.2rem 0 0;
+  font-family: "Scheherazade New", "Noto Naskh Arabic", serif;
+  font-size: clamp(2.4rem, 7vw, 4.4rem);
+  font-weight: 400;
+}
+.eyebrow { margin: 0; letter-spacing: 0.18em; color: var(--gold); }
+.choices {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 1rem;
+  pointer-events: auto;
+}
+.choices button, .panel button, #meteor button, .cal-head button, #card button, #timeline button, .hud-actions button, #back {
+  min-height: 48px;
+  padding: 0.45rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(252, 244, 223, 0.45);
+  background: rgba(8, 6, 20, 0.55);
+}
+.choices button { font-size: 1.15rem; min-width: 9.5rem; }
 
-#basmala, #finale {
+#join, #meteor, #card {
+  position: fixed;
+  z-index: 9;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(28rem, calc(100% - 1.5rem));
+  padding: 1.1rem 1.15rem 1.2rem;
+  border-radius: 22px;
+  background: rgba(6, 4, 16, 0.9);
+  border: 1px solid rgba(252, 244, 223, 0.16);
+}
+#join h2, #card h2, #meteor h2, #side h2 { margin: 0 0 0.6rem; font-size: 1.35rem; }
+#join label, #meteor label { display: block; margin: 0.7rem 0 0.3rem; color: var(--gold); }
+#join input, #meteor input {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(252, 244, 223, 0.3);
+  background: rgba(0, 0, 0, 0.35);
+  padding: 0.3rem 0.8rem;
+  text-align: center;
+}
+#join .row, #meteor .row { display: flex; gap: 0.5rem; margin-top: 0.7rem; }
+#join-error { color: #ffb4b4; min-height: 1.2rem; }
+
+#hud {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.hud-top, #members, .hud-actions, #back, #side {
+  pointer-events: auto;
+}
+.hud-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: max(0.7rem, env(safe-area-inset-top)) 0.8rem 0;
+}
+#galaxy-name { margin: 0; font-size: 1.15rem; }
+#who { margin: 0.15rem 0 0; display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+.hud-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-end; }
+#back { position: fixed; top: max(0.7rem, env(safe-area-inset-top)); inset-inline-start: 0.8rem; z-index: 8; }
+#members {
+  position: fixed;
+  top: 5.2rem;
+  inset-inline-start: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: 16rem;
+}
+.chip {
+  text-align: start;
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  background: rgba(6, 4, 16, 0.72);
+  border: 1px solid rgba(252, 244, 223, 0.3);
+}
+#side {
+  position: fixed;
+  top: 5.2rem;
+  inset-inline-end: 0.8rem;
+  width: min(18rem, 80vw);
+  max-height: 46vh;
+  overflow: auto;
+  padding: 0.9rem 1rem;
+  border-radius: 18px;
+  background: rgba(6, 4, 16, 0.82);
+  border: 1px solid rgba(252, 244, 223, 0.14);
+}
+#side p { margin: 0.25rem 0; }
+#labels { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+.float-name {
+  position: absolute;
+  margin: 0;
+  transform: translate(-50%, -120%);
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+}
+.title-spark { text-shadow: 0 0 10px rgba(255, 196, 120, 0.9); }
+.title-star { text-shadow: 0 0 12px rgba(255, 244, 200, 0.95); }
+.title-galaxy { text-shadow: 0 0 14px rgba(190, 150, 255, 1); }
+.title-light { text-shadow: 0 0 16px rgba(255, 255, 255, 0.95), 0 0 28px rgba(180, 140, 255, 0.8); }
+.badge {
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid rgba(252, 244, 223, 0.35);
+  font-size: 0.82rem;
+}
+.streak { color: var(--gold); }
+
+#timeline {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  bottom: max(0.7rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(40rem, calc(100% - 1.2rem));
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.35rem 0.7rem;
+  align-items: center;
+  padding: 0.55rem 0.7rem;
+  border-radius: 18px;
+  background: rgba(6, 4, 16, 0.78);
+  border: 1px solid rgba(252, 244, 223, 0.14);
+}
+#timeline p { margin: 0; }
+#scrub { width: 100%; accent-color: var(--lavender); }
+#count { color: var(--gold); }
+
+#card p, #join p { margin: 0.35rem 0; line-height: 1.7; }
+#card { text-align: center; }
+#card h2, #replay-date {
+  font-family: "Scheherazade New", "Noto Naskh Arabic", serif;
+  font-weight: 400;
+}
+#replay-date {
+  position: fixed;
+  z-index: 8;
+  top: max(1rem, env(safe-area-inset-top));
+  inset-inline-end: 1rem;
+  margin: 0;
+  font-size: clamp(1.3rem, 3vw, 2rem);
+}
+#toast {
+  position: fixed;
+  z-index: 12;
+  left: 50%;
+  bottom: 6.5rem;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(8, 6, 20, 0.9);
+  border: 1px solid rgba(240, 215, 166, 0.4);
+}
+
+#calendar {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  overflow: auto;
+  padding: 1rem;
+  background: rgba(2, 1, 10, 0.92);
+}
+.cal-head { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.8rem; }
+.cal-head .is-on { border-color: var(--gold); color: var(--gold); }
+.month-grid, .day-grid { display: grid; gap: 0.55rem; }
+.month-grid { grid-template-columns: repeat(3, 1fr); }
+.day-grid { grid-template-columns: repeat(7, 1fr); }
+.month, .day {
+  border-radius: 16px;
+  border: 1px solid rgba(252, 244, 223, 0.16);
+  background: rgba(255, 255, 255, 0.03);
+  min-height: 4.4rem;
+  padding: 0.45rem;
+}
+.day { min-height: 3.3rem; border-radius: 12px; }
+.month small { display: block; color: var(--gold); }
+.orbs { display: flex; gap: 0.15rem; justify-content: center; margin-top: 0.25rem; }
+.orbs i {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold);
+}
+#day-detail { margin-top: 1rem; }
+
+#finale {
   position: fixed;
   inset: 0;
   z-index: 14;
@@ -325,116 +305,13 @@ body.in-verse #logo { opacity: 0 !important; }
   text-align: center;
   pointer-events: none;
 }
-#basmala {
-  font-family: "Scheherazade New", "Noto Naskh Arabic", serif;
-  font-size: clamp(1.6rem, 4vw, 2.8rem);
-  line-height: 2.2;
-  color: var(--cream);
-  text-shadow: 0 0 18px rgba(180, 140, 255, 0.55);
-}
-#finale { align-content: center; }
-#finale p { margin: 0.3rem 0; }
+#finale p { margin: 0.35rem 0; font-family: "Scheherazade New", "Noto Naskh Arabic", serif; }
 #finale p:first-child { font-size: clamp(1.8rem, 4vw, 3rem); color: #fff; }
-#finale p:last-child { color: var(--gold); font-size: 1.15rem; }
-body.blackout { background: #000; }
-body.blackout #space { opacity: 0; }
+#finale p:last-child { color: var(--gold); font-size: 1.2rem; }
 
-#awham {
-  position: fixed;
-  z-index: 5;
-  margin: 0;
-  color: var(--gold);
-  font-size: 1rem;
-  letter-spacing: 0;
-  text-shadow: 0 0 12px rgba(0, 0, 0, 0.9);
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-}
-
-#enter {
-  position: fixed;
-  z-index: 20;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  min-height: 48px;
-  padding: 0.45rem 1.5rem;
-  border-radius: 999px;
-  border: 1px solid rgba(252, 244, 223, 0.5);
-  background: transparent;
-  color: var(--cream);
-  font: inherit;
-  font-size: 1.05rem;
-  cursor: pointer;
-}
-
-#search-toggle {
-  position: fixed;
-  z-index: 12;
-  top: max(0.7rem, env(safe-area-inset-top));
-  inset-inline-end: 0.8rem;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 0.85rem;
-  border-radius: 999px;
-  border: 1px solid rgba(252, 244, 223, 0.28);
-  background: rgba(12, 6, 28, 0.45);
-  color: var(--cream);
-  font: inherit;
-  cursor: pointer;
-}
-body.has-panel #search-toggle,
-body.in-verse #search-toggle {
-  inset-inline-end: auto;
-  inset-inline-start: 11.4rem;
-}
-
-#search {
-  position: fixed;
-  z-index: 13;
-  top: max(4.1rem, calc(env(safe-area-inset-top) + 3.4rem));
-  inset-inline-end: 0.8rem;
-  width: min(22rem, calc(100% - 1.6rem));
-}
-body.has-panel #search,
-body.in-verse #search {
-  inset-inline-end: auto;
-  inset-inline-start: 0.8rem;
-  width: min(18rem, calc(100% - 22rem));
-}
-
-#search input {
-  width: 100%;
-  min-height: 44px;
-  border-radius: 999px;
-  border: 1px solid rgba(252, 244, 223, 0.62);
-  background: rgba(6, 4, 18, 0.94);
-  color: var(--cream);
-  font: inherit;
-  font-size: 16px;
-  padding: 0.4rem 1rem;
-  text-align: center;
-}
-
-#gyro {
-  position: fixed;
-  z-index: 8;
-  bottom: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
-  min-height: 40px;
-  padding: 0.25rem 0.9rem;
-  border-radius: 999px;
-  border: 1px solid rgba(240, 215, 166, 0.45);
-  background: rgba(0, 0, 16, 0.62);
-  color: var(--gold);
-  font: inherit;
-  cursor: pointer;
-}
-
-:focus-visible { outline: 2px solid var(--lavender); outline-offset: 3px; }
-
-@media (prefers-reduced-motion: reduce) {
-  #logo { transition: none; }
-  .word.grow { transform: none; }
+@media (max-width: 700px) {
+  .choices { flex-direction: column; }
+  .hud-top { flex-direction: column; }
+  #members { top: auto; bottom: 7.5rem; flex-direction: row; flex-wrap: wrap; max-width: calc(100% - 1.6rem); }
+  #side { top: auto; bottom: 7.5rem; }
 }
