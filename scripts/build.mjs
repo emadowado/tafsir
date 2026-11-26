@@ -92,6 +92,41 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(path.join(ROOT, "content", file), "utf8"));
 }
 
+function wordCount(text) {
+  return tokenize(text).filter((token) => token.word).length;
+}
+
+async function loadSudaisTimings(surahs) {
+  const map = new Map();
+  const queue = [...surahs];
+  async function worker() {
+    while (queue.length) {
+      const surah = queue.pop();
+      try {
+        const res = await fetch(`https://api.qurancdn.com/api/qdc/audio/reciters/3/audio_files?chapter=${surah}&segments=true`);
+        if (!res.ok) continue;
+        const json = await res.json();
+        const file = json.audio_files && json.audio_files[0];
+        const byAyah = new Map();
+        for (const row of (file && file.verse_timings) || []) {
+          const ayah = Number(String(row.verse_key).split(":")[1]);
+          const from = row.timestamp_from || 0;
+          const segments = (row.segments || [])
+            .filter((seg) => Array.isArray(seg) && seg.length >= 3)
+            .sort((a, b) => a[0] - b[0])
+            .map((seg) => [Math.max(0, seg[1] - from), Math.max(0, seg[2] - from)]);
+          if (segments.length) byAyah.set(ayah, segments);
+        }
+        map.set(surah, byAyah);
+      } catch {
+        /* proportional fallback at playback */
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, worker));
+  return map;
+}
+
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(path.join(DIST, "assets", "fonts"), { recursive: true });
 
@@ -103,10 +138,29 @@ if (verses.length !== 121) throw new Error(`expected 121 verses, got ${verses.le
 if (series.length !== 28) throw new Error(`expected 28 series, got ${series.length}`);
 const standalone = verses.filter((verse) => !verse.series);
 if (standalone.length !== 38) throw new Error(`expected 38 standalone, got ${standalone.length}`);
+const sudaisTimings = await loadSudaisTimings(new Set(verses.map((verse) => verse.surah_number)));
+
+function timingsFor(verse) {
+  const byAyah = sudaisTimings.get(verse.surah_number);
+  const ayahs = ayahNumbers(verse.ayah);
+  const parts = verse.verse_parts && verse.verse_parts.length === ayahs.length ? verse.verse_parts : null;
+  const wordCounts = ayahs.map((ayah, index) => {
+    if (parts) return wordCount(parts[index].text);
+    if (ayahs.length === 1) return wordCount(verse.verse_uthmani);
+    return 0;
+  });
+  const timings = byAyah ? ayahs.map((ayah, index) => {
+    const segments = byAyah.get(ayah);
+    if (!segments || segments.length !== wordCounts[index]) return null;
+    return segments;
+  }) : ayahs.map(() => null);
+  return { wordCounts, timings };
+}
 
 const data = {
   verses: verses.map((verse) => {
     const tafsir = shownTafsir(verse);
+    const timed = timingsFor(verse);
     return {
       id: verse.id,
       surahName: verse.surah_name,
@@ -119,6 +173,8 @@ const data = {
       lang: verse.tafsir_lang === "ur" ? "ur" : "ar",
       seriesId: verse.series || null,
       audio: sudaisUrls(verse.surah_number, verse.ayah),
+      wordCounts: timed.wordCounts,
+      timings: timed.timings,
       search: fold([verse.surah_name, verse.surah_name_en, verse.ayah, verse.verse_uthmani, tafsir].join(" "))
     };
   }),
@@ -212,10 +268,11 @@ const html = `<!DOCTYPE html>
     <p id="panel-meta"></p>
     <svg id="panel-svg" viewBox="0 0 228 260"></svg>
   </aside>
+  <button type="button" id="enter" hidden>ادخل</button>
   <div id="basmala" hidden>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
   <div id="finale" hidden>
-    <p>صدق الله العظيم</p>
-    <p>جزاك الله خيراً</p>
+    <p id="finale-a">صدق الله العظيم</p>
+    <p id="finale-b" hidden>جزاك الله خيراً</p>
   </div>
   <button type="button" id="back" hidden>رجوع</button>
   <div id="verse" hidden>
@@ -229,6 +286,7 @@ const html = `<!DOCTYPE html>
     </div>
     <p class="hint" id="hint"></p>
   </div>
+  <button type="button" id="search-toggle" hidden aria-label="بحث">بحث</button>
   <form id="search" hidden>
     <input id="q" type="search" placeholder="ابحث في الآية أو التفسير" autocomplete="off" enterkeyhint="search" aria-label="بحث">
   </form>
@@ -256,5 +314,6 @@ const banned = images.filter((file) => !allowed.has(file));
 if (banned.length) throw new Error(`verse images shipped: ${banned.slice(0, 5).join(", ")}`);
 const js = fs.readFileSync(path.join(DIST, "assets", "app.js"), "utf8");
 if (!js.includes("WebGLRenderer")) throw new Error("bundle is missing the renderer");
-console.log(`starfield built: ${data.verses.length} verses, ${data.series.length} series, ${standalone.length} standalone`);
+const timedVerses = data.verses.filter((verse) => verse.timings.some(Boolean)).length;
+console.log(`starfield built: ${data.verses.length} verses, ${data.series.length} series, ${standalone.length} standalone, timed ${timedVerses}`);
 console.log(`shipped images: ${images.join(", ")}`);
