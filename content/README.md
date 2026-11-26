@@ -3,6 +3,8 @@
 Built from screenshots of Emad's three Canva decks (`/workspace/tafsir/canva/design1..3`). Tafsir text is transcribed exactly as written on the designs; nothing was paraphrased or invented. Unreadable words would be marked `[?]` (none were needed).
 
 ## Files
+- `series.json`: 28 series (exhibits), see below
+- `assets/series/<series-id>/NN.webp`: the full slide pages of each series, in reading order (about 7 MB)
 - `verses.json`: 121 entries in site order (design1, then design2, then design3, following deck order)
 - `assets/logo.png`: the cleanest logo, cropped from design3 p58 (609×236, on its dark purple background)
 - `assets/logo-transparent.png`: the same logo with a transparent background, original gradient kept
@@ -15,6 +17,52 @@ Built from screenshots of Emad's three Canva decks (`/workspace/tafsir/canva/des
 - **Canonical verse text:** taken from api.alquran.cloud (quran-uthmani edition). The Basmala prefix the API adds to ayah 1 was stripped. Ranges are joined with ﴿n﴾ markers, and `verse_parts` keeps each ayah separate.
 - **Main entries:** a hero verse with rich tafsir, often across several slides (a question slide «ما معنى …؟», then the verse, then the tafsir). Story slides are merged into the main entry of their ayah.
 - **Secondary entries:** compact cards and photo cards. The image is the full design page. The exception is the three-column Al-Muddaththir cards (pages 83–85), where each card is cropped to its own column.
+
+## Series (exhibits): series.json
+A tafsir that spans several consecutive slides (a hero title, a question slide, the verse, then tafsir boxes) is ONE exhibit, a **series**. There are 28 series covering 83 entries; the other 38 entries are standalone cards and have `series: null`.
+
+Each series: `id` (`s-<surah>-<firstAyah>[-<lastAyah>]`), `title` (the series' own hero title as written on the design), `subtitle` (the keyword for «أوهام لغوية» series, else null), `surah_name`, `surah_name_uthmani`, `surah_number`, `ayah_range` (string, e.g. `"18-30"`), `kind`, `source_deck`, `source_pages` (the original screenshot numbers, in reading order), `pages` (ordered slide images, paths relative to `content/`), `entries` (ordered verse ids from verses.json), `notes`.
+
+`kind`:
+- `story`: narrative slides plus cards (96:9-18, 90:5-10, 68:10-16, 68:17-29, 74:18-30)
+- `question`: «ما معنى …؟», then the verse, then the tafsir (also «غريب المحاريب»)
+- `awham`: the «أوهام لغوية» series, one word per series, title, verse and tafsir
+- `cards`: a hero title followed by verse cards (93, 108, 69, 56, 106)
+
+`verses.json` entries got a new field `series` (series id or null). Entries of a series are contiguous and in series order, and the series appear in site order (design1, design2, design3). Nothing else in the schema changed. Pages exclude animation duplicates, background-only frames, broken renders, closing logo slides, the «عبيدو» wordmark slide and Canva UI captures. Slide order inside a design3 series is inferred from the content (hero/question, then verse, then tafsir), because those files were numbered by capture time.
+
+| series id | title | surah / ayahs | pages | entries |
+|---|---|---|---|---|
+| s-93-1-11 | والضحى | الضحى 1-11 | 4 | 11 |
+| s-108-1-3 | الكوثر | الكوثر 1-3 | 5 | 3 |
+| s-96-9-18 | أرأيت الذي ينهى | العلق 9-18 | 7 | 2 |
+| s-69-25-32 | خذوه فغلوه | الحاقة 25-32 | 5 | 7 |
+| s-90-5-10 | وهديناه النجدين | البلد 5-10 | 6 | 4 |
+| s-12-20 | أوهام لغوية (وشروه) | يوسف 20 | 3 | 1 |
+| s-68-42 | أوهام لغوية (يكشف عن ساق) | القلم 42 | 3 | 1 |
+| s-55-76 | أوهام لغوية (رفرف) | الرحمن 76 | 3 | 1 |
+| s-56-1-7 | وكنتم أزواجا ثلاثة | الواقعة 1-7 | 4 | 7 |
+| s-68-10-16 | سنسمه على الخرطوم | القلم 10-16 | 7 | 4 |
+| s-43-32 | أوهام لغوية (سخريا) | الزخرف 32 | 3 | 1 |
+| s-68-17-29 | ولا يستثنون | القلم 17-29 | 9 | 13 |
+| s-34-13 | غريب المحاريب | سبإ 13 | 2 | 1 |
+| s-31-14 | ما معنى وهنا على وهن وفصاله في عامين؟ | لقمان 14 | 3 | 1 |
+| s-20-39 | ما معنى ولتصنع على عيني؟ | طه 39 | 3 | 1 |
+| s-37-86 | ما معنى أئفكا آلهة؟ | الصافات 86 | 3 | 1 |
+| s-20-22 | ما معنى واضمم يدك إلى جناحك؟ | طه 22 | 3 | 1 |
+| s-106-1-4 | لإيلاف قريش | قريش 1-4 | 5 | 3 |
+| s-34-14 | ما معنى منسأته؟ | سبإ 14 | 5 | 1 |
+| s-15-91 | ما معنى عضين؟ | الحجر 91 | 3 | 1 |
+| s-39-6 | ما معنى في ظلمات ثلاث؟ | الزمر 6 | 3 | 1 |
+| s-18-74 | ما معنى نفسا زكية بغير نفس؟ | الكهف 74 | 3 | 1 |
+| s-74-18-30 | ثم عبس وبسر | المدثر 18-30 | 8 | 11 |
+| s-7-187 | أوهام لغوية (أيان مرساها) | الأعراف 187 | 4 | 1 |
+| s-53-22 | أوهام لغوية (ضيزى) | النجم 22 | 3 | 1 |
+| s-18-29 | أوهام لغوية (سرادقها) | الكهف 29 | 3 | 1 |
+| s-2-15 | أوهام لغوية (الله يستهزئ بهم) | البقرة 15 | 3 | 1 |
+| s-9-67 | أوهام لغوية (نسوا الله فنسيهم) | التوبة 67 | 3 | 1 |
+
+Still not covered: the title-only slide «قُتل الخراصون» (design2 p53) has no content slides, so it is not in the dataset. design1 p32/p33 are an alternate purple version of the الضحى slides and were left out.
 
 ## Counts
 | | main | secondary | total |

@@ -22,7 +22,8 @@
    1,
    2
   ],
-  "notes": "verse only, no tafsir on the design; page1 hero title والضحى; page2 cards row of 2-5"
+  "notes": "verse only, no tafsir on the design; page1 hero title والضحى; page2 cards row of 2-5",
+  "series": "s-93-1-11"
  },
  {
   "id": "93-2",
@@ -46,7 +47,8 @@
   "source_page": [
    2
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-93-1-11"
  },
  {
   "id": "93-3",
@@ -70,7 +72,8 @@
   "source_page": [
    2
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-93-1-11"
  },
  {
   "id": "93-4",
@@ -94,7 +97,8 @@
   "source_page": [
    2
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-93-1-11"
  },
  {
   "id": "93-5",
@@ -118,7 +122,8 @@
   "source_page": [
    2
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-93-1-11"
  },
  {
   "id": "93-6",
@@ -142,7 +147,8 @@
   "source_page": [
    3
   ],
-  "notes": "heading: عدد الله ثلاثة نِعم على محمد"
+  "notes": "heading: عدد الله ثلاثة نِعم على محمد",
+  "series": "s-93-1-11"
  },
  {
   "id": "93-7",
@@ -166,7 +172,8 @@
   "source_page": [
    3
   ],
-  "notes": "heading: عدد الله ثلاثة نِعم على محمد"
+  "notes": "heading: عدد الله ثلاثة نِعم على محمد",
+  "series": "s-93-1-11"
  },
  {
   "id": "93-8",
@@ -190,7 +197,8 @@
   "source_page": [
    3
   ],
-  "notes": "heading: عدد الله ثلاثة نِعم على محمد"
+  "notes": "heading: عدد الله ثلاثة نِعم على محمد",
+  "series": "s-93-1-11"
  },
  {
   "id": "93-9",
@@ -216,7 +224,8 @@
    5,
    33
   ],
-  "notes": "heading: ثم أمره الله بثلاثة أوامر"
+  "notes": "heading: ثم أمره الله بثلاثة أوامر",
+  "series": "s-93-1-11"
  },
  {
   "id": "93-10",
@@ -242,7 +251,8 @@
    5,
    33
   ],
-  "notes": "heading: ثم أمره الله بثلاثة أوامر"
+  "notes": "heading: ثم أمره الله بثلاثة أوامر",
+  "series": "s-93-1-11"
  },
  {
   "id": "93-11",
@@ -268,7 +278,8 @@
    5,
    33
   ],
-  "notes": "heading: ثم أمره الله بثلاثة أوامر"
+  "notes": "heading: ثم أمره الله بثلاثة أوامر",
+  "series": "s-93-1-11"
  },
  {
   "id": "108-1",
@@ -293,7 +304,8 @@
    9,
    14
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-108-1-3"
  },
  {
   "id": "108-2",
@@ -317,7 +329,8 @@
   "source_page": [
    10
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-108-1-3"
  },
  {
   "id": "108-3",
@@ -342,7 +355,8 @@
    11,
    12
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-108-1-3"
  },
  {
   "id": "96-9-14",
@@ -389,7 +403,8 @@
    17,
    18
   ],
-  "notes": "p17 is a mock group-chat UI (sender labels أبو جهل/صاحبه/خويه/صديقه); subtitle under group name 'نادي أبو جهل الرسمي لبني قريش' small"
+  "notes": "p17 is a mock group-chat UI (sender labels أبو جهل/صاحبه/خويه/صديقه); subtitle under group name 'نادي أبو جهل الرسمي لبني قريش' small",
+  "series": "s-96-9-18"
  },
  {
   "id": "96-15-18",
@@ -427,7 +442,8 @@
    20,
    21
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-96-9-18"
  },
  {
   "id": "69-25-26",
@@ -456,7 +472,8 @@
    23,
    24
   ],
-  "notes": "p23 hero title خذوه فغلوه (series title)"
+  "notes": "p23 hero title خذوه فغلوه (series title)",
+  "series": "s-69-25-32"
  },
  {
   "id": "69-27",
@@ -480,7 +497,8 @@
   "source_page": [
    25
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-69-25-32"
  },
  {
   "id": "69-28",
@@ -504,7 +522,8 @@
   "source_page": [
    25
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-69-25-32"
  },
  {
   "id": "69-29",
@@ -528,7 +547,8 @@
   "source_page": [
    25
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-69-25-32"
  },
  {
   "id": "69-30",
@@ -552,7 +572,8 @@
   "source_page": [
    26
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-69-25-32"
  },
  {
   "id": "69-31",
@@ -576,7 +597,8 @@
   "source_page": [
    26
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-69-25-32"
  },
  {
   "id": "69-32",
@@ -600,7 +622,8 @@
   "source_page": [
    27
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-69-25-32"
  },
  {
   "id": "90-5",
@@ -628,7 +651,8 @@
    5,
    6
   ],
-  "notes": "p1 hero وهديناه النجدين; p2 verse block 90:5-10 'سورة البلد'; story pages [5, 6] merged (story pages about the person in 90:5; merge into main entry for Al-Balad)"
+  "notes": "p1 hero وهديناه النجدين; p2 verse block 90:5-10 'سورة البلد'; story pages [5, 6] merged (story pages about the person in 90:5; merge into main entry for Al-Balad)",
+  "series": "s-90-5-10"
  },
  {
   "id": "90-6",
@@ -652,7 +676,8 @@
   "source_page": [
    3
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-90-5-10"
  },
  {
   "id": "90-7",
@@ -676,7 +701,8 @@
   "source_page": [
    3
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-90-5-10"
  },
  {
   "id": "90-8-10",
@@ -708,7 +734,8 @@
   "source_page": [
    4
   ],
-  "notes": "p4 stacks 8,9,10 with one tafsir line (applies to 10 / النجدين)"
+  "notes": "p4 stacks 8,9,10 with one tafsir line (applies to 10 / النجدين)",
+  "series": "s-90-5-10"
  },
  {
   "id": "12-20",
@@ -734,7 +761,8 @@
    10,
    11
   ],
-  "notes": "series 'أوهام لغوية' (p9 intro); keyword وشروه"
+  "notes": "series 'أوهام لغوية' (p9 intro); keyword وشروه",
+  "series": "s-12-20"
  },
  {
   "id": "68-42",
@@ -760,7 +788,8 @@
    13,
    14
   ],
-  "notes": "series 'أوهام لغوية'"
+  "notes": "series 'أوهام لغوية'",
+  "series": "s-68-42"
  },
  {
   "id": "55-76",
@@ -786,7 +815,8 @@
    16,
    17
   ],
-  "notes": "series 'أوهام لغوية'. DESIGN ERROR: p17 header says «يُكْشَفُ عَن سَاقٍ» (copied from Qalam slide) but the text explains 55:76"
+  "notes": "series 'أوهام لغوية'. DESIGN ERROR: p17 header says «يُكْشَفُ عَن سَاقٍ» (copied from Qalam slide) but the text explains 55:76",
+  "series": "s-55-76"
  },
  {
   "id": "56-1",
@@ -811,7 +841,8 @@
    20,
    21
   ],
-  "notes": "p20 hero وكنتم أزواجا ثلاثة"
+  "notes": "p20 hero وكنتم أزواجا ثلاثة",
+  "series": "s-56-1-7"
  },
  {
   "id": "56-2",
@@ -835,7 +866,8 @@
   "source_page": [
    21
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-56-1-7"
  },
  {
   "id": "56-3",
@@ -859,7 +891,8 @@
   "source_page": [
    21
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-56-1-7"
  },
  {
   "id": "56-4",
@@ -883,7 +916,8 @@
   "source_page": [
    22
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-56-1-7"
  },
  {
   "id": "56-5",
@@ -907,7 +941,8 @@
   "source_page": [
    22
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-56-1-7"
  },
  {
   "id": "56-6",
@@ -931,7 +966,8 @@
   "source_page": [
    22
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-56-1-7"
  },
  {
   "id": "56-7",
@@ -955,7 +991,8 @@
   "source_page": [
    23
   ],
-  "notes": "headings on design are written أَصۡحَٰبُ اليمين / ٱلسَّٰبِقُونَ / أَصۡحَٰبُ الشِمَال"
+  "notes": "headings on design are written أَصۡحَٰبُ اليمين / ٱلسَّٰبِقُونَ / أَصۡحَٰبُ الشِمَال",
+  "series": "s-56-1-7"
  },
  {
   "id": "68-10-13",
@@ -995,7 +1032,8 @@
    29,
    30
   ],
-  "notes": "p26 hero title سنسمه على الخرطوم (series title); story pages [29, 30] merged (merge into 68:10-13 main)"
+  "notes": "p26 hero title سنسمه على الخرطوم (series title); story pages [29, 30] merged (merge into 68:10-13 main)",
+  "series": "s-68-10-16"
  },
  {
   "id": "68-14",
@@ -1019,7 +1057,8 @@
   "source_page": [
    31
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-68-10-16"
  },
  {
   "id": "68-15",
@@ -1043,7 +1082,8 @@
   "source_page": [
    31
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-68-10-16"
  },
  {
   "id": "68-16",
@@ -1067,7 +1107,8 @@
   "source_page": [
    32
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-68-10-16"
  },
  {
   "id": "43-32",
@@ -1093,7 +1134,8 @@
    35,
    36
   ],
-  "notes": "series 'أوهام لغوية'"
+  "notes": "series 'أوهام لغوية'",
+  "series": "s-43-32"
  },
  {
   "id": "51-7",
@@ -1117,7 +1159,8 @@
   "source_page": [
    37
   ],
-  "notes": "photo card (sky)"
+  "notes": "photo card (sky)",
+  "series": null
  },
  {
   "id": "16-68",
@@ -1142,7 +1185,8 @@
    38,
    39
   ],
-  "notes": "verse only, no tafsir on the design; photo card (bee); verse only, no tafsir text on design; 38/39 near-identical"
+  "notes": "verse only, no tafsir on the design; photo card (bee); verse only, no tafsir text on design; 38/39 near-identical",
+  "series": null
  },
  {
   "id": "78-13",
@@ -1166,7 +1210,8 @@
   "source_page": [
    40
   ],
-  "notes": "verse only, no tafsir on the design; photo card (sun); verse only, no tafsir text"
+  "notes": "verse only, no tafsir on the design; photo card (sun); verse only, no tafsir text",
+  "series": null
  },
  {
   "id": "68-17",
@@ -1191,7 +1236,8 @@
    42,
    43
   ],
-  "notes": "p42 hero title ولا يستثنون; p44 story; p45 plan"
+  "notes": "p42 hero title ولا يستثنون; p44 story; p45 plan",
+  "series": "s-68-17-29"
  },
  {
   "id": "68-18",
@@ -1215,7 +1261,8 @@
   "source_page": [
    46
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-68-17-29"
  },
  {
   "id": "68-19",
@@ -1239,7 +1286,8 @@
   "source_page": [
    46
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-68-17-29"
  },
  {
   "id": "68-20",
@@ -1263,7 +1311,8 @@
   "source_page": [
    46
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-68-17-29"
  },
  {
   "id": "68-21",
@@ -1287,7 +1336,8 @@
   "source_page": [
    47
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-68-17-29"
  },
  {
   "id": "68-22",
@@ -1311,7 +1361,8 @@
   "source_page": [
    47
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-68-17-29"
  },
  {
   "id": "68-23",
@@ -1335,7 +1386,8 @@
   "source_page": [
    47
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-68-17-29"
  },
  {
   "id": "68-24",
@@ -1359,7 +1411,8 @@
   "source_page": [
    48
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-68-17-29"
  },
  {
   "id": "68-25",
@@ -1383,7 +1436,8 @@
   "source_page": [
    48
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-68-17-29"
  },
  {
   "id": "68-26",
@@ -1407,7 +1461,8 @@
   "source_page": [
    48
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-68-17-29"
  },
  {
   "id": "68-27",
@@ -1431,7 +1486,8 @@
   "source_page": [
    49
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-68-17-29"
  },
  {
   "id": "68-28",
@@ -1455,7 +1511,8 @@
   "source_page": [
    49
   ],
-  "notes": "'ونسبحهم' as written (likely intended ونسبحه)"
+  "notes": "'ونسبحهم' as written (likely intended ونسبحه)",
+  "series": "s-68-17-29"
  },
  {
   "id": "68-29",
@@ -1479,7 +1536,8 @@
   "source_page": [
    50
   ],
-  "notes": "verse only, no tafsir on the design; verse only, no tafsir text; closing page before logo p51"
+  "notes": "verse only, no tafsir on the design; verse only, no tafsir text; closing page before logo p51",
+  "series": "s-68-17-29"
  },
  {
   "id": "21-78",
@@ -1503,7 +1561,8 @@
   "source_page": [
    2
   ],
-  "notes": "verse shown is the fragment up to غنم القوم"
+  "notes": "verse shown is the fragment up to غنم القوم",
+  "series": null
  },
  {
   "id": "81-15-16",
@@ -1531,7 +1590,8 @@
   "source_page": [
    4
   ],
-  "notes": ""
+  "notes": "",
+  "series": null
  },
  {
   "id": "45-36",
@@ -1555,7 +1615,8 @@
   "source_page": [
    5
   ],
-  "notes": ""
+  "notes": "",
+  "series": null
  },
  {
   "id": "2-286",
@@ -1581,7 +1642,8 @@
    7,
    9
   ],
-  "notes": "verse shown is the fragment ربنا ولا تحمل علينا إصرا كما حملته على الذين من قبلنا; pages 7 and 9 are animation-frame near-duplicates of 8 (weight icon labelled أثقال); recapture Canva p007/p008 are the same frames"
+  "notes": "verse shown is the fragment ربنا ولا تحمل علينا إصرا كما حملته على الذين من قبلنا; pages 7 and 9 are animation-frame near-duplicates of 8 (weight icon labelled أثقال); recapture Canva p007/p008 are the same frames",
+  "series": null
  },
  {
   "id": "34-52",
@@ -1605,7 +1667,8 @@
   "source_page": [
    10
   ],
-  "notes": "verse only, no tafsir on the design; verse only on the design (word التناوش highlighted); recapture Canva p009 is the same verse slide; no tafsir slide exists in the recapture"
+  "notes": "verse only, no tafsir on the design; verse only on the design (word التناوش highlighted); recapture Canva p009 is the same verse slide; no tafsir slide exists in the recapture",
+  "series": null
  },
  {
   "id": "34-13",
@@ -1630,7 +1693,8 @@
    16,
    11
   ],
-  "notes": "page-11 is a near-duplicate (same verse+text, green background variant); recapture confirms: Canva p011 (green) and p014 (night forest) carry the same tafsir; p012 is the title «غريب المحاريب»"
+  "notes": "page-11 is a near-duplicate (same verse+text, green background variant); recapture confirms: Canva p011 (green) and p014 (night forest) carry the same tafsir; p012 is the title «غريب المحاريب»",
+  "series": "s-34-13"
  },
  {
   "id": "21-30",
@@ -1654,7 +1718,8 @@
   "source_page": [
    14
   ],
-  "notes": ""
+  "notes": "",
+  "series": null
  },
  {
   "id": "38-20",
@@ -1678,7 +1743,8 @@
   "source_page": [
    18
   ],
-  "notes": ""
+  "notes": "",
+  "series": null
  },
  {
   "id": "38-17",
@@ -1702,7 +1768,8 @@
   "source_page": [
    19
   ],
-  "notes": ""
+  "notes": "",
+  "series": null
  },
  {
   "id": "76-8",
@@ -1726,7 +1793,8 @@
   "source_page": [
    20
   ],
-  "notes": ""
+  "notes": "",
+  "series": null
  },
  {
   "id": "68-9",
@@ -1750,7 +1818,8 @@
   "source_page": [
    21
   ],
-  "notes": ""
+  "notes": "",
+  "series": null
  },
  {
   "id": "85-1",
@@ -1774,7 +1843,8 @@
   "source_page": [
    23
   ],
-  "notes": "text line overflows the page edges on the design"
+  "notes": "text line overflows the page edges on the design",
+  "series": null
  },
  {
   "id": "23-50",
@@ -1798,7 +1868,8 @@
   "source_page": [
    24
   ],
-  "notes": ""
+  "notes": "",
+  "series": null
  },
  {
   "id": "43-15",
@@ -1822,7 +1893,8 @@
   "source_page": [
    25
   ],
-  "notes": "recapture p025 (Canva page numbering); source_page is the Canva page number from the design3 recapture"
+  "notes": "recapture p025 (Canva page numbering); source_page is the Canva page number from the design3 recapture",
+  "series": null
  },
  {
   "id": "18-47",
@@ -1846,7 +1918,8 @@
   "source_page": [
    26
   ],
-  "notes": "recapture p026; design reads «وشجروبناء» (missing space, = وشجر وبناء); verse on design is a fragment (up to أحدا); source_page is the Canva page number from the design3 recapture"
+  "notes": "recapture p026; design reads «وشجروبناء» (missing space, = وشجر وبناء); verse on design is a fragment (up to أحدا); source_page is the Canva page number from the design3 recapture",
+  "series": null
  },
  {
   "id": "56-88-89",
@@ -1874,7 +1947,8 @@
   "source_page": [
    27
   ],
-  "notes": "recapture p027; verse shown in gold; design reads «وسروروبهجة» (missing space); source_page is the Canva page number from the design3 recapture"
+  "notes": "recapture p027; verse shown in gold; design reads «وسروروبهجة» (missing space); source_page is the Canva page number from the design3 recapture",
+  "series": null
  },
  {
   "id": "15-48",
@@ -1898,7 +1972,8 @@
   "source_page": [
    28
   ],
-  "notes": "recapture p028; verse shown in gold; source_page is the Canva page number from the design3 recapture"
+  "notes": "recapture p028; verse shown in gold; source_page is the Canva page number from the design3 recapture",
+  "series": null
  },
  {
   "id": "7-156",
@@ -1922,7 +1997,8 @@
   "source_page": [
    26
   ],
-  "notes": "verse shown is only the fragment ورحمتي وسعت كل شيء"
+  "notes": "verse shown is only the fragment ورحمتي وسعت كل شيء",
+  "series": null
  },
  {
   "id": "67-30",
@@ -1946,7 +2022,8 @@
   "source_page": [
    27
   ],
-  "notes": "tafsir on design is in URDU"
+  "notes": "tafsir on design is in URDU",
+  "series": null
  },
  {
   "id": "16-16",
@@ -1970,7 +2047,8 @@
   "source_page": [
    28
   ],
-  "notes": "tafsir in URDU"
+  "notes": "tafsir in URDU",
+  "series": null
  },
  {
   "id": "15-22",
@@ -1994,7 +2072,8 @@
   "source_page": [
    29
   ],
-  "notes": "tafsir in URDU"
+  "notes": "tafsir in URDU",
+  "series": null
  },
  {
   "id": "79-30-31",
@@ -2022,7 +2101,8 @@
   "source_page": [
    30
   ],
-  "notes": "tafsir in URDU"
+  "notes": "tafsir in URDU",
+  "series": null
  },
  {
   "id": "39-21",
@@ -2046,7 +2126,8 @@
   "source_page": [
    31
   ],
-  "notes": "tafsir in URDU. DESIGN MISMATCH: verse is Az-Zumar 39:21 but the Urdu text is the explanation of Al-Kahf 18:21 (same as page-33) — recommend showing this card WITHOUT the Urdu text (verse + image only), do not reuse it as tafsir for 39:21"
+  "notes": "tafsir in URDU. DESIGN MISMATCH: verse is Az-Zumar 39:21 but the Urdu text is the explanation of Al-Kahf 18:21 (same as page-33) — recommend showing this card WITHOUT the Urdu text (verse + image only), do not reuse it as tafsir for 39:21",
+  "series": null
  },
  {
   "id": "15-19",
@@ -2070,7 +2151,8 @@
   "source_page": [
    32
   ],
-  "notes": "tafsir in URDU"
+  "notes": "tafsir in URDU",
+  "series": null
  },
  {
   "id": "18-21",
@@ -2094,7 +2176,8 @@
   "source_page": [
    33
   ],
-  "notes": "tafsir in URDU; verse on design is partial (up to لا ريب فيها)"
+  "notes": "tafsir in URDU; verse on design is partial (up to لا ريب فيها)",
+  "series": null
  },
  {
   "id": "27-88",
@@ -2118,7 +2201,8 @@
   "source_page": [
    34
   ],
-  "notes": ""
+  "notes": "",
+  "series": null
  },
  {
   "id": "52-44",
@@ -2142,7 +2226,8 @@
   "source_page": [
    35
   ],
-  "notes": ""
+  "notes": "",
+  "series": null
  },
  {
   "id": "20-53",
@@ -2166,7 +2251,8 @@
   "source_page": [
    36
   ],
-  "notes": "verse on design is the fragment وأنزل من السماء ماء فأخرجنا به أزواجا من نبات شتى"
+  "notes": "verse on design is the fragment وأنزل من السماء ماء فأخرجنا به أزواجا من نبات شتى",
+  "series": null
  },
  {
   "id": "21-33",
@@ -2190,7 +2276,8 @@
   "source_page": [
    37
   ],
-  "notes": ""
+  "notes": "",
+  "series": null
  },
  {
   "id": "47-15",
@@ -2214,7 +2301,8 @@
   "source_page": [
    38
   ],
-  "notes": "verse on design is the fragment مثل الجنة التي وعد المتقون فيها أنهار من ماء غير آسن"
+  "notes": "verse on design is the fragment مثل الجنة التي وعد المتقون فيها أنهار من ماء غير آسن",
+  "series": null
  },
  {
   "id": "76-13",
@@ -2238,7 +2326,8 @@
   "source_page": [
    39
   ],
-  "notes": ""
+  "notes": "",
+  "series": null
  },
  {
   "id": "36-39",
@@ -2262,7 +2351,8 @@
   "source_page": [
    40
   ],
-  "notes": ""
+  "notes": "",
+  "series": null
  },
  {
   "id": "24-40",
@@ -2286,7 +2376,8 @@
   "source_page": [
    41
   ],
-  "notes": "verse on design is a fragment (up to من فوقه سحاب)"
+  "notes": "verse on design is a fragment (up to من فوقه سحاب)",
+  "series": null
  },
  {
   "id": "31-14",
@@ -2312,7 +2403,8 @@
    43,
    44
   ],
-  "notes": "p43 question title 'ما معنى وهنا على وهن وفصاله في عامين؟'; last sentence ends at 'يكون' on the design (appears unfinished)"
+  "notes": "p43 question title 'ما معنى وهنا على وهن وفصاله في عامين؟'; last sentence ends at 'يكون' on the design (appears unfinished)",
+  "series": "s-31-14"
  },
  {
   "id": "20-39",
@@ -2338,7 +2430,8 @@
    46,
    49
   ],
-  "notes": "p45 question title 'ما معنى ولتصنع على عيني؟'"
+  "notes": "p45 question title 'ما معنى ولتصنع على عيني؟'",
+  "series": "s-20-39"
  },
  {
   "id": "37-86",
@@ -2364,7 +2457,8 @@
    48,
    50
   ],
-  "notes": "p47 question title"
+  "notes": "p47 question title",
+  "series": "s-37-86"
  },
  {
   "id": "20-22",
@@ -2390,7 +2484,8 @@
    51,
    53
   ],
-  "notes": "p52 question title 'ما معنى واضمم يدك إلى جناحك؟ وما المقصد من (من غير سوء)؟'"
+  "notes": "p52 question title 'ما معنى واضمم يدك إلى جناحك؟ وما المقصد من (من غير سوء)؟'",
+  "series": "s-20-22"
  },
  {
   "id": "106-1-2",
@@ -2420,7 +2515,8 @@
    55,
    56
   ],
-  "notes": "p3 hero title لإيلاف قريش; p56 is an infographic map (winter→Yemen, summer→Sham)"
+  "notes": "p3 hero title لإيلاف قريش; p56 is an infographic map (winter→Yemen, summer→Sham)",
+  "series": "s-106-1-4"
  },
  {
   "id": "106-3",
@@ -2444,7 +2540,8 @@
   "source_page": [
    54
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-106-1-4"
  },
  {
   "id": "106-4",
@@ -2468,7 +2565,8 @@
   "source_page": [
    57
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-106-1-4"
  },
  {
   "id": "34-14",
@@ -2497,7 +2595,8 @@
    61,
    64
   ],
-  "notes": "p22/p25 multilingual teaser 'What does this mean / اس کا مطلب کیا ہے: منسأته' with languages 1 Bahasa Indonesia 2 اردو 3 বাংলা 4 Türkçe 5 English (translated versions NOT in capture); p59 question 'ما معنى منسأته؟ وماهو العذاب المهين؟'; p60 ayah badge reads ٦ but the verse is Saba 34:14"
+  "notes": "p22/p25 multilingual teaser 'What does this mean / اس کا مطلب کیا ہے: منسأته' with languages 1 Bahasa Indonesia 2 اردو 3 বাংলা 4 Türkçe 5 English (translated versions NOT in capture); p59 question 'ما معنى منسأته؟ وماهو العذاب المهين؟'; p60 ayah badge reads ٦ but the verse is Saba 34:14",
+  "series": "s-34-14"
  },
  {
   "id": "15-91",
@@ -2523,7 +2622,8 @@
    63,
    67
   ],
-  "notes": "p62 question title 'ما معنى عضين؟'"
+  "notes": "p62 question title 'ما معنى عضين؟'",
+  "series": "s-15-91"
  },
  {
   "id": "40-81",
@@ -2547,7 +2647,8 @@
   "source_page": [
    65
   ],
-  "notes": ""
+  "notes": "",
+  "series": null
  },
  {
   "id": "39-6",
@@ -2573,7 +2674,8 @@
    69,
    68
   ],
-  "notes": "p66 question title 'ما معنى في ظلمات ثلاث؟'; p69 shows the verse fragment"
+  "notes": "p66 question title 'ما معنى في ظلمات ثلاث؟'; p69 shows the verse fragment",
+  "series": "s-39-6"
  },
  {
   "id": "18-74",
@@ -2599,7 +2701,8 @@
    71,
    73
   ],
-  "notes": "p70 question title 'ما معنى نفسا زكية بغير نفس؟'"
+  "notes": "p70 question title 'ما معنى نفسا زكية بغير نفس؟'",
+  "series": "s-18-74"
  },
  {
   "id": "74-18",
@@ -2627,81 +2730,8 @@
    82,
    83
   ],
-  "notes": "p81 hero title 'ثم عبس وبسر'; p74 background-only page (no text); p80 + p82 story; p83 card for ayah 18"
- },
- {
-  "id": "7-187",
-  "type": "main",
-  "surah_name": "الأعراف",
-  "surah_name_uthmani": "الأَعۡرَافِ",
-  "surah_name_en": "Al-A'raaf",
-  "surah_number": 7,
-  "ayah": 187,
-  "verse_uthmani": "يَسْـَٔلُونَكَ عَنِ ٱلسَّاعَةِ أَيَّانَ مُرْسَىٰهَا ۖ قُلْ إِنَّمَا عِلْمُهَا عِندَ رَبِّى ۖ لَا يُجَلِّيهَا لِوَقْتِهَآ إِلَّا هُوَ ۚ ثَقُلَتْ فِى ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۚ لَا تَأْتِيكُمْ إِلَّا بَغْتَةًۭ ۗ يَسْـَٔلُونَكَ كَأَنَّكَ حَفِىٌّ عَنْهَا ۖ قُلْ إِنَّمَا عِلْمُهَا عِندَ ٱللَّهِ وَلَٰكِنَّ أَكْثَرَ ٱلنَّاسِ لَا يَعْلَمُونَ",
-  "verse_parts": [
-   {
-    "ayah": 187,
-    "text": "يَسْـَٔلُونَكَ عَنِ ٱلسَّاعَةِ أَيَّانَ مُرْسَىٰهَا ۖ قُلْ إِنَّمَا عِلْمُهَا عِندَ رَبِّى ۖ لَا يُجَلِّيهَا لِوَقْتِهَآ إِلَّا هُوَ ۚ ثَقُلَتْ فِى ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۚ لَا تَأْتِيكُمْ إِلَّا بَغْتَةًۭ ۗ يَسْـَٔلُونَكَ كَأَنَّكَ حَفِىٌّ عَنْهَا ۖ قُلْ إِنَّمَا عِلْمُهَا عِندَ ٱللَّهِ وَلَٰكِنَّ أَكْثَرَ ٱلنَّاسِ لَا يَعْلَمُونَ"
-   }
-  ],
-  "tafsir": "يسألك -أيها الرسول- كفار \"مكة\" عن القيامه متى مرساها؟ بمعنى متى تحدث؟ فقُل لهم: عِلْمُ قيامها عند الله لا يظهرها إلا هو، ثقيلٌ علمها، ومخفيٌ على أهل السموات والأرض، فلا يعلم وقت قيامها ملَك مقرَّب ولا نبي مرسل.",
-  "tafsir_lang": "ar",
-  "image": null,
-  "source_deck": "design3",
-  "source_page": [
-   77,
-   76,
-   75
-  ],
-  "notes": "p77 question title 'ما معنى أيان مرساها؟'; p76 shows the verse fragment up to إلا هو and the ayah badge reads ٢٩ (expected ١٨٧)"
- },
- {
-  "id": "50-10",
-  "type": "secondary",
-  "surah_name": "ق",
-  "surah_name_uthmani": "قٓ",
-  "surah_name_en": "Qaaf",
-  "surah_number": 50,
-  "ayah": 10,
-  "verse_uthmani": "وَٱلنَّخْلَ بَاسِقَٰتٍۢ لَّهَا طَلْعٌۭ نَّضِيدٌۭ",
-  "verse_parts": [
-   {
-    "ayah": 10,
-    "text": "وَٱلنَّخْلَ بَاسِقَٰتٍۢ لَّهَا طَلْعٌۭ نَّضِيدٌۭ"
-   }
-  ],
-  "tafsir": "وأنبتنا النخل طِوالا لها ثمر يتراص بعضه فوق بعض",
-  "tafsir_lang": "ar",
-  "image": "assets/verses/50-10.webp",
-  "source_deck": "design3",
-  "source_page": [
-   78
-  ],
-  "notes": "word يتراص partly hidden behind palm trunk"
- },
- {
-  "id": "81-6",
-  "type": "secondary",
-  "surah_name": "التكوير",
-  "surah_name_uthmani": "التَّكۡوِيرِ",
-  "surah_name_en": "At-Takwir",
-  "surah_number": 81,
-  "ayah": 6,
-  "verse_uthmani": "وَإِذَا ٱلْبِحَارُ سُجِّرَتْ",
-  "verse_parts": [
-   {
-    "ayah": 6,
-    "text": "وَإِذَا ٱلْبِحَارُ سُجِّرَتْ"
-   }
-  ],
-  "tafsir": "وإذا البحار أُوقِدت حتى تصير نارًا",
-  "tafsir_lang": "ar",
-  "image": "assets/verses/81-6.webp",
-  "source_deck": "design3",
-  "source_page": [
-   79
-  ],
-  "notes": ""
+  "notes": "p81 hero title 'ثم عبس وبسر'; p74 background-only page (no text); p80 + p82 story; p83 card for ayah 18",
+  "series": "s-74-18-30"
  },
  {
   "id": "74-19",
@@ -2725,7 +2755,8 @@
   "source_page": [
    83
   ],
-  "notes": "card 2/3 on p83"
+  "notes": "card 2/3 on p83",
+  "series": "s-74-18-30"
  },
  {
   "id": "74-20",
@@ -2749,7 +2780,8 @@
   "source_page": [
    83
   ],
-  "notes": "card 3/3 on p83"
+  "notes": "card 3/3 on p83",
+  "series": "s-74-18-30"
  },
  {
   "id": "74-21",
@@ -2773,7 +2805,8 @@
   "source_page": [
    84
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-74-18-30"
  },
  {
   "id": "74-22",
@@ -2797,7 +2830,8 @@
   "source_page": [
    84
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-74-18-30"
  },
  {
   "id": "74-23",
@@ -2821,7 +2855,8 @@
   "source_page": [
    84
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-74-18-30"
  },
  {
   "id": "74-24",
@@ -2845,7 +2880,8 @@
   "source_page": [
    85
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-74-18-30"
  },
  {
   "id": "74-25",
@@ -2869,7 +2905,8 @@
   "source_page": [
    85
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-74-18-30"
  },
  {
   "id": "74-26",
@@ -2893,7 +2930,8 @@
   "source_page": [
    85
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-74-18-30"
  },
  {
   "id": "74-27-29",
@@ -2925,7 +2963,8 @@
   "source_page": [
    89
   ],
-  "notes": "ayah 27 (وما أدراك ما سقر) shown as title without its own tafsir"
+  "notes": "ayah 27 (وما أدراك ما سقر) shown as title without its own tafsir",
+  "series": "s-74-18-30"
  },
  {
   "id": "74-30",
@@ -2949,7 +2988,85 @@
   "source_page": [
    86
   ],
-  "notes": ""
+  "notes": "",
+  "series": "s-74-18-30"
+ },
+ {
+  "id": "7-187",
+  "type": "main",
+  "surah_name": "الأعراف",
+  "surah_name_uthmani": "الأَعۡرَافِ",
+  "surah_name_en": "Al-A'raaf",
+  "surah_number": 7,
+  "ayah": 187,
+  "verse_uthmani": "يَسْـَٔلُونَكَ عَنِ ٱلسَّاعَةِ أَيَّانَ مُرْسَىٰهَا ۖ قُلْ إِنَّمَا عِلْمُهَا عِندَ رَبِّى ۖ لَا يُجَلِّيهَا لِوَقْتِهَآ إِلَّا هُوَ ۚ ثَقُلَتْ فِى ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۚ لَا تَأْتِيكُمْ إِلَّا بَغْتَةًۭ ۗ يَسْـَٔلُونَكَ كَأَنَّكَ حَفِىٌّ عَنْهَا ۖ قُلْ إِنَّمَا عِلْمُهَا عِندَ ٱللَّهِ وَلَٰكِنَّ أَكْثَرَ ٱلنَّاسِ لَا يَعْلَمُونَ",
+  "verse_parts": [
+   {
+    "ayah": 187,
+    "text": "يَسْـَٔلُونَكَ عَنِ ٱلسَّاعَةِ أَيَّانَ مُرْسَىٰهَا ۖ قُلْ إِنَّمَا عِلْمُهَا عِندَ رَبِّى ۖ لَا يُجَلِّيهَا لِوَقْتِهَآ إِلَّا هُوَ ۚ ثَقُلَتْ فِى ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۚ لَا تَأْتِيكُمْ إِلَّا بَغْتَةًۭ ۗ يَسْـَٔلُونَكَ كَأَنَّكَ حَفِىٌّ عَنْهَا ۖ قُلْ إِنَّمَا عِلْمُهَا عِندَ ٱللَّهِ وَلَٰكِنَّ أَكْثَرَ ٱلنَّاسِ لَا يَعْلَمُونَ"
+   }
+  ],
+  "tafsir": "يسألك -أيها الرسول- كفار \"مكة\" عن القيامه متى مرساها؟ بمعنى متى تحدث؟ فقُل لهم: عِلْمُ قيامها عند الله لا يظهرها إلا هو، ثقيلٌ علمها، ومخفيٌ على أهل السموات والأرض، فلا يعلم وقت قيامها ملَك مقرَّب ولا نبي مرسل.",
+  "tafsir_lang": "ar",
+  "image": null,
+  "source_deck": "design3",
+  "source_page": [
+   77,
+   76,
+   75
+  ],
+  "notes": "p77 question title 'ما معنى أيان مرساها؟'; p76 shows the verse fragment up to إلا هو and the ayah badge reads ٢٩ (expected ١٨٧)",
+  "series": "s-7-187"
+ },
+ {
+  "id": "50-10",
+  "type": "secondary",
+  "surah_name": "ق",
+  "surah_name_uthmani": "قٓ",
+  "surah_name_en": "Qaaf",
+  "surah_number": 50,
+  "ayah": 10,
+  "verse_uthmani": "وَٱلنَّخْلَ بَاسِقَٰتٍۢ لَّهَا طَلْعٌۭ نَّضِيدٌۭ",
+  "verse_parts": [
+   {
+    "ayah": 10,
+    "text": "وَٱلنَّخْلَ بَاسِقَٰتٍۢ لَّهَا طَلْعٌۭ نَّضِيدٌۭ"
+   }
+  ],
+  "tafsir": "وأنبتنا النخل طِوالا لها ثمر يتراص بعضه فوق بعض",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/50-10.webp",
+  "source_deck": "design3",
+  "source_page": [
+   78
+  ],
+  "notes": "word يتراص partly hidden behind palm trunk",
+  "series": null
+ },
+ {
+  "id": "81-6",
+  "type": "secondary",
+  "surah_name": "التكوير",
+  "surah_name_uthmani": "التَّكۡوِيرِ",
+  "surah_name_en": "At-Takwir",
+  "surah_number": 81,
+  "ayah": 6,
+  "verse_uthmani": "وَإِذَا ٱلْبِحَارُ سُجِّرَتْ",
+  "verse_parts": [
+   {
+    "ayah": 6,
+    "text": "وَإِذَا ٱلْبِحَارُ سُجِّرَتْ"
+   }
+  ],
+  "tafsir": "وإذا البحار أُوقِدت حتى تصير نارًا",
+  "tafsir_lang": "ar",
+  "image": "assets/verses/81-6.webp",
+  "source_deck": "design3",
+  "source_page": [
+   79
+  ],
+  "notes": "",
+  "series": null
  },
  {
   "id": "53-22",
@@ -2975,7 +3092,8 @@
    92,
    90
   ],
-  "notes": "series 'أوهام لغوية' (p88 title)"
+  "notes": "series 'أوهام لغوية' (p88 title)",
+  "series": "s-53-22"
  },
  {
   "id": "18-29",
@@ -3001,7 +3119,8 @@
    93,
    95
   ],
-  "notes": "series 'أوهام لغوية' (p91 title); p93 verse fragment up to سرادقها"
+  "notes": "series 'أوهام لغوية' (p91 title); p93 verse fragment up to سرادقها",
+  "series": "s-18-29"
  },
  {
   "id": "2-15",
@@ -3027,7 +3146,8 @@
    96,
    97
   ],
-  "notes": "series 'أوهام لغوية' (p94 title)"
+  "notes": "series 'أوهام لغوية' (p94 title)",
+  "series": "s-2-15"
  },
  {
   "id": "9-67",
@@ -3053,6 +3173,7 @@
    99,
    100
   ],
-  "notes": "series 'أوهام لغوية' (p98 title); DESIGN MISMATCH: p100 header reads 'الله يستهزئ بهم' (copied from the 2:15 slide) but the text explains نسوا الله فنسيهم (9:67)"
+  "notes": "series 'أوهام لغوية' (p98 title); DESIGN MISMATCH: p100 header reads 'الله يستهزئ بهم' (copied from the 2:15 slide) but the text explains نسوا الله فنسيهم (9:67)",
+  "series": "s-9-67"
  }
 ]
