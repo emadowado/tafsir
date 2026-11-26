@@ -119,6 +119,7 @@ const html = `<!DOCTYPE html>
     <div class="row"><button type="button" id="meteor-send">أرسِل</button></div>
   </div>
   <p id="toast" hidden></p>
+  <a id="classic-link" href="/tafsir/classic/" aria-label="نسخة التفسير"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2.2l2.1 6.4h6.7l-5.4 3.9 2.1 6.4L12 15.1 6.5 18.9l2.1-6.4L3.2 8.6h6.7z"/></svg></a>
   <div id="finale" hidden>
     <p>صدق الله العظيم</p>
     <p id="finale-b" hidden>جزاك الله خيراً</p>
@@ -145,4 +146,6 @@ if (shipped.some((file) => file.endsWith(".webp"))) throw new Error("tafsir imag
 const js = fs.readFileSync(path.join(DIST, "assets", "app.js"), "utf8");
 if (!js.includes("WebGLRenderer")) throw new Error("bundle is missing the renderer");
 if (js.includes("everyayah") || js.includes("Sudais")) throw new Error("recitation audio must not ship");
+const { buildClassic } = await import("./build-classic.mjs");
+await buildClassic(DIST);
 console.log(`hifz galaxy: ${data.surahs.length} surahs, ${data.juzs.length} juz, ${data.events.length} events`);
