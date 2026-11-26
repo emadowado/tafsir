@@ -1,0 +1,317 @@
+:root {
+  --cream: #fcf4df;
+  --gold: #f0d7a6;
+  --lavender: #cbb6ff;
+  --ink: #00010c;
+  color-scheme: dark;
+}
+
+@font-face {
+  font-family: "Scheherazade New";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/scheherazade-new-arabic-400-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: "Noto Naskh Arabic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/noto-naskh-arabic-arabic-400-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+2000-206F;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+2000-206F;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/ibm-plex-sans-arabic-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2013-2014, U+2018-201E, U+2026;
+}
+
+@font-face {
+  font-family: "Noto Nastaliq Urdu";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/noto-nastaliq-urdu-arabic-400-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: "IBM Plex Sans Arabic", "Noto Naskh Arabic", sans-serif;
+}
+
+body { touch-action: none; }
+
+#space {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+body.in-verse #logo { opacity: 0 !important; }
+
+#logo {
+  position: fixed;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%) scale(1.35);
+  width: min(78vw, 540px);
+  height: auto;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 0 28px rgba(90, 40, 255, 0.45));
+  opacity: 0;
+}
+
+#fx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+}
+
+#preview {
+  position: fixed;
+  z-index: 5;
+  max-width: min(34rem, 86vw);
+  pointer-events: none;
+  text-align: center;
+  transform: translate(-50%, calc(-100% - 18px));
+  text-shadow: 0 0 16px rgba(0, 0, 0, 0.85);
+}
+
+#preview[hidden],
+#verse[hidden],
+#search[hidden],
+#awham[hidden],
+#gyro[hidden] { display: none !important; }
+
+.pv-verse {
+  margin: 0;
+  font-family: "Scheherazade New", "Noto Naskh Arabic", serif;
+  font-size: clamp(1.25rem, 2.6vw, 1.9rem);
+  line-height: 2.1;
+  color: var(--cream);
+}
+
+.pv-meta {
+  margin: 0.15rem 0 0;
+  font-size: 0.82rem;
+  color: var(--gold);
+}
+
+#verse {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(4.2rem, 10vh) 1rem 2.2rem;
+  overflow: auto;
+  pointer-events: none;
+  perspective: 900px;
+}
+
+.verse-tilt {
+  width: min(48rem, 100%);
+  margin-inline: auto;
+  text-align: center;
+  pointer-events: auto;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--gold);
+  font-size: 0.95rem;
+}
+
+.meta {
+  margin: 0;
+  color: rgba(252, 244, 223, 0.78);
+  font-size: 0.95rem;
+}
+
+.quran {
+  margin: 0.8rem 0 0;
+  font-family: "Scheherazade New", "Noto Naskh Arabic", serif;
+  font-weight: 400;
+  font-size: clamp(1.7rem, 4.6vw, 3.15rem);
+  line-height: 2.25;
+  color: var(--cream);
+  text-shadow: 0 0 22px rgba(180, 140, 255, 0.45), 0 2px 16px rgba(0, 0, 0, 0.65);
+}
+
+.orn { color: #d9c8ff; }
+
+.word {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 0.2em;
+}
+
+.word:hover,
+.word:focus-visible { color: var(--gold); }
+
+.word.grow {
+  display: inline-block;
+  transform: scale(1.55);
+  color: #fff8ea;
+  text-shadow: 0 0 24px rgba(255, 210, 140, 0.75);
+}
+
+.word.gone { visibility: hidden; }
+
+.meaning {
+  margin: 0.85rem auto 0;
+  max-width: 38rem;
+  color: var(--gold);
+  font-size: 1.05rem;
+  line-height: 1.9;
+}
+
+.tafsir {
+  margin: 1.3rem auto 0;
+  max-width: 40rem;
+  text-align: start;
+  background: rgba(4, 4, 18, 0.46);
+  border: 1px solid rgba(252, 244, 223, 0.12);
+  border-radius: 18px;
+  padding: 0.95rem 1.1rem 1.1rem;
+  line-height: 1.95;
+}
+
+.tafsir p { margin: 0 0 0.75rem; white-space: pre-line; }
+.tafsir p:last-child { margin: 0; }
+
+.tafsir[lang="ur"] {
+  font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+  font-size: 1.18rem;
+  line-height: 2.6;
+}
+
+.hint {
+  position: fixed;
+  bottom: 0.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  color: rgba(252, 244, 223, 0.55);
+  font-size: 0.82rem;
+  pointer-events: none;
+  z-index: 7;
+}
+
+#back {
+  position: fixed;
+  top: max(0.7rem, env(safe-area-inset-top));
+  inset-inline-start: 0.8rem;
+  z-index: 8;
+  min-height: 40px;
+  padding: 0.2rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(252, 244, 223, 0.2);
+  background: rgba(0, 0, 16, 0.45);
+  color: var(--cream);
+  font: inherit;
+  cursor: pointer;
+}
+
+#awham {
+  position: fixed;
+  z-index: 5;
+  margin: 0;
+  color: var(--gold);
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+#search {
+  position: fixed;
+  z-index: 9;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(28rem, calc(100% - 1.5rem));
+}
+
+#search input {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(252, 244, 223, 0.24);
+  background: rgba(0, 0, 16, 0.78);
+  color: var(--cream);
+  font: inherit;
+  font-size: 16px;
+  padding: 0.4rem 1rem;
+  text-align: center;
+}
+
+#gyro {
+  position: fixed;
+  z-index: 8;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 40px;
+  padding: 0.25rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 215, 166, 0.45);
+  background: rgba(0, 0, 16, 0.62);
+  color: var(--gold);
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible { outline: 2px solid var(--lavender); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  #logo { transition: none; }
+  .word.grow { transform: none; }
+}
