@@ -1,20 +1,3 @@
-const ORDER = ["maana", "hadith", "salaf", "qiraat", "fawaid", "other"];
-
-const NAMES = {
-  maana: { title: "المعنى", one: "معنى", two: "معنيان", few: "معانٍ", many: "معنى" },
-  hadith: { title: "الأحاديث", one: "حديث", two: "حديثان", few: "أحاديث", many: "حديثاً" },
-  salaf: { title: "أقوال السلف", one: "قول", two: "قولان", few: "أقوال", many: "قولاً" },
-  qiraat: { title: "القراءات", one: "قراءة", two: "قراءتان", few: "قراءات", many: "قراءة" },
-  fawaid: { title: "فوائد", one: "فائدة", two: "فائدتان", few: "فوائد", many: "فائدة" },
-  other: { title: "أخرى", one: "أخرى", two: "أخريان", few: "أُخَر", many: "أخرى" }
-};
-
-const HADITH = /قال رسول الله|قال النبي صلى الله عليه وسلم|حدثنا|أخبرنا|حدثني|أخبرني|أنبأنا|روى |رواه |أخرجه/;
-const SALAF = /قال (?:ابن عباس|ابن مسعود|ابن عمر|ابن الزبير|مجاهد|قتادة|الحسن|عكرمة|سعيد بن جبير|الضحاك|السدي|ابن زيد|ابن جريج|مقاتل|الكلبي|أبي بن كعب|أبيّ بن كعب|عطاء|الربيع|وهب|زيد بن أسلم)/;
-const QIRAAT = /وفي قراءة|قرأ |وقرأ |قراءة /;
-const FAWAID = /فائدة|من فوائد|تنبيه|لطيفة/;
-const MAANA = /(?:^|[\s])(?:أي |يعني |المراد |ومعنى |والمعنى |معناه |تفسيره )/;
-
 export function splitSentences(text) {
   const parts = [];
   let buf = "";
@@ -37,50 +20,88 @@ export function splitSentences(text) {
   return parts;
 }
 
-export function classify(sentence) {
-  if (QIRAAT.test(sentence)) return "qiraat";
-  if (HADITH.test(sentence)) return "hadith";
-  if (SALAF.test(sentence)) return "salaf";
-  if (FAWAID.test(sentence)) return "fawaid";
-  if (MAANA.test(sentence)) return "maana";
-  return "other";
+const ISNAD_START = /حدثنا|أخبرنا|حدثني|أخبرني|أنبأنا|أنبأني|قال رسول الله|قال النبي/;
+const MATN = /(?:قال|أن|إن|فأنزل)\s|:\s*"|\s:\s/;
+const CONTINUES = /^\s*(?:وكذا رواه|ورواه|وروى|وفي رواية|وفي لفظ|إسناده|رواه |أخرجه)/;
+
+function trackClosers(unit, state) {
+  let { quote, paren } = state;
+  for (const ch of unit) {
+    if (ch === "\"") quote = !quote;
+    else if (ch === "«") quote = true;
+    else if (ch === "»") quote = false;
+    else if (ch === "(") paren += 1;
+    else if (ch === ")") paren = Math.max(0, paren - 1);
+  }
+  return { quote, paren };
+}
+
+export function blocks(text) {
+  const units = splitSentences(text);
+  const groups = [];
+  let buf = "";
+  let quote = false;
+  let paren = 0;
+  let openFor = 0;
+  units.forEach((unit, index) => {
+    buf += unit;
+    ({ quote, paren } = trackClosers(unit, { quote, paren }));
+    if (quote || paren > 0) openFor += unit.length;
+    else openFor = 0;
+    if (openFor > 700) {
+      quote = false;
+      paren = 0;
+      openFor = 0;
+    }
+    const next = units[index + 1] || "";
+    const awaitingMatn = ISNAD_START.test(unit) && !MATN.test(unit);
+    const boundary = /[.!?؟]/.test(unit) || /\n\n/.test(unit);
+    const held = (quote || paren > 0 || awaitingMatn || CONTINUES.test(next)) && openFor <= 700;
+    const safe = index === units.length - 1 || (boundary && !held);
+    if (safe) {
+      groups.push(buf);
+      buf = "";
+    }
+  });
+  if (buf) groups.push(buf);
+  return groups;
+}
+
+function thirds(groups) {
+  if (groups.length < 2) return groups.map((text) => ({ text }));
+  if (groups.length === 2) return groups.map((text) => ({ text }));
+  const sizes = groups.map((group) => group.length);
+  const total = sizes.reduce((sum, n) => sum + n, 0);
+  const prefix = [];
+  sizes.reduce((sum, n) => {
+    const next = sum + n;
+    prefix.push(next);
+    return next;
+  }, 0);
+  let best = null;
+  let bestScore = Infinity;
+  for (let end = 0; end < groups.length - 2; end += 1) {
+    for (let mid = end + 1; mid < groups.length - 1; mid += 1) {
+      const len1 = prefix[end];
+      const len2 = prefix[mid] - prefix[end];
+      const len3 = total - prefix[mid];
+      const score = Math.max(len1, len2, len3) * 8 + Math.abs(len1 - len2) + Math.abs(len2 - len3) + Math.abs(len1 - len3);
+      if (score < bestScore) {
+        bestScore = score;
+        best = [end, mid];
+      }
+    }
+  }
+  const [end, mid] = best;
+  return [
+    groups.slice(0, end + 1).join(""),
+    groups.slice(end + 1, mid + 1).join(""),
+    groups.slice(mid + 1).join("")
+  ].map((text) => ({ text }));
 }
 
 export function segment(text) {
-  const cards = [];
-  let pending = "";
-  for (const sentence of splitSentences(text)) {
-    if (/^\s*$/.test(sentence)) {
-      if (cards.length) cards[cards.length - 1].text += sentence;
-      else pending += sentence;
-      continue;
-    }
-    const type = classify(sentence);
-    const body = pending + sentence;
-    pending = "";
-    const last = cards[cards.length - 1];
-    if (last && last.type === type) last.text += body;
-    else cards.push({ type, text: body });
-  }
-  if (pending && cards.length) cards[cards.length - 1].text += pending;
-  else if (pending) cards.push({ type: "other", text: pending });
-  return cards;
-}
-
-export function typeTitle(type) {
-  return NAMES[type].title;
-}
-
-export function countPhrase(type, count) {
-  const name = NAMES[type];
-  const word = count === 1 ? name.one : count === 2 ? name.two : count <= 10 ? name.few : name.many;
-  return { type, count, word, title: name.title };
-}
-
-export function tally(cards) {
-  const counts = Object.fromEntries(ORDER.map((type) => [type, 0]));
-  for (const card of cards) counts[card.type] += 1;
-  return ORDER.filter((type) => counts[type] > 0).map((type) => countPhrase(type, counts[type]));
+  return thirds(blocks(text));
 }
 
 const ISNAD = /(?:حدثنا|أخبرنا|حدثني|أخبرني|أنبأنا|أنبأني)[\s\S]{12,900}?(?=\s(?:قال|أن|إن)\s|:\s|"|»|$)/g;

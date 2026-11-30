@@ -1,5 +1,5 @@
 import { BALAGHA, CATEGORIES } from "./ikhlas-balagha.js";
-import { LONG, extractAsbab, isnadRanges, segment, splitSentences, tally, typeTitle } from "./segment.js";
+import { LONG, extractAsbab, isnadRanges, segment, splitSentences } from "./segment.js";
 
 const BASE = "/tafsir";
 const data = await fetch(`${BASE}/assets/mushaf.json`).then((res) => res.json());
@@ -622,21 +622,19 @@ function renderCards(host, text) {
     return;
   }
   if (state.card >= cards.length) state.card = 0;
+  if (cards.length < 2) {
+    renderPlain(host, text);
+    return;
+  }
   const strip = document.createElement("div");
   strip.className = "kinds";
-  tally(cards).forEach((item) => {
+  cards.forEach((item, index) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = item.title;
-    button.className = cards[state.card].type === item.type ? "on" : "";
+    button.textContent = `القسم ${ar(index + 1)}`;
+    button.className = state.card === index ? "on" : "";
     button.addEventListener("click", () => {
-      for (let step = 1; step <= cards.length; step += 1) {
-        const index = (state.card + step) % cards.length;
-        if (cards[index].type === item.type) {
-          state.card = index;
-          break;
-        }
-      }
+      state.card = index;
       renderStudy();
     });
     strip.append(button);
@@ -646,7 +644,7 @@ function renderCards(host, text) {
   const box = document.createElement("article");
   box.className = "study-text";
   const title = document.createElement("h3");
-  title.textContent = typeTitle(card.type);
+  title.textContent = `القسم ${ar(state.card + 1)}`;
   const sentences = splitSentences(card.text);
   const first = sentences[0] || card.text;
   const lead = document.createElement("p");
