@@ -334,7 +334,7 @@ function renderPage() {
               state.page = byKey.get(word.key).page;
               state.layer = symbol.id;
               state.card = 0;
-              renderReader(word.key.endsWith(":1"));
+              renderReader(false);
               savePlace();
             });
             wrap.append(button);
@@ -349,7 +349,7 @@ function renderPage() {
         state.key = word.key;
         state.layer = "tafsir";
         state.card = 0;
-        renderReader(word.key.endsWith(":1"));
+        renderReader(false);
         savePlace();
       });
       row.append(span);
