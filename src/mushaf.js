@@ -1,3 +1,5 @@
+import { BALAGHA, CATEGORIES } from "./ikhlas-balagha.js";
+
 const BASE = "/tafsir";
 const data = await fetch(`${BASE}/assets/mushaf.json`).then((res) => res.json());
 const byKey = new Map(data.ayahs.map((ayah) => [ayah.key, ayah]));
@@ -23,7 +25,10 @@ const state = {
   key: "112:1",
   scholar: "kathir",
   pagePlay: false,
-  word: null
+  word: null,
+  balagha: false,
+  cats: { taqdim: true, tarif: true, fasl: true, siyagh: true, kinaya: false },
+  pointAt: {}
 };
 const player = new Audio();
 let queue = [];
@@ -178,7 +183,7 @@ function renderReader(cardIfStart) {
   const surah = bySurah.get(ayah.surah);
   renderPage();
   document.getElementById("ayah-ref").textContent = `سورة ${surah.name} · ${ar(ayah.surah)}:${ar(ayah.ayah)} · صفحة ${ar(ayah.page)}`;
-  document.getElementById("ayah-text").textContent = `﴿ ${ayah.text} ﴾`;
+  renderAyahText(ayah);
   renderTafsir();
   renderChairs();
   renderWords();
@@ -192,25 +197,131 @@ function renderPage() {
   const root = document.getElementById("mushaf");
   root.className = `mushaf page-${state.page}`;
   root.replaceChildren();
-  for (const line of page.lines) {
+  const art = document.createElement("img");
+  art.className = "page-art";
+  art.alt = "";
+  art.src = `${BASE}/assets/mushaf/page-${state.page}.svg`;
+  const overlay = document.createElement("div");
+  overlay.className = "page-text";
+  const max = Math.max(...page.lines.map((line) => line.n));
+  for (let n = 1; n <= max; n += 1) {
+    const line = page.lines.find((item) => item.n === n) || { words: [] };
     const row = document.createElement("div");
     row.className = "line";
+    row.style.top = `${((n - 1) / 15) * 100}%`;
+    const words = line.words.filter((word) => word.type === "word" && word.uthmani);
     let current = false;
-    for (const word of line.words) {
+    words.forEach((word, index) => {
       const span = document.createElement("span");
       span.className = "w";
       span.dataset.key = word.key;
-      span.textContent = word.code || word.uthmani;
-      if (word.key === state.key && word.type === "word") {
+      span.textContent = word.uthmani;
+      if (word.key === state.key) {
         span.classList.add("on");
         current = true;
         if (state.word != null && fold(word.uthmani) === fold(state.word)) span.classList.add("pick");
       }
       row.append(span);
-    }
+      if (index < words.length - 1) row.append(document.createTextNode(" "));
+    });
     if (current) row.classList.add("current");
-    root.append(row);
+    overlay.append(row);
   }
+  root.append(art, overlay);
+}
+function activePoint(token) {
+  const list = token.points.filter((item) => state.cats[item.category]);
+  if (!list.length) return null;
+  const index = state.pointAt[token.id] || 0;
+  return list[index % list.length];
+}
+function renderAyahText(ayah) {
+  const host = document.getElementById("ayah-text");
+  host.replaceChildren();
+  host.append(document.createTextNode("﴿ "));
+  const spec = state.balagha && BALAGHA[ayah.key];
+  if (!spec) {
+    host.append(document.createTextNode(`${ayah.text} ﴾`));
+    document.getElementById("balagha-panel")?.remove();
+    return;
+  }
+  if (spec.marker && state.cats.fasl) {
+    const mark = document.createElement("span");
+    mark.className = "fasl-mark";
+    mark.title = spec.marker.title;
+    mark.textContent = "◌";
+    host.append(mark);
+  }
+  spec.tokens.forEach((token, index) => {
+    const span = document.createElement("span");
+    span.className = "bword";
+    span.textContent = token.text;
+    const shown = activePoint(token);
+    if (shown) {
+      span.classList.add("lit");
+      span.style.background = `${CATEGORIES.find((item) => item.id === shown.category).color}55`;
+      span.style.borderBottomColor = CATEGORIES.find((item) => item.id === shown.category).color;
+      if ((state.pointAt[token.id] || 0) === 0 && token.points.filter((item) => state.cats[item.category]).length > 1) {
+        span.dataset.more = String(token.points.filter((item) => state.cats[item.category]).length);
+      }
+    }
+    span.addEventListener("click", () => {
+      const count = token.points.filter((item) => state.cats[item.category]).length || 1;
+      state.pointAt[token.id] = ((state.pointAt[token.id] || 0) + 1) % count;
+      state.focusToken = token.id;
+      renderAyahText(ayah);
+      renderBalaghaNote(token);
+    });
+    host.append(span);
+    if (index < spec.tokens.length - 1 && token.text !== "وَ") host.append(document.createTextNode(" "));
+  });
+  host.append(document.createTextNode(" ﴾"));
+  renderLegend();
+  const first = spec.tokens.find((token) => activePoint(token));
+  renderBalaghaNote(spec.tokens.find((token) => token.id === state.focusToken) || first);
+}
+function renderLegend() {
+  let panel = document.getElementById("balagha-panel");
+  if (!panel) {
+    panel = document.createElement("div");
+    panel.id = "balagha-panel";
+    document.getElementById("ayah-text").after(panel);
+  }
+  panel.replaceChildren();
+  const legend = document.createElement("div");
+  legend.className = "legend";
+  for (const cat of CATEGORIES) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = state.cats[cat.id] ? "chip on" : "chip";
+    button.innerHTML = `<i style="background:${cat.color}"></i>${cat.name}`;
+    button.addEventListener("click", () => {
+      state.cats[cat.id] = !state.cats[cat.id];
+      renderAyahText(byKey.get(state.key));
+    });
+    legend.append(button);
+  }
+  panel.append(legend);
+  const note = document.createElement("div");
+  note.id = "balagha-note";
+  panel.append(note);
+}
+function renderBalaghaNote(token) {
+  const note = document.getElementById("balagha-note");
+  if (!note) return;
+  note.replaceChildren();
+  const shown = token && activePoint(token);
+  if (!shown) return;
+  const line = document.createElement("p");
+  line.textContent = shown.plain;
+  const more = document.createElement("button");
+  more.type = "button";
+  more.textContent = "اقرأ المزيد";
+  const extra = document.createElement("div");
+  extra.hidden = true;
+  extra.innerHTML = `<p><strong>${shown.title}</strong></p><p>${shown.quote}</p><p class="cite">${shown.cite}</p>`;
+  more.addEventListener("click", () => { extra.hidden = !extra.hidden; });
+  note.append(line, more, extra);
 }
 function renderTafsir() {
   const ayah = byKey.get(state.key);
@@ -419,10 +530,17 @@ document.getElementById("compare").addEventListener("click", () => {
   view.querySelector("#cmp-close").addEventListener("click", () => { view.hidden = true; });
 });
 document.getElementById("balagha").addEventListener("click", () => {
-  const view = document.getElementById("balagha-view");
-  view.hidden = false;
-  view.innerHTML = `<h2>البلاغة</h2><p>قريباً</p><p>${data.balagha.note}</p><button type="button" id="bal-close">إغلاق</button>`;
-  view.querySelector("#bal-close").addEventListener("click", () => { view.hidden = true; });
+  const ayah = byKey.get(state.key);
+  if (ayah.surah !== 112) {
+    const view = document.getElementById("balagha-view");
+    view.hidden = false;
+    view.innerHTML = `<h2>البلاغة</h2><p>قريباً</p><p>${data.balagha.note}</p><button type="button" id="bal-close">إغلاق</button>`;
+    view.querySelector("#bal-close").addEventListener("click", () => { view.hidden = true; });
+    return;
+  }
+  state.balagha = !state.balagha;
+  document.getElementById("balagha-view").hidden = true;
+  renderAyahText(ayah);
 });
 
 function drawThread() {

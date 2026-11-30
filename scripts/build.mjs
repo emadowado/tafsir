@@ -156,6 +156,7 @@ fs.copyFileSync(path.join(ROOT, "src", "mushaf.css"), path.join(DIST, "assets", 
 fs.copyFileSync(path.join(ROOT, "content", "mushaf.json"), path.join(DIST, "assets", "mushaf.json"));
 for (const page of [603, 604]) {
   fs.copyFileSync(path.join(ROOT, "content", "mushaf", `p${page}.woff2`), path.join(DIST, "assets", "mushaf", `p${page}.woff2`));
+  fs.copyFileSync(path.join(ROOT, "content", "mushaf", `page-${page}.svg`), path.join(DIST, "assets", "mushaf", `page-${page}.svg`));
 }
 fs.copyFileSync(path.join(HIFZ, "assets", "favicon-32.png"), path.join(DIST, "assets", "favicon-32.png"));
 const mushafJs = spawnSync("npx", ["esbuild", "src/mushaf.js", "--bundle", "--format=esm", "--outfile=dist/assets/mushaf.js", "--minify"], {

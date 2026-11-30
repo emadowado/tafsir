@@ -243,25 +243,52 @@ nav button, .ghost {
 }
 .mushaf, .panel { direction: rtl; }
 .mushaf {
+  position: relative;
   background: #fbf6ec;
   border: 1px solid rgba(166, 132, 69, 0.45);
   border-radius: 8px;
-  min-height: 70vh;
-  padding: 1.2rem 0.6rem 1.4rem;
+  padding: 0;
   box-shadow: 0 16px 40px rgba(60, 45, 20, 0.08);
-  text-align: center;
+}
+.page-art { width: 100%; height: auto; display: block; pointer-events: none; user-select: none; }
+.page-text {
+  position: absolute;
+  left: 13%;
+  right: 13%;
+  top: 7%;
+  bottom: 5.5%;
 }
 .mushaf.turning { animation: lift 0.65s ease; }
 @keyframes lift { 40% { transform: translateY(-14px) rotateX(8deg); } }
 .line {
-  font-size: clamp(1.45rem, 2.4vw, 2rem);
-  line-height: 2.15;
-  direction: ltr;
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 6.66%;
+  direction: rtl;
+  unicode-bidi: isolate;
+  text-align: center;
+  font-family: "Scheherazade New", serif;
+  font-size: clamp(0.7rem, 1.25vw, 1rem);
+  line-height: 1.6;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  user-select: text;
 }
+.line .w { user-select: text; }
+.line ::selection, .line::selection { background: rgba(61, 76, 122, 0.28); color: transparent; }
 .w.on { background: rgba(215, 192, 138, 0.55); border-radius: 0.2em; }
 .w.pick { outline: 1px dotted var(--gold); }
 .panel { padding: 0.4rem 0.2rem 1rem; }
 .ref { margin: 0; color: var(--gold); }
+.bword { border-bottom: 2px solid transparent; border-radius: 0.15em; cursor: pointer; }
+.bword[data-more]::after { content: attr(data-more); font-size: 0.55rem; vertical-align: super; margin-inline-start: 0.1rem; }
+.fasl-mark { color: #2E7D4F; margin-inline-end: 0.35rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.45rem 0; }
+.legend .chip { display: inline-flex; align-items: center; gap: 0.3rem; border-radius: 999px; border: 1px solid rgba(36,54,40,0.25); background: transparent; padding: 0.2rem 0.55rem; font-size: 0.78rem; opacity: 0.45; }
+.legend .chip.on { opacity: 1; background: rgba(255,255,255,0.7); }
+.legend .chip i { width: 0.55rem; height: 0.55rem; border-radius: 50%; display: inline-block; }
+#balagha-note p { margin: 0.25rem 0; line-height: 1.7; }
 .ayah {
   font-family: "Scheherazade New", serif;
   font-size: clamp(1.6rem, 3vw, 2.3rem);
