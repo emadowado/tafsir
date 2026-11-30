@@ -623,11 +623,11 @@ function renderCards(host, text) {
   }
   if (state.card >= cards.length) state.card = 0;
   const strip = document.createElement("div");
-  strip.className = "strip";
+  strip.className = "kinds";
   tally(cards).forEach((item) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = `${ar(item.count)} ${item.word}`;
+    button.textContent = item.title;
     button.className = cards[state.card].type === item.type ? "on" : "";
     button.addEventListener("click", () => {
       for (let step = 1; step <= cards.length; step += 1) {

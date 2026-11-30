@@ -568,14 +568,20 @@ body:not(.reading) [data-read] { display: none; }
 }
 .study-text .lead { margin: 0; }
 .study-text .more { margin-top: 0.7rem; }
-.strip { display: flex; flex-wrap: wrap; gap: 0.35rem 0.7rem; margin-top: 0.9rem; color: #6b6458; font-size: 0.86rem; }
-.strip button {
-  border: 0;
-  background: transparent;
-  color: inherit;
-  padding: 0;
+.kinds { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.95rem; }
+.kinds button {
+  border: 1px solid rgba(44, 38, 28, 0.16);
+  background: rgba(255, 255, 255, 0.45);
+  color: #5c564c;
+  border-radius: 999px;
+  padding: 0.38rem 0.85rem;
+  line-height: 1.4;
 }
-.strip button.on { color: var(--gold); }
+.kinds button.on {
+  border-color: var(--gold);
+  background: rgba(166, 132, 69, 0.18);
+  color: #8a6a2f;
+}
 .isnad {
   border: 0;
   border-bottom: 1px solid rgba(166, 132, 69, 0.7);
