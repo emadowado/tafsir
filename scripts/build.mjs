@@ -177,19 +177,24 @@ const mushaf = `<!DOCTYPE html>
 </head>
 <body>
   <div id="intro"><div class="brand">تفسّر</div></div>
-  <header class="top">
-    <div>
-      <span class="brand">العربية</span>
-    </div>
-    <nav>
-      <button type="button" id="nav-fav">المفضلة</button>
-      <button type="button" id="nav-surah">السور</button>
-      <button type="button" id="nav-juz">الأجزاء</button>
-      <button type="button" id="nav-about">عن التفسير</button>
-      <a class="hifz-link" href="/tafsir/hifz/">الحفظ</a>
-    </nav>
-    <div class="brand">تفسّر<small>مصحف</small></div>
+  <header class="topbar">
+    <div class="where"><b id="where-name">تفسّر</b><span id="where-ayah"></span></div>
+    <button type="button" id="menu-btn" aria-label="القائمة">القائمة</button>
   </header>
+  <aside id="drawer" hidden>
+    <nav id="drawer-nav">
+      <button type="button" data-pane="surahs">السور</button>
+      <button type="button" data-pane="juz">الأجزاء</button>
+      <button type="button" data-pane="fav">المفضلة</button>
+      <button type="button" data-pane="about">عن التفسير</button>
+      <a href="/tafsir/hifz/">الحفظ</a>
+      <button type="button" data-read id="fav">المفضلة</button>
+      <button type="button" data-read id="play">تلاوة الآية</button>
+      <button type="button" data-read id="play-page">تلاوة الصفحة</button>
+      <button type="button" data-read id="close-book">أغلق المصحف</button>
+    </nav>
+    <div id="drawer-pane" hidden></div>
+  </aside>
   <main id="home">
     <div class="scene">
       <div class="book" id="book">
@@ -210,32 +215,25 @@ const mushaf = `<!DOCTYPE html>
   <section id="reader" hidden>
     <div class="spread">
       <div class="mushaf-col">
-        <button type="button" id="close-book">أغلق المصحف</button>
         <div class="mushaf" id="mushaf"></div>
       </div>
       <div class="panel">
-        <p class="ref" id="ayah-ref"></p>
         <div class="ayah-nav"><button type="button" id="next">الآية التالية</button></div>
         <h2 class="ayah" id="ayah-text"></h2>
         <div class="ayah-nav"><button type="button" id="prev">الآية السابقة</button></div>
-        <div class="tools">
-          <button type="button" id="play" class="fill">تلاوة</button>
-          <button type="button" id="play-page">تلاوة الصفحة</button>
-          <button type="button" id="compare">مقارنة</button>
-          <button type="button" id="balagha">البلاغة</button>
-          <button type="button" id="fav">المفضلة</button>
-        </div>
-        <div class="tabs" id="tabs"></div>
-        <div class="tafsir" id="tafsir"></div>
+        <div id="study"></div>
         <div id="surah-divider" class="surah-divider" hidden></div>
-        <div class="word-row" id="words"></div>
-        <div id="gloss" hidden></div>
       </div>
     </div>
   </section>
+  <footer class="dock" id="dock" hidden>
+    <div class="tabs" id="tabs"></div>
+    <div class="layers">
+      <button type="button" id="layers-btn" hidden>طبقات</button>
+      <div id="layer-menu" class="layer-menu" hidden></div>
+    </div>
+  </footer>
   <div id="card" class="card" hidden></div>
-  <div id="compare-view" class="overlay compare" hidden></div>
-  <div id="balagha-view" class="overlay" hidden></div>
   <script type="module" src="/tafsir/assets/mushaf.js"></script>
 </body>
 </html>
