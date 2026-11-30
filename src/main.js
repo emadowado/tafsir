@@ -1,6 +1,6 @@
 import { createSky } from "./space.js";
 
-const BASE = "/tafsir";
+const BASE = "/tafsir/hifz";
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mobile = window.matchMedia("(max-width: 800px)").matches || navigator.maxTouchPoints > 0;
 const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.6);

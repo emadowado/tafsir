@@ -1,12 +1,12 @@
-# تَفَسَر · الحفظ
+# تفسّر
 
-مجرة لحفظ القرآن. بعد مقدمة بصرية قصيرة تختار «مجرتك الخاصة» أو «انضم إلى مجرة».
+المصحف على الصفحة الرئيسية: https://emadowado.github.io/tafsir/
 
-الموقع المنشور: https://emadowado.github.io/tafsir/
+هذه النسخة تقتصر على صفحتي ٦٠٣ و٦٠٤ من مصحف المدينة. الرسم من خطوط مجمع الملك فهد (حفص، الإصدار الثاني) ورموز `code_v2`، والتفسير من واجهة quran.com وملف التحرير والتنوير في `spa5k/tafsir_api`. البيانات المجمّعة في `content/mushaf.json`.
 
-نسخة التفسير السابقة (حقل النجوم مع تلاوة السديس) تبقى كما هي على https://emadowado.github.io/tafsir/classic/ ويصل إليها نجم صغير في أسفل يمين صفحة الحفظ.
+مجرة الحفظ: https://emadowado.github.io/tafsir/hifz/
 
-البيانات التجريبية في `content/hifz-demo.json`: أسماء السور والأجزاء من [api.alquran.cloud](https://api.alquran.cloud/v1/meta)، ومجرة «الأخوياء» بخمسة أفراد ومسار حفظ من يناير ٢٠٢٤ حتى نوفمبر ٢٠٢٦. لا قاعدة بيانات ولا تسجيل دخول؛ الأزرار تغيّر الحالة في الذاكرة فقط.
+حقل النجوم السابق مع تلاوة السديس: https://emadowado.github.io/tafsir/classic/
 
 ```bash
 npm ci
@@ -14,4 +14,4 @@ npm run build
 npm run preview
 ```
 
-البناء يخرج موقعًا ثابتًا في `dist/`، وGitHub Pages ينشره من فرع `main`.
+GitHub Pages ينشر مجلد `dist/` من فرع `main`.

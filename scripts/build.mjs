@@ -5,8 +5,9 @@ import sharp from "sharp";
 
 const ROOT = process.cwd();
 const DIST = path.join(ROOT, "dist");
-const BASE = "/tafsir";
-const SITE = "https://emadowado.github.io/tafsir";
+const HIFZ = path.join(DIST, "hifz");
+const BASE = "/tafsir/hifz";
+const SITE = "https://emadowado.github.io/tafsir/hifz";
 const FONTS = [
   ["@fontsource/scheherazade-new/files/scheherazade-new-arabic-400-normal.woff2", "scheherazade-new-arabic-400-normal.woff2"],
   ["@fontsource/noto-naskh-arabic/files/noto-naskh-arabic-arabic-400-normal.woff2", "noto-naskh-arabic-arabic-400-normal.woff2"],
@@ -16,19 +17,19 @@ const FONTS = [
 ];
 
 fs.rmSync(DIST, { recursive: true, force: true });
-fs.mkdirSync(path.join(DIST, "assets", "fonts"), { recursive: true });
+fs.mkdirSync(path.join(HIFZ, "assets", "fonts"), { recursive: true });
 
 const data = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "hifz-demo.json"), "utf8"));
 if (data.surahs.length !== 114) throw new Error(`expected 114 surahs, got ${data.surahs.length}`);
 if (data.juzs.length !== 30) throw new Error(`expected 30 juz, got ${data.juzs.length}`);
 if (data.galaxy.members.length < 5) throw new Error("expected the mock galaxy members");
 
-fs.writeFileSync(path.join(DIST, "assets", "hifz-demo.json"), JSON.stringify(data));
-fs.copyFileSync(path.join(ROOT, "content", "assets", "logo-transparent.png"), path.join(DIST, "assets", "logo-transparent.png"));
+fs.writeFileSync(path.join(HIFZ, "assets", "hifz-demo.json"), JSON.stringify(data));
+fs.copyFileSync(path.join(ROOT, "content", "assets", "logo-transparent.png"), path.join(HIFZ, "assets", "logo-transparent.png"));
 for (const [from, name] of FONTS) {
-  fs.copyFileSync(path.join(ROOT, "node_modules", from), path.join(DIST, "assets", "fonts", name));
+  fs.copyFileSync(path.join(ROOT, "node_modules", from), path.join(HIFZ, "assets", "fonts", name));
 }
-fs.copyFileSync(path.join(ROOT, "src", "style.css"), path.join(DIST, "assets", "app.css"));
+fs.copyFileSync(path.join(ROOT, "src", "style.css"), path.join(HIFZ, "assets", "app.css"));
 
 const mark = await sharp(path.join(ROOT, "content", "assets", "logo-transparent.png"))
   .resize({ width: 420, height: 220, fit: "inside" })
@@ -36,10 +37,10 @@ const mark = await sharp(path.join(ROOT, "content", "assets", "logo-transparent.
 const icon = await sharp({
   create: { width: 512, height: 512, channels: 4, background: "#00010c" }
 }).composite([{ input: mark, gravity: "centre" }]).png().toBuffer();
-await sharp(icon).resize(32, 32).png().toFile(path.join(DIST, "assets", "favicon-32.png"));
-await sharp(icon).resize(180, 180).png().toFile(path.join(DIST, "assets", "apple-touch.png"));
+await sharp(icon).resize(32, 32).png().toFile(path.join(HIFZ, "assets", "favicon-32.png"));
+await sharp(icon).resize(180, 180).png().toFile(path.join(HIFZ, "assets", "apple-touch.png"));
 
-const bundled = spawnSync("npx", ["esbuild", "src/main.js", "--bundle", "--format=esm", "--outfile=dist/assets/app.js", "--minify"], {
+const bundled = spawnSync("npx", ["esbuild", "src/main.js", "--bundle", "--format=esm", "--outfile=dist/hifz/assets/app.js", "--minify"], {
   cwd: ROOT,
   stdio: "inherit"
 });
@@ -129,9 +130,9 @@ const html = `<!DOCTYPE html>
 </html>
 `;
 
-fs.writeFileSync(path.join(DIST, "index.html"), html);
-fs.writeFileSync(path.join(DIST, ".nojekyll"), "");
-fs.writeFileSync(path.join(DIST, "404.html"), html.replace("<title>", `<title>`).replace("</title>", `</title>\n  <script>location.replace(${JSON.stringify(`${BASE}/`)})</script>`));
+fs.writeFileSync(path.join(HIFZ, "index.html"), html);
+fs.writeFileSync(path.join(HIFZ, ".nojekyll"), "");
+fs.writeFileSync(path.join(HIFZ, "404.html"), html.replace("<title>", `<title>`).replace("</title>", `</title>\n  <script>location.replace(${JSON.stringify(`${BASE}/`)})</script>`));
 
 const shipped = [];
 function walk(dir) {
@@ -143,9 +144,104 @@ function walk(dir) {
 }
 walk(DIST);
 if (shipped.some((file) => file.endsWith(".webp"))) throw new Error("tafsir images must not ship");
-const js = fs.readFileSync(path.join(DIST, "assets", "app.js"), "utf8");
+const js = fs.readFileSync(path.join(HIFZ, "assets", "app.js"), "utf8");
 if (!js.includes("WebGLRenderer")) throw new Error("bundle is missing the renderer");
 if (js.includes("everyayah") || js.includes("Sudais")) throw new Error("recitation audio must not ship");
+fs.mkdirSync(path.join(DIST, "assets", "fonts"), { recursive: true });
+fs.mkdirSync(path.join(DIST, "assets", "mushaf"), { recursive: true });
+for (const [from, name] of FONTS) {
+  fs.copyFileSync(path.join(ROOT, "node_modules", from), path.join(DIST, "assets", "fonts", name));
+}
+fs.copyFileSync(path.join(ROOT, "src", "mushaf.css"), path.join(DIST, "assets", "mushaf.css"));
+fs.copyFileSync(path.join(ROOT, "content", "mushaf.json"), path.join(DIST, "assets", "mushaf.json"));
+for (const page of [603, 604]) {
+  fs.copyFileSync(path.join(ROOT, "content", "mushaf", `p${page}.woff2`), path.join(DIST, "assets", "mushaf", `p${page}.woff2`));
+}
+fs.copyFileSync(path.join(HIFZ, "assets", "favicon-32.png"), path.join(DIST, "assets", "favicon-32.png"));
+const mushafJs = spawnSync("npx", ["esbuild", "src/mushaf.js", "--bundle", "--format=esm", "--outfile=dist/assets/mushaf.js", "--minify"], {
+  cwd: ROOT,
+  stdio: "inherit"
+});
+if (mushafJs.status !== 0) process.exit(mushafJs.status || 1);
+const mushaf = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تفسّر</title>
+  <meta name="description" content="مصحف التفسير">
+  <meta name="theme-color" content="#f4efe6">
+  <link rel="icon" href="/tafsir/assets/favicon-32.png">
+  <link rel="stylesheet" href="/tafsir/assets/mushaf.css">
+</head>
+<body>
+  <div id="intro"><div class="brand">تفسّر</div></div>
+  <header class="top">
+    <div>
+      <span class="brand">العربية</span>
+    </div>
+    <nav>
+      <button type="button" id="nav-fav">المفضلة</button>
+      <button type="button" id="nav-surah">السور</button>
+      <button type="button" id="nav-juz">الأجزاء</button>
+      <button type="button" id="nav-about">عن التفسير</button>
+      <a class="hifz-link" href="/tafsir/hifz/">الحفظ</a>
+    </nav>
+    <div class="brand">تفسّر<small>مصحف</small></div>
+  </header>
+  <main id="home">
+    <div class="scene">
+      <div class="book" id="book">
+        <div class="spine"></div>
+        <div class="edges" id="edges"></div>
+        <div class="boards"></div>
+        <button type="button" id="ribbon" aria-label="آخر موضع"></button>
+      </div>
+      <div class="rail-line"></div>
+      <div class="juz-rail" id="juz-rail"></div>
+      <p id="edge-tip" hidden></p>
+      <form id="search" role="search">
+        <input id="q" placeholder="ابحث عن سورة أو جزء" aria-label="بحث">
+      </form>
+      <div id="menu" hidden></div>
+    </div>
+  </main>
+  <section id="reader" hidden>
+    <button type="button" id="close-book">أغلق المصحف</button>
+    <div class="spread">
+      <div class="mushaf" id="mushaf"></div>
+      <div class="panel">
+        <p class="ref" id="ayah-ref"></p>
+        <h2 class="ayah" id="ayah-text"></h2>
+        <div class="tools">
+          <button type="button" id="play" class="fill">تلاوة</button>
+          <button type="button" id="play-page">تلاوة الصفحة</button>
+          <button type="button" id="compare">مقارنة</button>
+          <button type="button" id="balagha">البلاغة</button>
+          <button type="button" id="fav">المفضلة</button>
+        </div>
+        <div class="tafsir" id="tafsir"></div>
+        <div class="chairs" id="chairs"></div>
+        <div class="word-row" id="words"></div>
+        <div id="gloss" hidden></div>
+        <div class="ayah-nav">
+          <button type="button" id="prev">السابق</button>
+          <button type="button" id="next">التالي</button>
+        </div>
+      </div>
+    </div>
+    <svg id="thread"></svg>
+  </section>
+  <div id="card" class="card" hidden></div>
+  <div id="compare-view" class="overlay compare" hidden></div>
+  <div id="balagha-view" class="overlay" hidden></div>
+  <script type="module" src="/tafsir/assets/mushaf.js"></script>
+</body>
+</html>
+`;
+fs.writeFileSync(path.join(DIST, "index.html"), mushaf);
+fs.writeFileSync(path.join(DIST, ".nojekyll"), "");
+fs.writeFileSync(path.join(DIST, "404.html"), mushaf.replace("</title>", `</title>\n  <script>location.replace("/tafsir/")</script>`));
 const { buildClassic } = await import("./build-classic.mjs");
 await buildClassic(DIST);
 console.log(`hifz galaxy: ${data.surahs.length} surahs, ${data.juzs.length} juz, ${data.events.length} events`);
