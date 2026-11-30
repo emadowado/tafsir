@@ -181,33 +181,45 @@ const mushaf = `<!DOCTYPE html>
     <div class="where"><b id="where-name">تفسّر</b><span id="where-ayah"></span></div>
     <button type="button" id="menu-btn" aria-label="القائمة">القائمة</button>
   </header>
-  <aside id="drawer" hidden>
-    <nav id="drawer-nav">
-      <button type="button" data-pane="surahs">السور</button>
-      <button type="button" data-pane="juz">الأجزاء</button>
-      <button type="button" data-pane="fav">المفضلة</button>
-      <button type="button" data-pane="about">عن التفسير</button>
-      <a href="/tafsir/hifz/">الحفظ</a>
-      <button type="button" data-read id="fav">المفضلة</button>
-      <button type="button" data-read id="play">تلاوة الآية</button>
-      <button type="button" data-read id="play-page">تلاوة الصفحة</button>
-      <button type="button" data-read id="close-book">أغلق المصحف</button>
-    </nav>
-    <div id="drawer-pane" hidden></div>
+  <aside id="drawer" aria-hidden="true">
+    <div class="index">
+      <div class="cartouche">
+        <p>تفسّر</p>
+        <h2>الفهرس</h2>
+      </div>
+      <div class="ornament" aria-hidden="true"></div>
+      <nav id="drawer-nav">
+        <button type="button" data-pane="surahs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6.5A2.5 2.5 0 0 1 13 8V19a2.5 2.5 0 0 0-2.5-1.5H4zM20 5.5h-6.5A2.5 2.5 0 0 0 11 8V19a2.5 2.5 0 0 1 2.5-1.5H20z"/></svg><span>السور</span></button>
+        <button type="button" data-pane="juz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12M6 8h12M7 12h10v8H7z"/></svg><span>الأجزاء</span></button>
+        <button type="button" data-pane="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-3-5 3z"/></svg><span>المفضلة</span></button>
+        <button type="button" id="open-compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v14H4zM13 5h7v14h-7"/></svg><span>المقارنة</span></button>
+        <a href="/tafsir/hifz/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l1.8 5.4h5.7l-4.6 3.4 1.8 5.4L12 14.2 7.3 17.4l1.8-5.4L4.5 8.6h5.7z"/></svg><span>الحفظ</span></a>
+        <button type="button" data-pane="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/></svg><span>عن التفسير</span></button>
+        <button type="button" data-pane="legend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2 5 5 .4-3.8 3.2 1.2 5L12 15.2 7.6 17.6l1.2-5L5 9.4 10 9z"/></svg><span>رموز الهامش</span></button>
+      </nav>
+      <div class="ornament" aria-hidden="true"></div>
+      <div class="index-quiet" data-read>
+        <button type="button" id="fav">أضف إلى المفضلة</button>
+        <button type="button" id="play">تلاوة الآية</button>
+        <button type="button" id="play-page">تلاوة الصفحة</button>
+        <button type="button" id="close-book">أغلق المصحف</button>
+      </div>
+      <div id="drawer-pane" hidden></div>
+    </div>
   </aside>
   <main id="home">
-    <div class="scene">
+    <div class="stage">
       <div class="book" id="book">
-        <div class="spine"></div>
-        <div class="edges" id="edges"></div>
-        <div class="boards"></div>
-        <button type="button" id="ribbon" aria-label="آخر موضع"></button>
+        <div class="volume">
+          <div class="spine"></div>
+          <div class="boards"><div class="cover-frame"><b>تفسّر</b><small>المصحف</small></div></div>
+          <div class="edges" id="edges"></div>
+          <button type="button" id="ribbon" aria-label="آخر موضع"></button>
+        </div>
       </div>
-      <div class="rail-line"></div>
-      <div class="juz-rail" id="juz-rail"></div>
       <p id="edge-tip" hidden></p>
       <form id="search" role="search">
-        <input id="q" placeholder="ابحث عن سورة أو جزء" aria-label="بحث">
+        <input id="q" placeholder="ابحث عن سورة" aria-label="بحث">
       </form>
     </div>
   </main>
@@ -228,12 +240,14 @@ const mushaf = `<!DOCTYPE html>
   </section>
   <footer class="dock" id="dock" hidden>
     <div class="tabs" id="tabs"></div>
+    <button type="button" id="compare-btn">مقارنة</button>
     <div class="layers">
       <button type="button" id="layers-btn" hidden>طبقات</button>
       <div id="layer-menu" class="layer-menu" hidden></div>
     </div>
   </footer>
   <div id="card" class="card" hidden></div>
+  <div id="compare-view" class="overlay compare" hidden></div>
   <script type="module" src="/tafsir/assets/mushaf.js"></script>
 </body>
 </html>

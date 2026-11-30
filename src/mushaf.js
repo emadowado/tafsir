@@ -67,66 +67,71 @@ function surahName(key) {
 
 const edges = document.getElementById("edges");
 const strips = [];
-for (let i = 0; i < 28; i += 1) {
+for (let i = 0; i < 34; i += 1) {
   const strip = document.createElement("div");
   strip.className = "strip";
-  if (i === 27) strip.dataset.page = "604";
-  if (i === 26) strip.dataset.page = "603";
+  if (i === 33) strip.dataset.page = "604";
+  if (i === 32) strip.dataset.page = "603";
   if (strip.dataset.page) strip.classList.add("live");
   edges.append(strip);
   strips.push(strip);
 }
+function restEdges() {
+  strips.forEach((strip, index) => {
+    const lift = Math.max(0, index - 30);
+    strip.style.transform = lift ? `translateY(${-lift * 4}px)` : "";
+  });
+}
+restEdges();
 const tip = document.getElementById("edge-tip");
-edges.addEventListener("pointermove", (event) => {
+function showTip(target, x, y) {
+  if (!target || !target.dataset.page) {
+    tip.hidden = true;
+    return;
+  }
+  const page = pageOf(Number(target.dataset.page));
+  const first = bySurah.get(Number(page.keys[0].split(":")[0]));
+  tip.hidden = false;
+  tip.innerHTML = `<b>سورة ${first.name}</b><br>صفحة ${ar(page.number)}`;
+  tip.style.left = `${x}px`;
+  tip.style.top = `${y - 64}px`;
+}
+function fanAt(clientY) {
   const rect = edges.getBoundingClientRect();
-  const ratio = (rect.bottom - event.clientY) / rect.height;
+  const ratio = (rect.bottom - clientY) / rect.height;
   strips.forEach((strip, index) => {
     const pos = index / (strips.length - 1);
-    const near = Math.max(0, 1 - Math.abs(pos - ratio) * 7);
-    strip.style.transform = `rotateX(${-near * 26}deg) translateY(${-near * 16}px)`;
+    const near = Math.max(0, 1 - Math.abs(pos - ratio) * 6);
+    strip.style.transform = `translateY(${-near * 14}px)`;
   });
-  const target = event.target.closest(".strip");
-  if (target && target.dataset.page) {
-    const page = pageOf(Number(target.dataset.page));
-    const first = bySurah.get(Number(page.keys[0].split(":")[0]));
-    tip.hidden = false;
-    tip.innerHTML = `<b>سورة ${first.name}</b><br>صفحة ${ar(page.number)}`;
-    tip.style.left = `${event.clientX}px`;
-    tip.style.top = `${event.clientY - 64}px`;
-  } else {
-    tip.hidden = true;
-  }
+}
+edges.addEventListener("pointermove", (event) => {
+  fanAt(event.clientY);
+  showTip(event.target.closest(".strip"), event.clientX, event.clientY);
 });
 edges.addEventListener("pointerleave", () => {
-  strips.forEach((strip) => { strip.style.transform = ""; });
+  restEdges();
   tip.hidden = true;
 });
 edges.addEventListener("click", (event) => {
   const target = event.target.closest(".strip");
   if (!target || !target.dataset.page) return;
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  if (coarse && target.dataset.armed !== "1") {
+    strips.forEach((strip) => { strip.dataset.armed = ""; });
+    target.dataset.armed = "1";
+    fanAt(event.clientY);
+    showTip(target, event.clientX, event.clientY);
+    return;
+  }
   const page = pageOf(Number(target.dataset.page));
-  openReading(page.number, page.keys[0]);
+  openReading(page.number, page.keys[0], true);
 });
-
-const rail = document.getElementById("juz-rail");
-for (let juz = 1; juz <= 30; juz += 1) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = `الجزء ${ar(juz)}`;
-  if (juz === 30) {
-    button.className = "on";
-    button.addEventListener("click", () => {
-      strips[27].style.transform = "rotateX(-24deg) translateY(-14px)";
-      strips[26].style.transform = "rotateX(-14deg) translateY(-8px)";
-    });
-  } else button.disabled = true;
-  rail.append(button);
-}
 
 document.getElementById("ribbon").addEventListener("click", () => {
   const place = loadPlace();
-  if (place && byKey.has(place.key)) openReading(place.page, place.key);
-  else openReading(604, "112:1");
+  if (place && byKey.has(place.key)) openReading(place.page, place.key, true);
+  else openReading(604, "112:1", true);
 });
 
 const menu = document.getElementById("menu");
@@ -149,14 +154,20 @@ menu.addEventListener("click", (event) => {
   menu.hidden = true;
   openReading(Number(page), `${surah}:${ayah}`);
 });
-document.getElementById("menu-btn").addEventListener("click", () => {
-  drawer.hidden = !drawer.hidden;
-  pane.hidden = true;
-  pane.replaceChildren();
+function setDrawer(open) {
+  drawer.classList.toggle("is-open", open);
+  drawer.setAttribute("aria-hidden", open ? "false" : "true");
+  if (!open) {
+    pane.hidden = true;
+    pane.replaceChildren();
+  }
+}
+document.getElementById("menu-btn").addEventListener("click", () => setDrawer(!drawer.classList.contains("is-open")));
+drawer.addEventListener("click", (event) => {
+  if (event.target === drawer) setDrawer(false);
 });
 function openFrom(page, key) {
-  drawer.hidden = true;
-  pane.hidden = true;
+  setDrawer(false);
   openReading(page, key);
 }
 document.getElementById("drawer-nav").addEventListener("click", (event) => {
@@ -201,10 +212,13 @@ document.getElementById("drawer-nav").addEventListener("click", (event) => {
   if (button.dataset.pane === "about") {
     const text = document.createElement("p");
     text.textContent = `صفحتا المصحف الأخيرتان، وتفسير ${data.scholars.map((item) => item.name).join("، ")}.`;
+    pane.append(text);
+  }
+  if (button.dataset.pane === "legend") {
     const key = document.createElement("div");
     key.className = "legend-key";
     key.innerHTML = "<div><b class=\"balagha\">✦</b> بلاغة</div><div><b class=\"mutashabih\">⧉</b> متشابه</div><div><b class=\"asbab\">◈</b> سبب نزول</div><p>الرمز يظهر بجانب الآية إن وُجد لها محتوى، ويفتح طبقته.</p>";
-    pane.append(text, key);
+    pane.append(key);
   }
 });
 
@@ -224,27 +238,102 @@ function paintFav() {
   const button = document.getElementById("fav");
   if (button) button.textContent = favs().includes(state.key) ? "في المفضلة" : "أضف إلى المفضلة";
 }
-function openReading(page, key) {
-  document.getElementById("intro").classList.add("leave");
-  stopAudio();
-  state.page = page;
-  state.key = key;
-  state.layer = "tafsir";
-  state.card = 0;
-  document.getElementById("home").hidden = true;
-  document.getElementById("reader").hidden = false;
-  document.getElementById("dock").hidden = false;
-  document.body.classList.add("reading");
-  renderReader(true);
-  savePlace();
+let opening = false;
+function openReading(page, key, zoom) {
+  const reveal = () => {
+    document.getElementById("intro").classList.add("leave");
+    stopAudio();
+    state.page = page;
+    state.key = key;
+    state.layer = "tafsir";
+    state.card = 0;
+    document.getElementById("home").hidden = true;
+    document.getElementById("reader").hidden = false;
+    document.getElementById("dock").hidden = false;
+    document.body.classList.add("reading");
+    renderReader(true);
+    savePlace();
+    opening = false;
+  };
+  if (zoom && !opening) {
+    opening = true;
+    document.getElementById("book").classList.add("zoom");
+    setTimeout(reveal, 620);
+    return;
+  }
+  reveal();
 }
+function openCompare() {
+  const show = () => {
+    const ayah = byKey.get(state.key);
+    const view = document.getElementById("compare-view");
+    view.hidden = false;
+    view.replaceChildren();
+    const cols = document.createElement("div");
+    cols.className = "cols";
+    const scrolls = [];
+    ["kathir", "saddi"].forEach((id) => {
+      const col = document.createElement("div");
+      const tabs = document.createElement("div");
+      tabs.className = "tabs";
+      const scroll = document.createElement("div");
+      scroll.className = "scroll";
+      const fill = (scholarId) => {
+        tabs.querySelectorAll("button").forEach((button) => button.classList.toggle("on", button.dataset.id === scholarId));
+        const block = ayah.tafsirs.find((item) => item.id === scholarId);
+        scroll.textContent = block?.text || "غير متوفر لهذه الآية.";
+      };
+      data.scholars.forEach((scholar) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.id = scholar.id;
+        button.className = scholar.id === id ? "tab on" : "tab";
+        button.textContent = scholar.name;
+        button.addEventListener("click", () => fill(scholar.id));
+        tabs.append(button);
+      });
+      fill(id);
+      col.append(tabs, scroll);
+      cols.append(col);
+      scrolls.push(scroll);
+    });
+    const close = document.createElement("button");
+    close.type = "button";
+    close.textContent = "إغلاق";
+    close.addEventListener("click", () => { view.hidden = true; });
+    view.append(cols, close);
+    let lock = false;
+    scrolls.forEach((node, index) => {
+      node.addEventListener("scroll", () => {
+        if (lock) return;
+        lock = true;
+        const other = scrolls[1 - index];
+        const ratio = node.scrollTop / Math.max(1, node.scrollHeight - node.clientHeight);
+        other.scrollTop = ratio * Math.max(0, other.scrollHeight - other.clientHeight);
+        lock = false;
+      });
+    });
+  };
+  setDrawer(false);
+  if (document.getElementById("reader").hidden) {
+    const place = loadPlace();
+    const page = place?.page || 604;
+    const key = place && byKey.has(place.key) ? place.key : "112:1";
+    openReading(page, key);
+  }
+  show();
+}
+document.getElementById("open-compare").addEventListener("click", openCompare);
+document.getElementById("compare-btn").addEventListener("click", openCompare);
+
 document.getElementById("close-book").addEventListener("click", () => {
   stopAudio();
   document.getElementById("reader").hidden = true;
   document.getElementById("dock").hidden = true;
   document.getElementById("home").hidden = false;
   document.getElementById("card").hidden = true;
-  drawer.hidden = true;
+  setDrawer(false);
+  document.getElementById("book").classList.remove("zoom");
   document.body.classList.remove("reading");
   clearSpoken();
   paintWhere();
