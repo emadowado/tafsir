@@ -149,7 +149,7 @@ document.getElementById("nav-fav").addEventListener("click", () => {
   showMenu(list.length ? list.map((key) => `<button type="button" data-open="${byKey.get(key).page}:${key}">${surahName(key)} ${ar(key.split(":")[1])}</button>`).join("") : "<p>لا مواضع محفوظة بعد</p>");
 });
 document.getElementById("nav-about").addEventListener("click", () => {
-  showMenu(`<p>رسم الصفحتين ٦٠٣ و٦٠٤ بخطوط مجمع الملك فهد (حفص، الإصدار الثاني) ورموز code_v2 من واجهة quran.com.</p><p>التفسير: ${data.scholars.map((item) => item.name).join("، ")}.</p><p>${data.balagha.note}</p>`);
+  showMenu(`<p>صفحتا المصحف الأخيرتان، مع تفسير ${data.scholars.map((item) => item.name).join("، ")}، وتلاوة الشيخ السديس، وبلاغة سورة الإخلاص.</p>`);
 });
 menu.addEventListener("click", (event) => {
   const button = event.target.closest("[data-open]");
@@ -175,7 +175,7 @@ document.getElementById("close-book").addEventListener("click", () => {
   document.getElementById("reader").hidden = true;
   document.getElementById("home").hidden = false;
   document.getElementById("card").hidden = true;
-  document.getElementById("thread").replaceChildren();
+  clearSpoken();
 });
 
 function renderReader(cardIfStart) {
@@ -190,7 +190,8 @@ function renderReader(cardIfStart) {
   paintTools();
   if (cardIfStart && ayah.ayah === 1) showCard(surah);
   else document.getElementById("card").hidden = true;
-  requestAnimationFrame(drawThread);
+  const last = data.ayahs.filter((item) => item.surah === ayah.surah).at(-1);
+  document.getElementById("surah-divider").hidden = ayah.key !== last.key;
 }
 function renderPage() {
   const page = pageOf(state.page);
@@ -203,7 +204,9 @@ function renderPage() {
   art.src = `${BASE}/assets/mushaf/page-${state.page}.svg`;
   const overlay = document.createElement("div");
   overlay.className = "page-text";
+  const counters = {};
   const max = Math.max(...page.lines.map((line) => line.n));
+  const rows = [];
   for (let n = 1; n <= max; n += 1) {
     const line = page.lines.find((item) => item.n === n) || { words: [] };
     const row = document.createElement("div");
@@ -215,18 +218,37 @@ function renderPage() {
       const span = document.createElement("span");
       span.className = "w";
       span.dataset.key = word.key;
+      const wi = counters[word.key] || 0;
+      counters[word.key] = wi + 1;
+      span.dataset.wi = String(wi);
       span.textContent = word.uthmani;
       if (word.key === state.key) {
         span.classList.add("on");
         current = true;
         if (state.word != null && fold(word.uthmani) === fold(state.word)) span.classList.add("pick");
       }
+      span.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (word.key === state.key) return;
+        stopAudio();
+        state.key = word.key;
+        state.word = null;
+        document.getElementById("gloss").hidden = true;
+        renderReader(word.key.endsWith(":1"));
+        savePlace();
+      });
       row.append(span);
       if (index < words.length - 1) row.append(document.createTextNode(" "));
     });
     if (current) row.classList.add("current");
+    row.dataset.surah = words[0] ? words[0].key.split(":")[0] : "";
+    rows.push(row);
     overlay.append(row);
   }
+  rows.forEach((row, index) => {
+    const next = rows.slice(index + 1).find((item) => item.dataset.surah);
+    if (row.dataset.surah && next && next.dataset.surah !== row.dataset.surah) row.classList.add("surah-end");
+  });
   root.append(art, overlay);
 }
 function activePoint(token) {
@@ -241,7 +263,13 @@ function renderAyahText(ayah) {
   host.append(document.createTextNode("﴿ "));
   const spec = state.balagha && BALAGHA[ayah.key];
   if (!spec) {
-    host.append(document.createTextNode(`${ayah.text} ﴾`));
+    ayah.text.split(" ").forEach((word, index) => {
+      const span = document.createElement("span");
+      span.dataset.wi = String(index);
+      span.textContent = word;
+      host.append(span, document.createTextNode(" "));
+    });
+    host.append(document.createTextNode("﴾"));
     document.getElementById("balagha-panel")?.remove();
     return;
   }
@@ -257,13 +285,10 @@ function renderAyahText(ayah) {
     span.className = "bword";
     span.textContent = token.text;
     const shown = activePoint(token);
+    span.dataset.wi = wordIndexes(ayah, token.text).join(",");
     if (shown) {
       span.classList.add("lit");
-      span.style.background = `${CATEGORIES.find((item) => item.id === shown.category).color}55`;
-      span.style.borderBottomColor = CATEGORIES.find((item) => item.id === shown.category).color;
-      if ((state.pointAt[token.id] || 0) === 0 && token.points.filter((item) => state.cats[item.category]).length > 1) {
-        span.dataset.more = String(token.points.filter((item) => state.cats[item.category]).length);
-      }
+      span.style.setProperty("--line", CATEGORIES.find((item) => item.id === shown.category).color);
     }
     span.addEventListener("click", () => {
       const count = token.points.filter((item) => state.cats[item.category]).length || 1;
@@ -277,8 +302,21 @@ function renderAyahText(ayah) {
   });
   host.append(document.createTextNode(" ﴾"));
   renderLegend();
-  const first = spec.tokens.find((token) => activePoint(token));
-  renderBalaghaNote(spec.tokens.find((token) => token.id === state.focusToken) || first);
+  renderBalaghaNote();
+}
+function wordIndexes(ayah, tokenText) {
+  const words = ayah.text.split(" ");
+  const parts = tokenText.split(" ").filter(Boolean);
+  for (let i = 0; i <= words.length - parts.length; i += 1) {
+    if (parts.every((part, offset) => fold(words[i + offset]) === fold(part) || fold(words[i + offset]).endsWith(fold(part)))) {
+      return parts.map((_, offset) => i + offset);
+    }
+  }
+  if (tokenText === "وَ") {
+    const index = words.findIndex((word) => fold(word).startsWith("و"));
+    return index >= 0 ? [index] : [];
+  }
+  return [];
 }
 function renderLegend() {
   let panel = document.getElementById("balagha-panel");
@@ -297,6 +335,7 @@ function renderLegend() {
     button.innerHTML = `<i style="background:${cat.color}"></i>${cat.name}`;
     button.addEventListener("click", () => {
       state.cats[cat.id] = !state.cats[cat.id];
+      state.openCat = state.cats[cat.id] ? cat.id : state.openCat;
       renderAyahText(byKey.get(state.key));
     });
     legend.append(button);
@@ -306,52 +345,54 @@ function renderLegend() {
   note.id = "balagha-note";
   panel.append(note);
 }
-function renderBalaghaNote(token) {
+function renderBalaghaNote() {
   const note = document.getElementById("balagha-note");
   if (!note) return;
   note.replaceChildren();
-  const shown = token && activePoint(token);
-  if (!shown) return;
-  const line = document.createElement("p");
-  line.textContent = shown.plain;
-  const more = document.createElement("button");
-  more.type = "button";
-  more.textContent = "اقرأ المزيد";
-  const extra = document.createElement("div");
-  extra.hidden = true;
-  extra.innerHTML = `<p><strong>${shown.title}</strong></p><p>${shown.quote}</p><p class="cite">${shown.cite}</p>`;
-  more.addEventListener("click", () => { extra.hidden = !extra.hidden; });
-  note.append(line, more, extra);
+  const spec = BALAGHA[state.key];
+  if (!spec) return;
+  for (const cat of CATEGORIES) {
+    if (!state.cats[cat.id]) continue;
+    const points = [];
+    if (spec.marker && spec.marker.category === cat.id) points.push(spec.marker);
+    for (const token of spec.tokens) {
+      for (const item of token.points) {
+        if (item.category === cat.id) points.push({ ...item, where: token.text });
+      }
+    }
+    if (!points.length) continue;
+    const box = document.createElement("div");
+    box.className = "cat-box";
+    box.style.borderColor = cat.color;
+    const title = document.createElement("strong");
+    title.textContent = cat.name;
+    box.append(title);
+    for (const item of points) {
+      const line = document.createElement("p");
+      line.textContent = item.where ? `${item.where}: ${item.plain}` : item.plain;
+      box.append(line);
+    }
+    note.append(box);
+  }
 }
 function renderTafsir() {
   const ayah = byKey.get(state.key);
   const block = ayah.tafsirs.find((item) => item.id === state.scholar);
   const host = document.getElementById("tafsir");
-  host.textContent = block.text || "غير متوفر في هذا المصدر لهذه الآية.";
-  const cite = document.createElement("p");
-  cite.className = "cite";
-  cite.textContent = block.cite;
-  host.append(cite);
+  host.textContent = block.text || "غير متوفر لهذه الآية.";
 }
 function renderChairs() {
-  const host = document.getElementById("chairs");
+  const host = document.getElementById("tabs");
   host.replaceChildren();
-  const order = data.scholars.map((item) => item.id);
-  const active = order.indexOf(state.scholar);
-  data.scholars.forEach((scholar, index) => {
-    const shift = (index - active + data.scholars.length) % data.scholars.length;
-    const angle = -80 + shift * 32;
+  data.scholars.forEach((scholar) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = scholar.id === state.scholar ? "chair on" : "chair";
-    button.style.left = `calc(50% + ${Math.sin(angle * Math.PI / 180) * 150}px)`;
-    button.style.transform = "translateX(-50%)";
-    button.innerHTML = `<div class="lantern"></div><div class="seat"></div><div>${scholar.name}</div>`;
+    button.className = scholar.id === state.scholar ? "tab on" : "tab";
+    button.textContent = scholar.name;
     button.addEventListener("click", () => {
       state.scholar = scholar.id;
       renderTafsir();
       renderChairs();
-      requestAnimationFrame(drawThread);
     });
     host.append(button);
   });
@@ -380,16 +421,8 @@ function showGloss(word) {
   title.textContent = word;
   gloss.append(title);
   const body = document.createElement("p");
-  if (found) {
-    body.textContent = found.meaning;
-    const cite = document.createElement("p");
-    cite.className = "cite";
-    cite.textContent = found.source;
-    gloss.append(body, cite);
-  } else {
-    body.textContent = "لا يرد لهذه الكلمة شرح في الميسر في الغريب لهذه الآية.";
-    gloss.append(body);
-  }
+  body.textContent = found ? found.meaning : "لا شرح لهذه الكلمة في هذه الآية.";
+  gloss.append(body);
 }
 function paintTools() {
   document.getElementById("fav").textContent = favs().includes(state.key) ? "في المفضلة" : "المفضلة";
@@ -403,21 +436,15 @@ function showCard(surah) {
   title.textContent = `سورة ${surah.name}`;
   const place = document.createElement("p");
   place.innerHTML = `<span class="place">${surah.place === "madani" ? "مدنية" : "مكية"}</span>`;
-  const meta = document.createElement("p");
-  meta.className = "cite";
-  meta.textContent = "مكية أو مدنية حسب حقل revelation_place في quran.com API.";
   const heading = document.createElement("h3");
   heading.textContent = "من تفسير ابن كثير";
   const text = document.createElement("p");
   text.textContent = surah.intro.text;
-  const cite = document.createElement("p");
-  cite.className = "cite";
-  cite.textContent = surah.intro.cite;
   const close = document.createElement("button");
   close.type = "button";
   close.textContent = "إغلاق";
   close.addEventListener("click", () => { card.hidden = true; });
-  card.append(title, place, meta, heading, text, cite, close);
+  card.append(title, place, heading, text, close);
 }
 
 function neighbors(delta) {
@@ -452,10 +479,44 @@ document.getElementById("next").addEventListener("click", () => { stopAudio(); g
 document.getElementById("prev").addEventListener("click", () => { stopAudio(); go(-1); });
 document.getElementById("fav").addEventListener("click", toggleFav);
 
+function clearSpoken() {
+  document.querySelectorAll(".spoken").forEach((el) => el.classList.remove("spoken"));
+}
+function markSpoken(index) {
+  clearSpoken();
+  if (index < 0) return;
+  document.querySelectorAll("[data-wi]").forEach((el) => {
+    const ids = el.dataset.wi.split(",").filter(Boolean).map(Number);
+    if (ids.includes(index)) el.classList.add("spoken");
+  });
+}
+function spokenIndex(ayah) {
+  const words = ayah.text.split(" ").filter(Boolean);
+  const ms = player.currentTime * 1000;
+  if (ayah.timings && ayah.timings.length === words.length && player.duration) {
+    const end = ayah.timings[ayah.timings.length - 1][1] || 1;
+    const scale = (player.duration * 1000) / end;
+    let index = -1;
+    ayah.timings.forEach(([start, stop], i) => {
+      if (ms >= start * scale && ms <= stop * scale + 40) index = i;
+    });
+    return index;
+  }
+  const weights = words.map((word) => Math.max(1, fold(word).length));
+  const total = weights.reduce((sum, n) => sum + n, 0);
+  const pos = player.duration ? player.currentTime / player.duration : 0;
+  let cursor = 0;
+  for (let i = 0; i < weights.length; i += 1) {
+    cursor += weights[i] / total;
+    if (pos <= cursor) return i;
+  }
+  return words.length - 1;
+}
 function stopAudio() {
   queue = [];
   state.pagePlay = false;
   player.pause();
+  clearSpoken();
 }
 function playCurrent() {
   const ayah = byKey.get(state.key);
@@ -474,7 +535,13 @@ document.getElementById("play-page").addEventListener("click", async () => {
   state.pagePlay = true;
   await playCurrent();
 });
+player.addEventListener("timeupdate", () => {
+  const ayah = byKey.get(state.key);
+  if (!ayah || player.paused) return;
+  markSpoken(spokenIndex(ayah));
+});
 player.addEventListener("ended", async () => {
+  clearSpoken();
   if (!state.pagePlay || !queue.length) return;
   state.key = queue.shift();
   state.word = null;
@@ -492,27 +559,26 @@ document.getElementById("compare").addEventListener("click", () => {
   for (const id of ["kathir", "saddi"]) {
     const block = ayah.tafsirs.find((item) => item.id === id);
     const col = document.createElement("div");
-    const select = document.createElement("select");
-    for (const scholar of data.scholars) {
-      const option = document.createElement("option");
-      option.value = scholar.id;
-      option.textContent = scholar.name;
-      option.selected = scholar.id === id;
-      select.append(option);
-    }
+    const tabs = document.createElement("div");
+    tabs.className = "tabs";
     const scroll = document.createElement("div");
     scroll.className = "scroll";
-    const fill = () => {
-      const chosen = ayah.tafsirs.find((item) => item.id === select.value);
-      scroll.textContent = chosen.text || "غير متوفر في هذا المصدر.";
-      const cite = document.createElement("p");
-      cite.className = "cite";
-      cite.textContent = chosen.cite;
-      scroll.append(cite);
+    const fill = (scholarId) => {
+      tabs.querySelectorAll("button").forEach((button) => button.classList.toggle("on", button.dataset.id === scholarId));
+      const chosen = ayah.tafsirs.find((item) => item.id === scholarId);
+      scroll.textContent = chosen.text || "غير متوفر لهذه الآية.";
     };
-    select.addEventListener("change", fill);
-    fill();
-    col.append(select, scroll);
+    data.scholars.forEach((scholar) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.id = scholar.id;
+      button.className = scholar.id === id ? "tab on" : "tab";
+      button.textContent = scholar.name;
+      button.addEventListener("click", () => fill(scholar.id));
+      tabs.append(button);
+    });
+    fill(id);
+    col.append(tabs, scroll);
     cols.append(col);
   }
   const scrolls = [...cols.querySelectorAll(".scroll")];
@@ -534,7 +600,7 @@ document.getElementById("balagha").addEventListener("click", () => {
   if (ayah.surah !== 112) {
     const view = document.getElementById("balagha-view");
     view.hidden = false;
-    view.innerHTML = `<h2>البلاغة</h2><p>قريباً</p><p>${data.balagha.note}</p><button type="button" id="bal-close">إغلاق</button>`;
+    view.innerHTML = `<h2>البلاغة</h2><p>قريباً</p><button type="button" id="bal-close">إغلاق</button>`;
     view.querySelector("#bal-close").addEventListener("click", () => { view.hidden = true; });
     return;
   }
@@ -543,33 +609,12 @@ document.getElementById("balagha").addEventListener("click", () => {
   renderAyahText(ayah);
 });
 
-function drawThread() {
-  const svg = document.getElementById("thread");
-  svg.replaceChildren();
-  if (document.getElementById("reader").hidden) return;
-  const mark = document.querySelector(".w.on");
-  const target = document.getElementById("ayah-text");
-  if (!mark || !target) return;
-  const a = mark.getBoundingClientRect();
-  const b = target.getBoundingClientRect();
-  const x1 = a.left + a.width / 2;
-  const y1 = a.top + a.height / 2;
-  const x2 = b.left;
-  const y2 = b.top + b.height / 2;
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", `M ${x1} ${y1} C ${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}`);
-  path.setAttribute("fill", "none");
-  path.setAttribute("stroke", "#a68445");
-  path.setAttribute("stroke-width", "1.4");
-  svg.append(path);
-}
-window.addEventListener("resize", drawThread);
 window.addEventListener("scroll", () => {
   const mushaf = document.getElementById("mushaf");
+  if (!mushaf) return;
   if (window.innerWidth <= 860 && window.matchMedia("(orientation: portrait)").matches) {
     mushaf.classList.toggle("compact", window.scrollY > 30);
   } else mushaf.classList.remove("compact");
-  drawThread();
 }, { passive: true });
 
 setTimeout(() => document.getElementById("intro").classList.add("leave"), 1600);

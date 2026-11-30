@@ -204,16 +204,20 @@ const mushaf = `<!DOCTYPE html>
       <form id="search" role="search">
         <input id="q" placeholder="ابحث عن سورة أو جزء" aria-label="بحث">
       </form>
-      <div id="menu" hidden></div>
     </div>
   </main>
+  <div id="menu" hidden></div>
   <section id="reader" hidden>
-    <button type="button" id="close-book">أغلق المصحف</button>
     <div class="spread">
-      <div class="mushaf" id="mushaf"></div>
+      <div class="mushaf-col">
+        <button type="button" id="close-book">أغلق المصحف</button>
+        <div class="mushaf" id="mushaf"></div>
+      </div>
       <div class="panel">
         <p class="ref" id="ayah-ref"></p>
+        <div class="ayah-nav"><button type="button" id="next">الآية التالية</button></div>
         <h2 class="ayah" id="ayah-text"></h2>
+        <div class="ayah-nav"><button type="button" id="prev">الآية السابقة</button></div>
         <div class="tools">
           <button type="button" id="play" class="fill">تلاوة</button>
           <button type="button" id="play-page">تلاوة الصفحة</button>
@@ -221,17 +225,13 @@ const mushaf = `<!DOCTYPE html>
           <button type="button" id="balagha">البلاغة</button>
           <button type="button" id="fav">المفضلة</button>
         </div>
+        <div class="tabs" id="tabs"></div>
         <div class="tafsir" id="tafsir"></div>
-        <div class="chairs" id="chairs"></div>
+        <div id="surah-divider" class="surah-divider" hidden></div>
         <div class="word-row" id="words"></div>
         <div id="gloss" hidden></div>
-        <div class="ayah-nav">
-          <button type="button" id="prev">السابق</button>
-          <button type="button" id="next">التالي</button>
-        </div>
       </div>
     </div>
-    <svg id="thread"></svg>
   </section>
   <div id="card" class="card" hidden></div>
   <div id="compare-view" class="overlay compare" hidden></div>
