@@ -147,19 +147,20 @@ if (shipped.some((file) => file.endsWith(".webp"))) throw new Error("tafsir imag
 const js = fs.readFileSync(path.join(HIFZ, "assets", "app.js"), "utf8");
 if (!js.includes("WebGLRenderer")) throw new Error("bundle is missing the renderer");
 if (js.includes("everyayah") || js.includes("Sudais")) throw new Error("recitation audio must not ship");
-fs.mkdirSync(path.join(DIST, "assets", "fonts"), { recursive: true });
-fs.mkdirSync(path.join(DIST, "assets", "mushaf"), { recursive: true });
+const V1 = path.join(DIST, "mushaf-v1");
+fs.mkdirSync(path.join(V1, "assets", "fonts"), { recursive: true });
+fs.mkdirSync(path.join(V1, "assets", "mushaf"), { recursive: true });
 for (const [from, name] of FONTS) {
-  fs.copyFileSync(path.join(ROOT, "node_modules", from), path.join(DIST, "assets", "fonts", name));
+  fs.copyFileSync(path.join(ROOT, "node_modules", from), path.join(V1, "assets", "fonts", name));
 }
-fs.copyFileSync(path.join(ROOT, "src", "mushaf.css"), path.join(DIST, "assets", "mushaf.css"));
-fs.copyFileSync(path.join(ROOT, "content", "mushaf.json"), path.join(DIST, "assets", "mushaf.json"));
+fs.copyFileSync(path.join(ROOT, "src", "mushaf.css"), path.join(V1, "assets", "mushaf.css"));
+fs.copyFileSync(path.join(ROOT, "content", "mushaf.json"), path.join(V1, "assets", "mushaf.json"));
 for (const page of [603, 604]) {
-  fs.copyFileSync(path.join(ROOT, "content", "mushaf", `p${page}.woff2`), path.join(DIST, "assets", "mushaf", `p${page}.woff2`));
-  fs.copyFileSync(path.join(ROOT, "content", "mushaf", `page-${page}.svg`), path.join(DIST, "assets", "mushaf", `page-${page}.svg`));
+  fs.copyFileSync(path.join(ROOT, "content", "mushaf", `p${page}.woff2`), path.join(V1, "assets", "mushaf", `p${page}.woff2`));
+  fs.copyFileSync(path.join(ROOT, "content", "mushaf", `page-${page}.svg`), path.join(V1, "assets", "mushaf", `page-${page}.svg`));
 }
-fs.copyFileSync(path.join(HIFZ, "assets", "favicon-32.png"), path.join(DIST, "assets", "favicon-32.png"));
-const mushafJs = spawnSync("npx", ["esbuild", "src/mushaf.js", "--bundle", "--format=esm", "--outfile=dist/assets/mushaf.js", "--minify"], {
+fs.copyFileSync(path.join(HIFZ, "assets", "favicon-32.png"), path.join(V1, "assets", "favicon-32.png"));
+const mushafJs = spawnSync("npx", ["esbuild", "src/mushaf.js", "--bundle", "--format=esm", "--outfile=dist/mushaf-v1/assets/mushaf.js", "--minify"], {
   cwd: ROOT,
   stdio: "inherit"
 });
@@ -172,8 +173,8 @@ const mushaf = `<!DOCTYPE html>
   <title>تفسّر</title>
   <meta name="description" content="مصحف التفسير">
   <meta name="theme-color" content="#f4efe6">
-  <link rel="icon" href="/tafsir/assets/favicon-32.png">
-  <link rel="stylesheet" href="/tafsir/assets/mushaf.css">
+  <link rel="icon" href="/tafsir/mushaf-v1/assets/favicon-32.png">
+  <link rel="stylesheet" href="/tafsir/mushaf-v1/assets/mushaf.css">
 </head>
 <body>
   <div id="intro"><div class="brand">تفسّر</div></div>
@@ -248,13 +249,16 @@ const mushaf = `<!DOCTYPE html>
   </footer>
   <div id="card" class="card" hidden></div>
   <div id="compare-view" class="overlay compare" hidden></div>
-  <script type="module" src="/tafsir/assets/mushaf.js"></script>
+  <script type="module" src="/tafsir/mushaf-v1/assets/mushaf.js"></script>
 </body>
 </html>
 `;
-fs.writeFileSync(path.join(DIST, "index.html"), mushaf);
+fs.mkdirSync(V1, { recursive: true });
+fs.writeFileSync(path.join(V1, "index.html"), mushaf);
+fs.writeFileSync(path.join(V1, "404.html"), mushaf.replace("</title>", `</title>\n  <script>location.replace("/tafsir/mushaf-v1/")</script>`));
 fs.writeFileSync(path.join(DIST, ".nojekyll"), "");
-fs.writeFileSync(path.join(DIST, "404.html"), mushaf.replace("</title>", `</title>\n  <script>location.replace("/tafsir/")</script>`));
 const { buildClassic } = await import("./build-classic.mjs");
 await buildClassic(DIST);
+const { buildPlatform } = await import("./build-platform.mjs");
+await buildPlatform(DIST);
 console.log(`hifz galaxy: ${data.surahs.length} surahs, ${data.juzs.length} juz, ${data.events.length} events`);

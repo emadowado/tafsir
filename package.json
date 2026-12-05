@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/fetch-quran.mjs && node scripts/build.mjs",
     "preview": "node scripts/preview.mjs"
   },
   "dependencies": {

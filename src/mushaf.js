@@ -1,7 +1,7 @@
 import { BALAGHA, CATEGORIES } from "./ikhlas-balagha.js";
 import { LONG, extractAsbab, isnadRanges, segment, splitSentences } from "./segment.js";
 
-const BASE = "/tafsir";
+const BASE = "/tafsir/mushaf-v1";
 const data = await fetch(`${BASE}/assets/mushaf.json`).then((res) => res.json());
 const byKey = new Map(data.ayahs.map((ayah) => [ayah.key, ayah]));
 const bySurah = new Map(data.surahs.map((surah) => [surah.n, surah]));
