@@ -1,16 +1,31 @@
 :root {
-  --bg-0: #0e0f12;
-  --bg-1: #15171c;
-  --bg-2: #1c1f26;
-  --line: #2a2e37;
-  --text-1: #ece6d8;
-  --text-2: #b5ae9f;
-  --text-3: #8a8475;
-  --gold: #c9a35b;
-  --gold-soft: rgba(201, 163, 91, 0.14);
-  --gold-line: rgba(201, 163, 91, 0.45);
-  --paper: #efe7d3;
+  --bg-0: #f4efe4;
+  --bg-1: #fffdf8;
+  --bg-2: #f7f1e6;
+  --line: #e3d5bc;
+  --text-1: #1c2b26;
+  --text-2: #3e564c;
+  --text-3: #6d7b73;
+  --gold: #8a6a2b;
+  --gold-soft: rgba(138, 106, 43, 0.12);
+  --gold-line: rgba(138, 106, 43, 0.4);
+  --teal: #0e6b54;
+  --paper: #fbf6ea;
   --ink: #1e1b16;
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  --bg-0: #141816;
+  --bg-1: #1c2320;
+  --bg-2: #24302b;
+  --line: #33403a;
+  --text-1: #f3ecdf;
+  --text-2: #c9c0b0;
+  --text-3: #9aa59c;
+  --gold: #d4b36a;
+  --gold-soft: rgba(212, 179, 106, 0.16);
+  --gold-line: rgba(212, 179, 106, 0.45);
+  --teal: #7dcec0;
   color-scheme: dark;
 }
 @font-face { font-family: "Scheherazade New"; src: url("fonts/scheherazade-new-arabic-400-normal.woff2") format("woff2"); font-display: swap; }
@@ -25,11 +40,12 @@ a { color: inherit; }
 [hidden] { display: none !important; }
 .topbar {
   position: fixed; inset: 0 0 auto 0; z-index: 30; height: 52px;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 16px; background: rgba(14, 15, 18, 0.94); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 12px; background: color-mix(in srgb, var(--bg-0) 92%, transparent); border-bottom: 1px solid var(--line);
 }
+.nav-btns { display: flex; gap: 6px; }
 .where { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.where b { font-family: "Scheherazade New", serif; font-weight: 400; font-size: 1.5rem; }
+.where b { font-family: "Scheherazade New", serif; font-weight: 400; font-size: 1.5rem; color: var(--teal); }
 .where span { color: var(--gold); }
 #menu-btn, .ghost {
   background: transparent; border: 1px solid var(--line); border-radius: 3px; color: var(--text-2); padding: 6px 12px;
@@ -52,10 +68,10 @@ a { color: inherit; }
 @keyframes float { 50% { transform: translateY(-8px); } }
 .services { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
 .service {
-  text-align: start; background: linear-gradient(180deg, #1a1d24, #12141a); border: 1px solid var(--line);
-  border-radius: 12px; padding: 16px; min-height: 108px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  text-align: start; background: var(--bg-1); border: 1px solid var(--line);
+  border-radius: 14px; padding: 16px; min-height: 108px; box-shadow: 0 10px 24px rgba(60, 40, 10, 0.06);
 }
-.service b { display: block; font-family: "Scheherazade New", serif; font-size: 1.45rem; font-weight: 400; color: var(--text-1); }
+.service b { display: block; font-family: "Scheherazade New", serif; font-size: 1.45rem; font-weight: 400; color: var(--teal); }
 .service small { display: block; margin-top: 6px; color: var(--text-2); line-height: 1.6; }
 .service i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-inline-end: 8px; }
 .service.static { cursor: default; }
@@ -121,7 +137,7 @@ a { color: inherit; }
 .surah-divider { border-bottom: 2px dotted var(--gold); margin: 16px 0; }
 .dock {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 6px;
-  padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: rgba(14, 15, 18, 0.96); border-top: 1px solid var(--line);
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg-0) 94%, white); border-top: 1px solid var(--line);
 }
 .tabs { display: flex; gap: 6px; overflow-x: auto; flex: 1; min-width: 0; }
 .tab, #layers-btn, #compare-btn, #play {
@@ -151,8 +167,8 @@ a { color: inherit; }
 }
 #drawer.is-open { opacity: 1; pointer-events: auto; }
 .index {
-  width: min(22rem, 100%); max-height: min(86dvh, 740px); overflow: auto; background: #12100e; color: #f4ead8;
-  border: 1px solid rgba(215, 192, 138, 0.85); box-shadow: 0 0 0 7px #12100e, 0 0 0 8px rgba(215, 192, 138, 0.4);
+  width: min(24rem, 100%); max-height: min(86dvh, 740px); overflow: auto; background: var(--bg-1); color: var(--text-1);
+  border: 1px solid var(--gold-line); box-shadow: 0 0 0 6px var(--bg-0), 0 24px 60px rgba(40, 30, 10, 0.16);
   padding: 18px 16px 20px; transform: translateY(12px); transition: transform 0.35s ease;
 }
 #drawer.is-open .index { transform: none; }
@@ -161,8 +177,14 @@ a { color: inherit; }
 .ornament { height: 1px; margin: 12px 8px; background: linear-gradient(90deg, transparent, rgba(215, 192, 138, 0.8), transparent); }
 #drawer-nav button, #drawer-nav a {
   display: block; width: 100%; text-align: start; text-decoration: none; background: transparent; border: 0;
-  border-bottom: 1px solid rgba(215, 192, 138, 0.14); color: #f4ead8; padding: 12px 4px; font-family: "Scheherazade New", serif; font-size: 1.35rem;
+  border-bottom: 1px solid var(--line); color: var(--text-1); padding: 12px 4px; font-family: "Scheherazade New", serif; font-size: 1.35rem;
 }
+.book-card { border: 1px solid var(--line); background: var(--bg-1); border-radius: 12px; padding: 12px; text-align: start; min-height: 96px; }
+.book-card b { display: block; color: var(--teal); font-family: "Scheherazade New", serif; font-size: 1.3rem; font-weight: 400; }
+.book-card small { color: var(--text-3); }
+.book-card.soon { opacity: 0.62; }
+.group-title { margin: 18px 0 8px; color: var(--gold); font-size: 0.95rem; }
+.conceal [data-wi]:not(.shown) { color: transparent; -webkit-text-fill-color: transparent; background: var(--gold-soft); border-radius: 4px; }
 .index-quiet { display: flex; flex-wrap: wrap; gap: 8px; }
 .index-quiet button, .index-quiet select { background: transparent; border: 0; color: #cbbfa6; min-height: 40px; }
 .sync-note { color: var(--text-3); font-size: 0.8rem; margin: 0; }
