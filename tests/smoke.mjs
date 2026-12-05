@@ -36,6 +36,9 @@ function attach(page) {
   page.on("console", (msg) => {
     if (msg.type() === "error") page._errs.push(msg.text());
   });
+  page.on("response", (res) => {
+    if (res.status() >= 400) page._errs.push(`HTTP ${res.status()} ${res.url()}`);
+  });
 }
 
 async function runSize(browser, width, height, label) {
@@ -47,23 +50,37 @@ async function runSize(browser, width, height, label) {
   check(`${label} home title`, title.includes("تفسّر"), title);
   check(`${label} home console`, (await errorsOf(page)).length === 0, (await errorsOf(page)).slice(0, 2).join(" | "));
   const cards = await page.locator(".service").count();
-  check(`${label} service cards`, cards >= 12, String(cards));
+  check(`${label} service cards`, cards === 11, String(cards));
   await shot(page, `${label}-home`);
 
-  const services = await page.locator(".service").allInnerTexts();
-  for (const raw of services) {
-    const name = raw.split("\n")[0].trim();
-    await page.locator(".service", { hasText: name }).first().click();
-    await settle(page, name.includes("مراجعة") || name.includes("مقارنة") ? 1600 : 500);
-    const heading = await page.locator("#app h1, #app h2").first().textContent().catch(() => "");
-    const reader = await page.locator("#reader").isVisible().catch(() => false);
+  const routes = [
+    ["read", "القارئ", true],
+    ["tafsir-library", "مكتبة التفاسير", false],
+    ["compare", "مقارنة", false],
+    ["word", "عدسة الكلمة", false],
+    ["balagha", "البلاغة", false],
+    ["gharib", "غريب القرآن", false],
+    ["hifz", "الحفظ", false],
+    ["search", "البحث", false],
+    ["recite", "التلاوة", false],
+    ["sciences", "علوم القرآن", false],
+    ["help", "المساعدة", false]
+  ];
+  for (const [route, name, isReader] of routes) {
+    await page.locator(`.service[data-route="${route}"]`).click();
+    await settle(page, route === "compare" ? 1200 : 400);
+    const hash = new URL(page.url()).hash;
+    const reader = await page.locator("#reader").isVisible();
+    const homeVisible = await page.locator("#home").isVisible();
+    const heading = await page.locator("#home h1").textContent().catch(() => "");
     const back = await page.locator("#back").isVisible();
-    check(`${label} open ${name}`, Boolean(heading || reader), heading || "no heading");
-    check(`${label} back visible ${name}`, back);
-    await shot(page, `${label}-${name.replace(/\s+/g, "-").slice(0, 24)}`);
-    if (await page.locator("#home-btn").isVisible()) await page.locator("#home-btn").click({ force: true });
-    await page.waitForSelector("#app h1");
-    await settle(page, 200);
+    check(`${label} route ${route}`, hash.includes(`/${route}`), hash);
+    check(`${label} only ${name}`, isReader ? reader && !homeVisible : !reader && homeVisible && heading.includes(name), `${heading} reader=${reader}`);
+    check(`${label} back ${route}`, back);
+    await shot(page, `${label}-${route}`);
+    await page.locator("#home-btn").click();
+    await page.waitForSelector("#home h1");
+    check(`${label} home after ${route}`, await page.locator("#reader").isHidden());
   }
 
   await page.locator("#q").fill("الله لا إله إلا هو");
@@ -166,8 +183,8 @@ async function runSize(browser, width, height, label) {
     check(`${label} search ${query}`, n > 0, String(n));
   }
 
-  await page.goto(`${BASE}1/1`, { waitUntil: "domcontentloaded" });
-  await page.waitForSelector("#play");
+  await page.goto(`${BASE}#/recite`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("#play", { state: "visible" });
   await settle(page, 800);
   const chips = await page.locator("#reciter-chips button").count();
   check(`${label} reciter chips`, chips >= 5, String(chips));
@@ -195,9 +212,88 @@ async function runSize(browser, width, height, label) {
   const rep = await page.locator("#repeat-btn").innerText();
   check(`${label} repeat`, rep.includes("٣") || rep.includes("3"), rep);
 
-  await page.locator("#menu-btn").click();
-  await page.locator("#fav").click();
-  await page.locator("#drawer").click({ position: { x: 8, y: 8 } });
+  const repeatBox = await page.locator("#repeat-btn").boundingBox();
+  check(`${label} repeat on screen`, Boolean(repeatBox && repeatBox.x >= 0 && repeatBox.x + repeatBox.width <= width + 1), JSON.stringify(repeatBox));
+
+  await page.locator("#home-btn").click();
+  await page.waitForSelector("#index-btn");
+  await page.locator("#index-btn").click();
+  await page.waitForSelector(".surah-row");
+  const surahCount = await page.locator(".surah-row").count();
+  check(`${label} surah index`, surahCount === 114, String(surahCount));
+  await page.locator("#index-q").fill("الكهف");
+  await settle(page, 150);
+  const filtered = await page.locator(".surah-row").count();
+  check(`${label} surah search`, filtered === 1, String(filtered));
+  await page.locator(".surah-row").first().click();
+  await page.waitForSelector("#reader", { state: "visible" });
+  await page.waitForFunction(() => document.querySelectorAll(".w").length > 10);
+  const where = await page.locator("#where-name").innerText();
+  check(`${label} open الكهف`, where.includes("الكهف") && page.url().includes("18"), where);
+
+  await page.locator("#index-btn").click();
+  await page.locator('.index-tabs button[data-tab="juz"]').click();
+  await page.locator(".surah-row").first().click();
+  await page.waitForFunction(() => document.querySelector("#where-name")?.textContent?.includes("الفاتحة"));
+  check(`${label} juz index`, (await page.locator("#where-name").innerText()).includes("الفاتحة"));
+
+  await page.locator("#index-btn").click();
+  await page.locator('.index-tabs button[data-tab="page"]').click();
+  await page.locator('#index-list input[aria-label="رقم الصفحة"]').fill("1");
+  await page.locator('#index-list button[type="submit"]').click();
+  await page.waitForFunction(() => document.querySelectorAll(".w").length > 10);
+  check(`${label} page index`, (await page.locator(".w").count()) > 10);
+
+  await page.goto(`${BASE}#/gharib`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("#gharib-surah");
+  await page.locator("#gharib-surah").selectOption("2");
+  await page.locator("#gharib-ayah").fill("255");
+  await page.locator("#gharib-surah").locator("xpath=ancestor::form").locator("button[type=submit]").click();
+  await settle(page, 1200);
+  const gloss = (await page.locator("#gharib-list").innerText()).replace(/[\u064B-\u065F\u0670]/g, "");
+  check(`${label} gharib kursi`, gloss.includes("نعاس"), gloss.slice(0, 80));
+  await page.evaluate(() => {
+    const button = [...document.querySelectorAll("#gharib-words button")].find((el) => el.textContent.includes("سِنَة") || el.textContent.includes("سنة"));
+    button?.click();
+  });
+  await settle(page, 200);
+  const meaning = (await page.locator("#gharib-meaning").innerText()).replace(/[\u064B-\u065F\u0670]/g, "");
+  check(`${label} gharib word`, meaning.includes("نعاس"), meaning);
+  await page.locator("#gharib-quiz").click();
+  await settle(page, 400);
+  const quote = await page.locator("#quiz-quote").innerText();
+  const hiddenAnswer = await page.locator("#quiz-answer").isHidden();
+  await page.locator("#quiz-reveal").click();
+  const answer = await page.locator("#quiz-answer").innerText();
+  check(`${label} gharib quiz`, quote.length > 1 && hiddenAnswer && answer.length > 1, answer.slice(0, 40));
+
+  await page.goto(`${BASE}#/hifz`, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("#hifz-start");
+  await page.locator("#hifz-surah").selectOption("1");
+  await page.locator("#hifz-from").fill("1");
+  await page.locator("#hifz-to").fill("1");
+  await page.locator("#hifz-repeat-ayah").fill("1");
+  await page.locator("#hifz-repeat-range").fill("1");
+  await page.locator("#hifz-mode").selectOption("all");
+  await page.locator("#hifz-start").click();
+  await page.waitForSelector(".hifz-word.is-hidden");
+  const hiddenCount = await page.locator(".hifz-word.is-hidden").count();
+  const beforeWord = await page.locator(".hifz-word.is-hidden").first().innerText();
+  await page.locator(".hifz-word.is-hidden").first().click();
+  const afterWord = await page.locator("#hifz-board button").first().innerText();
+  check(`${label} hifz hide`, hiddenCount > 2 && beforeWord.includes("•"), `${hiddenCount} ${beforeWord}`);
+  check(`${label} hifz reveal`, !afterWord.includes("•") && afterWord.length > 1, afterWord);
+  await settle(page, 1200);
+  const hifzAudio = await page.evaluate(() => {
+    const audio = document.querySelector("audio");
+    return audio ? { paused: audio.paused, src: audio.currentSrc } : null;
+  });
+  check(`${label} hifz audio`, Boolean(hifzAudio && hifzAudio.src.includes("001001")), JSON.stringify(hifzAudio));
+  await page.locator("#hifz-done").click();
+  await settle(page, 200);
+  const progress = await page.locator("#hifz-progress").innerText();
+  check(`${label} hifz progress`, progress.includes("١") || progress.includes("1"), progress);
+
   await page.locator("#theme-btn").click();
   const theme = await page.evaluate(() => document.documentElement.dataset.theme || "light");
   check(`${label} theme`, theme === "dark" || theme === "light", theme);

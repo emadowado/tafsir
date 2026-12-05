@@ -98,23 +98,30 @@ function audioFile(key, folder) {
 const app = document.getElementById("app");
 app.innerHTML = `
 <header class="topbar">
-  <div class="nav-btns">
-    <button type="button" id="back">رجوع</button>
-    <button type="button" id="home-btn">الرئيسية</button>
-  </div>
-  <div class="where"><b id="where-name">تفسّر</b><span id="where-ayah"></span></div>
-  <div class="nav-btns">
-    <button type="button" id="theme-btn">الوضع</button>
-    <button type="button" id="menu-btn">القائمة</button>
-  </div>
+  <button type="button" id="back" class="btn btn-ghost" aria-label="رجوع"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg><span class="lbl-wide">رجوع</span></button>
+  <button type="button" id="home-btn" class="btn btn-ghost logo" aria-label="الرئيسية">تفسّر</button>
+  <div class="where"><b id="where-name"></b><span id="where-ayah"></span></div>
+  <button type="button" id="index-btn" class="btn btn-secondary" aria-label="فهرس السور"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12v14H6zM9 9h6M9 13h6"/></svg><span class="lbl-wide">السور</span></button>
+  <button type="button" id="search-btn" class="btn btn-icon btn-ghost" aria-label="بحث"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM15 15l4 4"/></svg></button>
+  <button type="button" id="theme-btn" class="btn btn-ghost" aria-label="الوضع">الوضع</button>
 </header>
 <main id="home"></main>
 <section id="reader" hidden>
   <div class="mushaf-col"><div class="mushaf" id="mushaf"></div></div>
   <div class="panel">
-    <div class="ayah-nav"><button type="button" id="next">الآية التالية</button></div>
+    <div class="ayah-nav"><button type="button" id="next" class="btn btn-ghost">الآية التالية</button></div>
     <h2 class="ayah" id="ayah-text"></h2>
-    <div class="ayah-nav"><button type="button" id="prev">الآية السابقة</button></div>
+    <div class="ayah-nav"><button type="button" id="prev" class="btn btn-ghost">الآية السابقة</button></div>
+    <div class="reader-tools">
+      <select id="script-select" aria-label="الرسم">
+        <option value="madinah">مصحف المدينة</option>
+        <option value="text">النص العثماني</option>
+        <option value="warsh">ورش</option>
+        <option value="indopak">الرسم الباكستاني</option>
+      </select>
+      <button type="button" id="listen" class="btn btn-secondary">التلاوة</button>
+      <button type="button" id="share" class="btn btn-ghost">مشاركة</button>
+    </div>
     <div id="script-box" class="vocab" hidden></div>
     <div id="vocab" class="vocab"></div>
     <div id="lens" class="lens" hidden></div>
@@ -123,61 +130,50 @@ app.innerHTML = `
   </div>
 </section>
 <footer class="dock" id="dock" hidden>
-  <div class="dock-row">
-    <button type="button" id="play" title="تلاوة">تلاوة</button>
+  <div class="dock-row" id="dock-recite">
+    <button type="button" id="play" class="btn btn-primary" title="تلاوة">تلاوة</button>
     <div id="reciter-chips" class="chips"></div>
-    <button type="button" id="repeat-btn" title="تكرار">×١</button>
+    <button type="button" id="repeat-btn" class="btn btn-secondary" title="تكرار">تكرار ×١</button>
   </div>
-  <div class="dock-row">
+  <div class="dock-row" id="dock-books">
     <div class="tabs" id="tabs"></div>
-    <button type="button" id="balagha-btn" title="البلاغة">البلاغة</button>
-    <button type="button" id="compare-btn" title="مقارنة">مقارنة</button>
-    <button type="button" id="layers-btn" title="طبقات">طبقات</button>
+    <button type="button" id="balagha-btn" class="btn btn-secondary" title="البلاغة">البلاغة</button>
+    <button type="button" id="compare-btn" class="btn btn-secondary" title="مقارنة">مقارنة</button>
+    <button type="button" id="layers-btn" class="btn btn-secondary" title="طبقات">طبقات</button>
   </div>
   <div id="layer-menu" class="overlay" hidden></div>
 </footer>
-<aside id="drawer" aria-hidden="true"><div class="index"></div></aside>
+<aside id="surah-index" hidden><div class="sheet" id="index-sheet"></div></aside>
 <div id="pop" hidden></div>
 <div id="card" class="card" hidden></div>
-<div id="compare-view" class="overlay compare" hidden></div>
 <p id="sync-note" class="sync-note" hidden></p>`;
 document.getElementById("seo")?.setAttribute("hidden", "");
 
 const SERVICES = [
-  ["reader", "القارئ المزدوج", "صفحة المصحف ثابتة، والتفسير إلى جانبها"],
-  ["library", "مكتبة التفاسير", "مجموعات كأمهات التفسير واللغة والآثار"],
+  ["read", "القارئ", "صفحة المصحف، والتفسير إلى جانبها"],
+  ["tafsir-library", "مكتبة التفاسير", "مجموعات التفاسير، وتفتح في القارئ"],
   ["compare", "مقارنة التفاسير", "قولان جنباً إلى جنب من النص المحفوظ"],
-  ["lens", "عدسة الكلمة", "المعنى والجذر ومواضع الكلمة"],
-  ["balagha", "مستكشف البلاغة", "خمسة أصناف ملوّنة حيث وُثّق النص"],
-  ["tilawa", "التلاوة والتكرار", "اختيار القارئ وتكرار الآية"],
-  ["search", "البحث الذكي", "نص الآية بلا تشكيل، أو السورة ورقمها"],
-  ["self", "القرآن يفسر نفسه", "الآيات المستشهد بها داخل التفسير"],
-  ["surahs", "بطاقات السور", "مكية أو مدنية، ومطلع التفسير المحفوظ"],
+  ["word", "عدسة الكلمة", "الجذر والمعنى ومواضع الكلمة"],
+  ["balagha", "البلاغة", "ما وُثّق من سورة الإخلاص"],
+  ["gharib", "غريب القرآن", "معنى اللفظ في كل آية"],
+  ["hifz", "الحفظ", "نطاق، وتكرار، وإخفاء الكلمات"],
+  ["search", "البحث", "آية بلا تشكيل، أو سورة ورقم"],
+  ["recite", "التلاوة", "القارئ، وتكرار الآية"],
   ["sciences", "علوم القرآن", "إعراب وقراءات وأسباب النزول"],
-  ["mushafs", "المصاحف", "مصحف المدينة، ورش، والرسم الباكستاني"],
-  ["lexicon", "المعاجم", "الغريب والجذر"],
-  ["hifz", "معين الحفظ", "إخفاء الكلمات ثم كشفها"],
-  ["quiz", "مراجعة الغريب", "اكشف المعنى بعد التذكر"],
-  ["share", "مشاركة آية", "صورة للآية مع طرف من تفسيرها"],
   ["help", "المساعدة", "اختصارات والقفز إلى آية"]
 ];
 function iconFor(id) {
   const paths = {
-    reader: "M4 5h7v14H4zM13 5h7v14h-7",
-    library: "M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 0-3 3z",
+    read: "M4 5h7v14H4zM13 5h7v14h-7",
+    "tafsir-library": "M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 0-3 3z",
     compare: "M5 6h6v12H5zM13 6h6v12h-6",
-    lens: "M11 6a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM15 15l4 4",
+    word: "M11 6a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM15 15l4 4",
     balagha: "M5 16c2-6 4-6 7-12 3 6 5 6 7 12",
-    tilawa: "M8 6v12M12 4v16M16 8v8",
-    search: "M11 6a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM15 15l4 4",
-    self: "M7 8h10M7 12h10M7 16h6",
-    surahs: "M6 5h12v14H6zM9 9h6M9 13h6",
-    sciences: "M12 4l7 4v8l-7 4-7-4V8z",
-    mushafs: "M4 7h16v11H4zM8 7V5h8v2",
-    lexicon: "M6 5h9a3 3 0 0 1 3 3v11H9a3 3 0 0 0-3 3z",
+    gharib: "M6 5h9a3 3 0 0 1 3 3v11H9a3 3 0 0 0-3 3z",
     hifz: "M7 8h10M7 12h10M7 16h6",
-    quiz: "M12 6a4 4 0 0 1 2 7c-.8.6-1 1-1 2M12 18h.01",
-    share: "M8 12l8-5M8 12l8 5M8 12H5",
+    search: "M11 6a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM15 15l4 4",
+    recite: "M8 6v12M12 4v16M16 8v8",
+    sciences: "M12 4l7 4v8l-7 4-7-4V8z",
     help: "M12 17h.01M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.4-1 1-1 1.7"
   };
   return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[id] || paths.help}"/></svg>`;
@@ -226,8 +222,9 @@ function paintHome() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "service";
+    button.dataset.route = id;
     button.innerHTML = `${iconFor(id)}<span><b>${name}</b><small>${text}</small></span>`;
-    button.addEventListener("click", () => openService(id));
+    button.addEventListener("click", () => navigate(id));
     services.append(button);
   });
   const foot = document.createElement("footer");
@@ -288,100 +285,159 @@ function addHit(host, key, extra) {
   const snip = document.createElement("small");
   snip.textContent = ayah.text;
   button.append(title, snip);
-  button.addEventListener("click", () => openAyah(key, ayah.ayah === 1));
+  button.addEventListener("click", () => navigate("read", key.replace(":", "/")));
   host.append(button);
 }
-function openService(id) {
-  if (id === "search") { showHome(); document.getElementById("q")?.focus(); return; }
-  if (id === "balagha") return showBalaghaExplorer();
-  if (id === "surahs") return showSurahCards();
-  if (id === "library") return showLibrary();
-  if (id === "sciences") return showSciences();
-  if (id === "mushafs") return showMushafs();
-  if (id === "lexicon") return showLexicon();
-  if (id === "quiz") return showQuiz();
-  if (id === "help") return showHelp();
-  const key = state.key && byKey.has(state.key) ? state.key : "1:1";
-  openAyah(key, false);
-  if (id === "compare") openCompare();
-  if (id === "lens") showLens(byKey.get(key).text.split(" ")[0], 0);
-  if (id === "tilawa") document.getElementById("play").focus();
-  if (id === "self") showCitations();
-  if (id === "share") shareAyah();
-  if (id === "hifz") toggleHide();
+let internal = 0;
+let hifzRun = null;
+function hashRoute() {
+  const raw = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+  const [id, ...rest] = raw.split("/").filter(Boolean);
+  return { id: id || "", rest: rest.join("/") };
+}
+function navigate(id, extra = "") {
+  const hash = id ? `#/${id}${extra ? `/${extra}` : ""}` : "#/";
+  internal += 1;
+  history.pushState({ internal }, "", `${BASE}/${hash}`);
+  renderRoute(id, extra);
+}
+function renderRoute(id, extra = "") {
+  closeFloaters();
+  if (player.dataset.owner === "hifz") {
+    hifzRun = null;
+    player.dataset.owner = "";
+    stopAudio();
+  }
+  if (id === "read") {
+    const parts = extra.split("/").filter(Boolean);
+    const key = parts.length >= 2 ? `${Number(parts[0])}:${Number(parts[1])}` : (state.key || "1:1");
+    openAyah(byKey.has(key) ? key : (state.key || "1:1"), parts[2] === "card", "tafsir", false);
+    paintDock("read");
+    return;
+  }
+  document.getElementById("reader").hidden = true;
+  const pages = {
+    "tafsir-library": showLibrary,
+    compare: showComparePage,
+    word: showWordPage,
+    balagha: showBalaghaExplorer,
+    gharib: showGharibPage,
+    hifz: showHifzPage,
+    search: showSearchPage,
+    recite: showRecitePage,
+    sciences: showSciences,
+    help: showHelp
+  };
+  if (pages[id]) pages[id]();
+  else showHome(false);
+  paintDock(id === "recite" ? "recite" : "off");
+}
+function paintDock(mode) {
+  document.getElementById("dock").hidden = mode === "off";
+  document.getElementById("dock-recite").hidden = mode !== "recite";
+  document.getElementById("dock-books").hidden = mode !== "read";
 }
 
-function setDrawer(open) {
-  const drawer = document.getElementById("drawer");
-  drawer.classList.toggle("is-open", open);
-  drawer.setAttribute("aria-hidden", open ? "false" : "true");
+let indexTab = "surah";
+function setIndex(open) {
+  document.getElementById("surah-index").hidden = !open;
 }
-function buildDrawer() {
-  const index = document.querySelector(".index");
-  index.innerHTML = `
-    <div class="cartouche"><h2>الفهرس</h2></div>
-    <div class="ornament"></div>
-    <form id="menu-search"><input id="mq" placeholder="بحث" aria-label="بحث في القائمة"></form>
-    <div id="menu-results" class="results"></div>
-    <nav id="drawer-nav">
-      <button type="button" data-pane="surahs">السور</button>
-      <button type="button" data-pane="juz">الأجزاء</button>
-      <button type="button" data-pane="fav">المفضلة</button>
-      <button type="button" id="open-compare">المقارنة</button>
-      <button type="button" data-pane="about">عن المنصة</button>
-      <a href="${BASE}/hifz/">الحفظ</a>
-      <a href="${BASE}/mushaf-v1/">النموذج السابق</a>
-    </nav>
-    <div class="ornament"></div>
-    <div class="index-quiet">
-      <button type="button" id="fav">المفضلة</button>
-      <button type="button" id="copy-ayah">نسخ مع المرجع</button>
-      <button type="button" id="share">مشاركة</button>
-      <button type="button" id="repeat">تكرار ×١</button>
-      <button type="button" id="play-page">تلاوة الصفحة</button>
-      <button type="button" id="close-read" hidden>أغلق</button>
+function buildIndex() {
+  const sheet = document.getElementById("index-sheet");
+  sheet.innerHTML = `
+    <div class="sheet-head">
+      <h2>الفهرس</h2>
+      <button type="button" id="index-close" class="btn btn-ghost">إغلاق</button>
     </div>
-    <div id="drawer-pane"></div>`;
-  document.getElementById("mq").addEventListener("input", (event) => renderSearch(event.target.value, document.getElementById("menu-results")));
-  document.getElementById("drawer-nav").addEventListener("click", (event) => {
-    const button = event.target.closest("[data-pane]");
+    <div class="index-tabs" role="tablist">
+      <button type="button" class="btn btn-secondary" data-tab="surah">السور</button>
+      <button type="button" class="btn btn-secondary" data-tab="juz">الأجزاء</button>
+      <button type="button" class="btn btn-secondary" data-tab="page">الصفحات</button>
+    </div>
+    <input id="index-q" placeholder="اسم السورة أو رقمها" aria-label="بحث في الفهرس">
+    <div id="index-list"></div>`;
+  sheet.querySelector(".index-tabs").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-tab]");
     if (!button) return;
-    const pane = document.getElementById("drawer-pane");
-    pane.replaceChildren();
-    if (button.dataset.pane === "surahs") {
-      meta.surahs.forEach((surah) => pane.append(hitButton(`سورة ${surah.name}`, `${surah.n}:1`)));
-    }
-    if (button.dataset.pane === "juz") {
-      meta.juzs.forEach((juz) => pane.append(hitButton(`الجزء ${ar(juz.n)}`, `${juz.surah}:${juz.ayah}`)));
-    }
-    if (button.dataset.pane === "fav") {
-      const list = favs();
-      if (!list.length) pane.append(note("لا مواضع محفوظة بعد"));
-      list.forEach((key) => pane.append(hitButton(`${surahName(key)} ${ar(key.split(":")[1])}`, key)));
-    }
-    if (button.dataset.pane === "about") pane.append(aboutNode());
+    indexTab = button.dataset.tab;
+    paintIndex();
   });
-  document.getElementById("fav").addEventListener("click", toggleFav);
-  document.getElementById("copy-ayah").addEventListener("click", copyAyah);
-  document.getElementById("share").addEventListener("click", shareAyah);
-  document.getElementById("play-page").addEventListener("click", playPage);
-  document.getElementById("open-compare").addEventListener("click", openCompare);
-  document.getElementById("close-read").addEventListener("click", () => {
-    document.getElementById("reader").hidden = true;
-    document.getElementById("dock").hidden = true;
-    document.getElementById("home").hidden = false;
-    document.getElementById("close-read").hidden = true;
-    history.pushState(null, "", `${BASE}/`);
-    setDrawer(false);
-    paintWhere();
+  document.getElementById("index-q").addEventListener("input", paintIndex);
+  document.getElementById("index-close").addEventListener("click", () => setIndex(false));
+  document.getElementById("surah-index").addEventListener("click", (event) => {
+    if (event.target.id === "surah-index") setIndex(false);
   });
+  paintIndex();
 }
-function hitButton(label, key) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = label;
-  button.addEventListener("click", () => { setDrawer(false); openAyah(key, key.endsWith(":1")); });
-  return button;
+function paintIndex() {
+  const list = document.getElementById("index-list");
+  if (!list) return;
+  const query = norm(document.getElementById("index-q").value);
+  document.querySelectorAll(".index-tabs button").forEach((button) => {
+    button.classList.toggle("on", button.dataset.tab === indexTab);
+  });
+  list.replaceChildren();
+  if (indexTab === "surah") {
+    meta.surahs.forEach((surah) => {
+      const name = norm(surah.name);
+      const numeral = String(surah.n);
+      if (query && !name.includes(query) && !numeral.includes(query)) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "surah-row btn btn-ghost";
+      const place = surah.place === "madani" ? "مدنية" : "مكية";
+      button.innerHTML = `<b>سورة ${surah.name}</b><small>${place} · ${ar(surah.ayahs)} آية · ص ${ar(surah.page)}</small>`;
+      button.addEventListener("click", () => { setIndex(false); navigate("read", `${surah.n}/1`); });
+      list.append(button);
+    });
+  }
+  if (indexTab === "juz") {
+    meta.juzs.forEach((juz) => {
+      const ayah = byKey.get(`${juz.surah}:${juz.ayah}`);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "surah-row btn btn-ghost";
+      button.innerHTML = `<b>الجزء ${ar(juz.n)}</b><small>${bySurah.get(juz.surah).name} · ص ${ar(ayah.page)}</small>`;
+      button.addEventListener("click", () => { setIndex(false); navigate("read", `${juz.surah}/${juz.ayah}`); });
+      list.append(button);
+    });
+  }
+  if (indexTab === "page") {
+    const form = document.createElement("form");
+    form.className = "tool";
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "1";
+    input.max = "604";
+    input.placeholder = "رقم الصفحة";
+    input.setAttribute("aria-label", "رقم الصفحة");
+    const go = document.createElement("button");
+    go.type = "submit";
+    go.className = "btn btn-primary";
+    go.textContent = "افتح الصفحة";
+    form.append(input, go);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const page = Number(input.value);
+      const row = meta.ayahs.find((item) => item[2] === page);
+      if (row) { setIndex(false); navigate("read", `${row[0]}/${row[1]}`); }
+    });
+    const grid = document.createElement("div");
+    grid.className = "page-grid";
+    list.append(form, grid);
+    for (let page = 1; page <= 604; page += 1) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn btn-ghost page-num";
+      button.textContent = ar(page);
+      button.addEventListener("click", () => {
+        const row = meta.ayahs.find((item) => item[2] === page);
+        if (row) { setIndex(false); navigate("read", `${row[0]}/${row[1]}`); }
+      });
+      grid.append(button);
+    }
+  }
+  if (!list.children.length) list.append(note("لا نتيجة"));
 }
 function note(text) {
   const p = document.createElement("p");
@@ -410,21 +466,16 @@ function aboutNode() {
 }
 
 function closeFloaters() {
-  ["compare-view", "pop", "card", "layer-menu"].forEach((id) => {
+  ["pop", "card", "layer-menu", "surah-index"].forEach((id) => {
     const node = document.getElementById(id);
     if (node) node.hidden = true;
   });
-  const drawer = document.getElementById("drawer");
-  if (drawer) {
-    drawer.classList.remove("is-open");
-    drawer.setAttribute("aria-hidden", "true");
-  }
 }
 function paintWhere() {
   const name = document.getElementById("where-name");
   const num = document.getElementById("where-ayah");
   if (document.getElementById("reader").hidden) {
-    name.textContent = "تفسّر";
+    name.textContent = "";
     num.textContent = "";
     return;
   }
@@ -484,8 +535,15 @@ function wrapCanvas(ctx, text, y, width) {
   ctx.fillText(line, 960, y);
 }
 
-document.getElementById("menu-btn").addEventListener("click", () => setDrawer(!document.getElementById("drawer").classList.contains("is-open")));
-document.getElementById("drawer").addEventListener("click", (event) => { if (event.target.id === "drawer") setDrawer(false); });
+document.getElementById("index-btn").addEventListener("click", () => setIndex(document.getElementById("surah-index").hidden));
+document.getElementById("search-btn").addEventListener("click", () => navigate("search"));
+document.getElementById("listen").addEventListener("click", () => navigate("recite"));
+document.getElementById("share").addEventListener("click", shareAyah);
+document.getElementById("script-select").addEventListener("change", (event) => {
+  state.script = event.target.value;
+  renderPage();
+  renderScript();
+});
 
 function openAyah(key, card, layer = "tafsir", push = true) {
   const ayah = byKey.get(key);
@@ -497,9 +555,13 @@ function openAyah(key, card, layer = "tafsir", push = true) {
   state.layer = layer;
   document.getElementById("home").hidden = true;
   document.getElementById("reader").hidden = false;
-  document.getElementById("dock").hidden = false;
-  document.getElementById("close-read").hidden = false;
-  if (push) history.pushState({ view: "reader", key, layer }, "", `${BASE}/${ayah.surah}/${ayah.ayah}/`);
+  paintDock("read");
+  const script = document.getElementById("script-select");
+  if (script) script.value = state.script;
+  if (push) {
+    internal += 1;
+    history.pushState({ internal }, "", `${BASE}/#/read/${ayah.surah}/${ayah.ayah}`);
+  }
   savePlace();
   renderReader(card);
 }
@@ -651,10 +713,10 @@ async function showLens(word, index) {
   const rootLine = document.createElement("p");
   rootLine.textContent = root ? `الجذر: ${root}` : "لا جذر لهذه الكلمة في المدونة المحمّلة.";
   lens.append(rootLine);
-  const rows = await gharib(ayah.surah);
-  const found = rows.find((row) => row.ayah === ayah.ayah && row.quote && (norm(row.quote).includes(norm(word)) || norm(word).includes(norm(row.quote))));
+  const rows = (await gharib(ayah.surah)).filter((row) => row.ayah === ayah.ayah);
+  const found = glossForWord(rows, word);
   const body = document.createElement("p");
-  body.textContent = found ? found.meaning : "لا شرح لهذه الكلمة في الغريب المحفوظ لهذه الآية.";
+  body.textContent = found ? `${found.quote}: ${found.meaning}` : "لا شرح لهذه الكلمة في الغريب المحفوظ لهذه الآية.";
   lens.append(body);
   const hits = occurrences(word);
   const where = document.createElement("p");
@@ -712,7 +774,7 @@ function showBalaghaExplorer() {
   home.hidden = false;
   home.replaceChildren();
   const title = document.createElement("h1");
-  title.textContent = "مستكشف البلاغة";
+  title.textContent = "البلاغة";
   const lede = document.createElement("p");
   lede.className = "lede";
   lede.textContent = "الأصناف الخمسة، والنص الموثّق موجود لسورة الإخلاص.";
@@ -733,12 +795,7 @@ function showBalaghaExplorer() {
     button.addEventListener("click", () => openAyah(key, false, "balagha"));
     list.append(button);
   });
-  const back = document.createElement("button");
-  back.type = "button";
-  back.className = "ghost";
-  back.textContent = "العودة";
-  back.addEventListener("click", () => { paintHome(); });
-  home.append(back, title, lede, cats, list);
+  home.append(title, lede, cats, list);
 }
 function showSurahCards() {
   const home = document.getElementById("home");
@@ -820,20 +877,48 @@ async function showCitations() {
   close.addEventListener("click", () => { pop.hidden = true; });
   pop.append(close);
 }
+function parseGharibText(raw, ayah) {
+  const chunks = String(raw || "").replace(/\r/g, "").split(/\n\s*\n/).map((item) => item.trim()).filter(Boolean);
+  const rows = [];
+  chunks.forEach((chunk) => {
+    const match = chunk.match(/^﴿([^﴾]+)﴾\s*[:：\-]\s*([\s\S]*)$/);
+    if (match) rows.push({ ayah, quote: match[1].trim(), meaning: match[2].trim() });
+    else rows.push({ ayah, quote: "", meaning: chunk });
+  });
+  if (!rows.length && String(raw || "").trim()) rows.push({ ayah, quote: "", meaning: String(raw).trim() });
+  return rows;
+}
+function glossForWord(rows, word) {
+  const target = compact(word);
+  if (target.length < 2) return null;
+  return rows.find((row) => norm(row.quote).split(" ").some((part) => {
+    const piece = part.replace(/\s/g, "");
+    return piece && (piece === target || (target.length >= 3 && (piece.includes(target) || target.includes(piece))));
+  })) || null;
+}
 async function gharib(surah) {
   if (gharibCache.has(surah)) return gharibCache.get(surah);
   try {
-    const rows = await fetch(`https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/al-muyassar-fi-al-gharib/${surah}.json`).then((res) => res.json());
-    const parsed = rows.map((row) => {
-      const raw = String(row.text || "");
-      const match = raw.match(/^﴿([^﴾]+)﴾\s*[:：]\s*([\s\S]*)$/);
-      return { ayah: row.ayah, quote: match ? match[1].trim() : "", meaning: (match ? match[2] : raw).trim() };
-    });
+    const response = await fetch(`https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/al-muyassar-fi-al-gharib/${surah}.json`);
+    if (!response.ok) throw new Error("gharib");
+    const rows = await response.json();
+    const parsed = rows.flatMap((row) => parseGharibText(row.text, row.ayah));
     gharibCache.set(surah, parsed);
     return parsed;
   } catch {
     gharibCache.set(surah, []);
     return [];
+  }
+}
+async function sirajFor(surah, ayah) {
+  try {
+    const response = await fetch(`https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/asseraj-fi-bayan-gharib-alquran/${surah}/${ayah}.json`);
+    if (!response.ok) return "";
+    const text = htmlToText((await response.json()).text || "");
+    if (!new RegExp(`\\{[^}]*\\b${ayah}\\b[^}]*\\}`).test(text)) return "";
+    return text;
+  } catch {
+    return "";
   }
 }
 
@@ -1150,28 +1235,17 @@ window.addEventListener("keydown", (event) => {
   if (event.key === "ArrowRight") document.getElementById("prev").click();
 });
 
-async function openCompare() {
-  setDrawer(false);
-  if (document.getElementById("reader").hidden) openAyah(state.key || "1:1", false);
-  const view = document.getElementById("compare-view");
-  view.hidden = false;
-  view.replaceChildren();
-  const head = document.createElement("div");
-  head.className = "compare-head";
-  const title = document.createElement("strong");
-  title.textContent = "مقارنة";
-  const close = document.createElement("button");
-  close.type = "button";
-  close.className = "ghost";
-  close.textContent = "إغلاق";
-  close.addEventListener("click", () => { view.hidden = true; });
-  head.append(title, close);
+function showComparePage() {
+  const home = stage("compare", "مقارنة التفاسير");
+  const ayah = byKey.get(state.key);
+  home.append(note(`${surahName(state.key)} ${ar(ayah.ayah)}`));
   const cols = document.createElement("div");
   cols.className = "cols";
   const scrolls = [];
   ["kathir", "saddi"].forEach((id) => {
     const col = document.createElement("div");
     const select = document.createElement("select");
+    select.setAttribute("aria-label", "التفسير");
     READY.forEach((book) => {
       const option = document.createElement("option");
       option.value = book.id;
@@ -1192,7 +1266,7 @@ async function openCompare() {
     cols.append(col);
     scrolls.push(scroll);
   });
-  view.append(head, cols);
+  home.append(cols);
   let lock = false;
   scrolls.forEach((node, index) => node.addEventListener("scroll", () => {
     if (lock) return;
@@ -1203,7 +1277,7 @@ async function openCompare() {
     lock = false;
   }));
 }
-document.getElementById("compare-btn").addEventListener("click", openCompare);
+document.getElementById("compare-btn").addEventListener("click", () => navigate("compare"));
 document.getElementById("balagha-btn").addEventListener("click", () => {
   if (BALAGHA[state.key]) openAyah(state.key, false, "balagha");
   else {
@@ -1223,7 +1297,7 @@ function paintChips() {
   RECITERS.forEach((reciter) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = reciter.id === state.reciter ? "chip on" : "chip";
+    button.className = reciter.id === state.reciter ? "btn btn-secondary chip on" : "btn btn-secondary chip";
     button.textContent = reciter.name;
     button.addEventListener("click", async () => {
       state.reciter = reciter.id;
@@ -1298,8 +1372,8 @@ document.getElementById("play").addEventListener("click", async () => {
 });
 player.addEventListener("timeupdate", async () => {
   document.querySelectorAll(".spoken").forEach((el) => el.classList.remove("spoken"));
-  if (player.dataset.mode !== "word") {
-    document.querySelectorAll(`[data-key="${state.key}"], #ayah-text [data-wi]`).forEach((el) => el.classList.add("spoken"));
+    if (player.dataset.mode !== "word") {
+    document.querySelectorAll(`[data-key="${state.key}"], #ayah-text [data-wi], #recite-text [data-wi]`).forEach((el) => el.classList.add("spoken"));
     return;
   }
   const info = await verseSegments();
@@ -1314,6 +1388,10 @@ player.addEventListener("timeupdate", async () => {
   });
 });
 player.addEventListener("ended", async () => {
+  if (player.dataset.owner === "hifz") {
+    hifzStep();
+    return;
+  }
   document.getElementById("play").classList.remove("on");
   document.getElementById("play").textContent = "تلاوة";
   if (state.left > 1) {
@@ -1332,36 +1410,441 @@ async function playPage() {
   const index = Math.max(0, keys.indexOf(state.key));
   queue = keys.slice(index + 1);
   state.left = 1;
-  setDrawer(false);
+  setIndex(false);
   await playCurrent();
 }
 
-function showHome(push = true) {
+function showHome() {
   closeFloaters();
   document.getElementById("reader").hidden = true;
   document.getElementById("dock").hidden = true;
   document.getElementById("home").hidden = false;
   paintHome();
   paintWhere();
-  if (push) history.pushState({ view: "home" }, "", `${BASE}/`);
 }
-function stage(view, title, push = true) {
+function stage(view, title) {
   closeFloaters();
   const home = document.getElementById("home");
   document.getElementById("reader").hidden = true;
   document.getElementById("dock").hidden = true;
   home.hidden = false;
   home.replaceChildren();
-  const back = document.createElement("button");
-  back.type = "button";
-  back.className = "ghost";
-  back.textContent = "رجوع";
-  back.addEventListener("click", () => history.back());
   const heading = document.createElement("h1");
+  heading.className = "page-title";
   heading.textContent = title;
-  home.append(back, heading);
-  if (push) history.pushState({ view }, "", `${BASE}/`);
+  home.append(heading);
+  paintWhere();
   return home;
+}
+function surahSelect(id, selected) {
+  const select = document.createElement("select");
+  select.id = id;
+  select.setAttribute("aria-label", "السورة");
+  meta.surahs.forEach((surah) => {
+    const option = document.createElement("option");
+    option.value = String(surah.n);
+    option.textContent = surah.name;
+    if (surah.n === selected) option.selected = true;
+    select.append(option);
+  });
+  return select;
+}
+function numField(id, label, value) {
+  const input = document.createElement("input");
+  input.id = id;
+  input.type = "number";
+  input.min = "1";
+  input.value = String(value);
+  input.setAttribute("aria-label", label);
+  return input;
+}
+function showSearchPage() {
+  const home = stage("search", "البحث");
+  const form = document.createElement("form");
+  form.id = "search";
+  const input = document.createElement("input");
+  input.id = "q";
+  input.placeholder = "اكتب من الآية، أو البقرة ٢٥٥";
+  input.setAttribute("aria-label", "بحث");
+  form.append(input);
+  const results = document.createElement("div");
+  results.id = "results";
+  results.className = "results";
+  home.append(form, results);
+  input.addEventListener("input", () => renderSearch(input.value, results));
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    results.querySelector("button")?.click();
+  });
+}
+function showRecitePage() {
+  const home = stage("recite", "التلاوة");
+  const ayah = byKey.get(state.key);
+  const lede = document.createElement("p");
+  lede.className = "lede";
+  lede.textContent = `${surahName(state.key)} ${ar(ayah.ayah)}`;
+  const text = document.createElement("p");
+  text.className = "ayah";
+  text.id = "recite-text";
+  ayah.text.split(" ").forEach((word, index) => {
+    const span = document.createElement("span");
+    span.dataset.wi = String(index);
+    span.textContent = word;
+    text.append(span, " ");
+  });
+  home.append(lede, text, note("اختر القارئ وعدد التكرار من الشريط أسفل الصفحة."));
+}
+async function showWordPage() {
+  const home = stage("word", "عدسة الكلمة");
+  home.append(note("اضغط اللفظ لترى الجذر وشرح الغريب ومواضعه."));
+  const current = byKey.get(state.key);
+  const form = document.createElement("form");
+  form.className = "tool";
+  const select = surahSelect("word-surah", current.surah);
+  const ayahInput = numField("word-ayah", "رقم الآية", current.ayah);
+  const show = document.createElement("button");
+  show.type = "submit";
+  show.className = "btn btn-primary";
+  show.textContent = "اعرض";
+  form.append(select, ayahInput, show);
+  const board = document.createElement("div");
+  board.className = "hifz-board";
+  const lens = document.createElement("div");
+  lens.className = "gharib-hit";
+  home.append(form, board, lens);
+  const paint = () => paintWord(Number(select.value), Number(ayahInput.value), board, lens).catch(() => {});
+  form.addEventListener("submit", (event) => { event.preventDefault(); paint(); });
+  paint();
+}
+async function paintWord(surah, ayah, board, lens) {
+  const metaSurah = bySurah.get(surah);
+  if (!metaSurah || ayah < 1 || ayah > metaSurah.ayahs) return;
+  const key = `${surah}:${ayah}`;
+  state.key = key;
+  board.replaceChildren();
+  const rows = (await gharib(surah)).filter((row) => row.ayah === ayah);
+  if (!roots) {
+    try { roots = await fetch(`${BASE}/assets/quran/roots.json`).then((res) => res.json()); }
+    catch { roots = {}; }
+  }
+  byKey.get(key).text.split(" ").forEach((word, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-ghost hifz-word";
+    button.textContent = word;
+    button.addEventListener("click", () => {
+      const root = roots[`${surah}:${ayah}:${index + 1}`];
+      const found = glossForWord(rows, word);
+      lens.replaceChildren();
+      const title = document.createElement("strong");
+      title.textContent = word;
+      const rootLine = document.createElement("p");
+      rootLine.textContent = root ? `الجذر: ${root}` : "لا جذر لهذه الكلمة في المدونة المحمّلة.";
+      const body = document.createElement("p");
+      body.id = "word-meaning";
+      body.textContent = found ? found.meaning : "لا شرح لهذه الكلمة في الغريب المحفوظ لهذه الآية.";
+      lens.append(title, rootLine, body);
+    });
+    board.append(button, " ");
+  });
+}
+async function showGharibPage() {
+  const home = stage("gharib", "غريب القرآن");
+  const lede = document.createElement("p");
+  lede.className = "lede";
+  lede.textContent = "من الميسر في غريب القرآن لكل سورة. اختر الآية، أو اضغط لفظاً فيها.";
+  const current = byKey.get(state.key);
+  const form = document.createElement("form");
+  form.className = "tool";
+  const select = surahSelect("gharib-surah", current.surah);
+  const ayahInput = numField("gharib-ayah", "رقم الآية", current.ayah);
+  const show = document.createElement("button");
+  show.type = "submit";
+  show.className = "btn btn-primary";
+  show.textContent = "اعرض";
+  const quiz = document.createElement("button");
+  quiz.type = "button";
+  quiz.id = "gharib-quiz";
+  quiz.className = "btn btn-secondary";
+  quiz.textContent = "مراجعة";
+  form.append(select, ayahInput, show, quiz);
+  const words = document.createElement("div");
+  words.id = "gharib-words";
+  words.className = "hifz-board";
+  const hit = document.createElement("div");
+  hit.id = "gharib-hit";
+  hit.className = "gharib-hit";
+  const list = document.createElement("div");
+  list.id = "gharib-list";
+  home.append(lede, form, words, hit, list);
+  const paint = () => paintGharib(Number(select.value), Number(ayahInput.value), words, hit, list).catch(() => {});
+  form.addEventListener("submit", (event) => { event.preventDefault(); paint(); });
+  quiz.addEventListener("click", () => startGharibQuiz(Number(select.value)));
+  paint();
+}
+async function paintGharib(surah, ayah, words, hit, list) {
+  const metaSurah = bySurah.get(surah);
+  words.replaceChildren();
+  list.replaceChildren();
+  hit.replaceChildren();
+  if (!metaSurah || ayah < 1 || ayah > metaSurah.ayahs) {
+    hit.textContent = "لا آية بهذا الرقم.";
+    return;
+  }
+  const key = `${surah}:${ayah}`;
+  state.key = key;
+  const rows = (await gharib(surah)).filter((row) => row.ayah === ayah && row.meaning);
+  byKey.get(key).text.split(" ").forEach((word) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-ghost hifz-word";
+    button.textContent = word;
+    button.addEventListener("click", () => {
+      const found = glossForWord(rows, word);
+      hit.replaceChildren();
+      const title = document.createElement("strong");
+      title.id = "gharib-word";
+      title.textContent = word;
+      const body = document.createElement("p");
+      body.id = "gharib-meaning";
+      body.textContent = found ? found.meaning : "لا شرح لهذا اللفظ في الغريب المحفوظ لهذه الآية.";
+      hit.append(title, body);
+    });
+    words.append(button, " ");
+  });
+  if (!rows.length) {
+    const extra = await sirajFor(surah, ayah);
+    list.append(note(extra || "لا لفظ غريب محفوظ لهذه الآية في الميسر."));
+    return;
+  }
+  rows.forEach((row) => {
+    const line = document.createElement("p");
+    line.textContent = row.quote ? `${row.quote}: ${row.meaning}` : row.meaning;
+    list.append(line);
+  });
+}
+async function startGharibQuiz(surah) {
+  const rows = (await gharib(surah)).filter((row) => row.quote && row.meaning);
+  const hit = document.getElementById("gharib-hit");
+  if (!hit) return;
+  hit.replaceChildren();
+  if (!rows.length) {
+    hit.append(note("لا مدخل محفوظ في هذه السورة."));
+    return;
+  }
+  let cursor = 0;
+  const quote = document.createElement("p");
+  quote.id = "quiz-quote";
+  const answer = document.createElement("p");
+  answer.id = "quiz-answer";
+  answer.hidden = true;
+  const reveal = document.createElement("button");
+  reveal.type = "button";
+  reveal.id = "quiz-reveal";
+  reveal.className = "btn btn-primary";
+  reveal.textContent = "اكشف المعنى";
+  const next = document.createElement("button");
+  next.type = "button";
+  next.className = "btn btn-secondary";
+  next.textContent = "التالي";
+  const showRow = () => {
+    const row = rows[cursor % rows.length];
+    quote.textContent = row.quote;
+    answer.textContent = row.meaning;
+    answer.hidden = true;
+  };
+  reveal.addEventListener("click", () => { answer.hidden = false; });
+  next.addEventListener("click", () => { cursor += 1; showRow(); });
+  hit.append(quote, reveal, next, answer);
+  showRow();
+}
+const HIFZ_KEY = "tafsir.hifz.progress";
+function hifzStore() {
+  try { return JSON.parse(localStorage.getItem(HIFZ_KEY) || "{}"); } catch { return {}; }
+}
+function paintHifzProgress(surah) {
+  const node = document.getElementById("hifz-progress");
+  if (!node) return;
+  const saved = hifzStore()[surah] || [];
+  node.textContent = `حفظت ${ar(saved.length)} من ${ar(bySurah.get(surah).ayahs)} في سورة ${bySurah.get(surah).name}`;
+}
+function showHifzPage() {
+  const home = stage("hifz", "الحفظ");
+  const lede = document.createElement("p");
+  lede.className = "lede";
+  lede.textContent = "اختر السورة والنطاق والقارئ. أخفِ الكلمات، والمس الكلمة لتظهر.";
+  const form = document.createElement("form");
+  form.className = "tool";
+  const surah = surahSelect("hifz-surah", 1);
+  const from = numField("hifz-from", "من آية", 1);
+  const to = numField("hifz-to", "إلى آية", 7);
+  const reciter = document.createElement("select");
+  reciter.id = "hifz-reciter";
+  reciter.setAttribute("aria-label", "القارئ");
+  RECITERS.forEach((item) => {
+    const option = document.createElement("option");
+    option.value = item.id;
+    option.textContent = item.name;
+    reciter.append(option);
+  });
+  const repeatAyah = numField("hifz-repeat-ayah", "تكرار الآية", 1);
+  const repeatRange = numField("hifz-repeat-range", "تكرار المقطع", 1);
+  const mode = document.createElement("select");
+  mode.id = "hifz-mode";
+  mode.setAttribute("aria-label", "إخفاء الكلمات");
+  [["all", "إخفاء الكل"], ["first", "الحرف الأول"], ["alternate", "كلمة وكلمة"], ["off", "بلا إخفاء"]].forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    mode.append(option);
+  });
+  const start = document.createElement("button");
+  start.type = "submit";
+  start.id = "hifz-start";
+  start.className = "btn btn-primary";
+  start.textContent = "ابدأ";
+  form.append(surah, from, to, reciter, repeatAyah, repeatRange, mode, start);
+  const progress = document.createElement("p");
+  progress.id = "hifz-progress";
+  const status = document.createElement("p");
+  status.id = "hifz-status";
+  const board = document.createElement("div");
+  board.id = "hifz-board";
+  board.className = "hifz-board";
+  const controls = document.createElement("div");
+  controls.className = "tool";
+  const play = document.createElement("button");
+  play.type = "button";
+  play.id = "hifz-play";
+  play.className = "btn btn-secondary";
+  play.textContent = "استمع";
+  const done = document.createElement("button");
+  done.type = "button";
+  done.id = "hifz-done";
+  done.className = "btn btn-primary";
+  done.textContent = "أتقنتها";
+  controls.append(play, done);
+  home.append(lede, form, progress, status, board, controls);
+  surah.addEventListener("change", () => {
+    const item = bySurah.get(Number(surah.value));
+    from.value = "1";
+    to.value = String(item.ayahs);
+    paintHifzProgress(item.n);
+  });
+  form.addEventListener("submit", (event) => { event.preventDefault(); beginHifz(); });
+  play.addEventListener("click", () => { if (hifzRun) playHifz(); });
+  done.addEventListener("click", () => { if (hifzRun) finishHifzAyah(); });
+  paintHifzProgress(1);
+}
+function beginHifz() {
+  const surah = Number(document.getElementById("hifz-surah").value);
+  const metaSurah = bySurah.get(surah);
+  let from = Math.max(1, Number(document.getElementById("hifz-from").value) || 1);
+  let to = Math.min(metaSurah.ayahs, Number(document.getElementById("hifz-to").value) || from);
+  if (to < from) [from, to] = [to, from];
+  const keys = [];
+  for (let ayah = from; ayah <= to; ayah += 1) keys.push(`${surah}:${ayah}`);
+  const reciter = RECITERS.find((item) => item.id === document.getElementById("hifz-reciter").value) || RECITERS[0];
+  const repeatAyah = Math.max(1, Number(document.getElementById("hifz-repeat-ayah").value) || 1);
+  state.reciter = reciter.id;
+  hifzRun = {
+    keys,
+    index: 0,
+    ayahLeft: repeatAyah,
+    rangeLeft: Math.max(1, Number(document.getElementById("hifz-repeat-range").value) || 1),
+    repeatAyah,
+    mode: document.getElementById("hifz-mode").value,
+    reciter,
+    revealed: new Set()
+  };
+  renderHifzAyah();
+  playHifz();
+}
+function hifzWordHidden(index) {
+  if (!hifzRun || hifzRun.mode === "off") return false;
+  if (hifzRun.mode === "alternate") return index % 2 === 1;
+  return true;
+}
+function renderHifzAyah() {
+  const board = document.getElementById("hifz-board");
+  const status = document.getElementById("hifz-status");
+  if (!board || !hifzRun) return;
+  const key = hifzRun.keys[hifzRun.index];
+  const ayah = byKey.get(key);
+  status.textContent = `${surahName(key)} ${ar(ayah.ayah)} · تكرار الآية ${ar(hifzRun.ayahLeft)} · تكرار المقطع ${ar(hifzRun.rangeLeft)}`;
+  board.replaceChildren();
+  ayah.text.split(" ").forEach((word, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-ghost hifz-word";
+    const hide = hifzWordHidden(index) && !hifzRun.revealed.has(index);
+    if (hide) {
+      button.classList.add("is-hidden");
+      const bare = word.replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, "");
+      button.textContent = hifzRun.mode === "first" ? `${bare.slice(0, 1)}…` : "••••";
+    } else button.textContent = word;
+    button.addEventListener("click", () => {
+      hifzRun.revealed.add(index);
+      button.classList.remove("is-hidden");
+      button.textContent = word;
+    });
+    board.append(button, " ");
+  });
+}
+function markHifz(key) {
+  const [surah, ayah] = key.split(":").map(Number);
+  const store = hifzStore();
+  const list = new Set(store[surah] || []);
+  list.add(ayah);
+  store[surah] = [...list].sort((a, b) => a - b);
+  localStorage.setItem(HIFZ_KEY, JSON.stringify(store));
+  paintHifzProgress(surah);
+}
+async function playHifz() {
+  if (!hifzRun) return;
+  const key = hifzRun.keys[hifzRun.index];
+  state.key = key;
+  player.dataset.owner = "hifz";
+  player.dataset.mode = "ayah";
+  player.src = audioFile(key, hifzRun.reciter.folder);
+  try { await player.play(); } catch (error) { if (error?.name !== "AbortError") player.dataset.owner = "hifz"; }
+}
+function finishHifzAyah() {
+  if (!hifzRun) return;
+  player.pause();
+  hifzRun.ayahLeft = 1;
+  hifzStep();
+}
+function hifzStep() {
+  if (!hifzRun) return;
+  hifzRun.ayahLeft -= 1;
+  if (hifzRun.ayahLeft > 0) {
+    renderHifzAyah();
+    playHifz();
+    return;
+  }
+  markHifz(hifzRun.keys[hifzRun.index]);
+  hifzRun.index += 1;
+  if (hifzRun.index >= hifzRun.keys.length) {
+    hifzRun.rangeLeft -= 1;
+    if (hifzRun.rangeLeft > 0) {
+      hifzRun.index = 0;
+      hifzRun.ayahLeft = hifzRun.repeatAyah;
+      hifzRun.revealed = new Set();
+      renderHifzAyah();
+      playHifz();
+      return;
+    }
+    const status = document.getElementById("hifz-status");
+    if (status) status.textContent = "اكتمل المقطع";
+    player.dataset.owner = "";
+    hifzRun = null;
+    return;
+  }
+  hifzRun.ayahLeft = hifzRun.repeatAyah;
+  hifzRun.revealed = new Set();
+  renderHifzAyah();
+  playHifz();
 }
 function showLibrary(push = true) {
   const home = stage("library", "مكتبة التفاسير", push);
@@ -1443,32 +1926,19 @@ function showLexicon() {
 }
 function showHelp() {
   const home = stage("help", "المساعدة");
-  ["← → الآية السابقة والتالية", "ب أو زر رجوع: العودة", "ر أو الرئيسية: البداية", "/ البحث", "؟ هذه الصفحة", "اكتب ٢:٢٥٥ أو البقرة ٢٥٥ في البحث"].forEach((line) => home.append(note(line)));
+  ["← → الآية السابقة والتالية", "رجوع: العودة", "الشعار: البداية", "/ البحث", "؟ هذه الصفحة", "اكتب ٢:٢٥٥ أو البقرة ٢٥٥ في البحث"].forEach((line) => home.append(note(line)));
+  home.append(aboutNode());
 }
-async function showQuiz() {
-  const home = stage("quiz", "مراجعة الغريب");
-  const rows = (await gharib(byKey.get(state.key || "1:1").surah)).filter((row) => row.quote && row.meaning);
-  const row = rows[Math.floor(Math.random() * rows.length)];
-  if (!row) { home.append(note("لا مدخل محفوظ في هذه السورة.")); return; }
-  home.append(note(row.quote));
-  const reveal = document.createElement("button");
-  reveal.type = "button";
-  reveal.className = "ghost";
-  reveal.textContent = "اكشف المعنى";
-  const answer = document.createElement("p");
-  answer.hidden = true;
-  answer.textContent = row.meaning;
-  reveal.addEventListener("click", () => { answer.hidden = false; });
-  home.append(reveal, answer);
+function goBack() {
+  if (internal > 0) history.back();
+  else if (hashRoute().id || /\/\d+\/\d+/.test(location.pathname)) {
+    history.replaceState({ internal: 0 }, "", `${BASE}/#/`);
+    showHome();
+    paintDock("off");
+  }
 }
-function toggleHide() {
-  document.getElementById("ayah-text").classList.toggle("conceal");
-}
-document.getElementById("back").addEventListener("click", () => {
-  if (history.state) history.back();
-  else showHome(true);
-});
-document.getElementById("home-btn").addEventListener("click", () => showHome(true));
+document.getElementById("back").addEventListener("click", goBack);
+document.getElementById("home-btn").addEventListener("click", () => navigate(""));
 document.getElementById("theme-btn").addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = next === "dark" ? "dark" : "";
@@ -1477,11 +1947,11 @@ document.getElementById("theme-btn").addEventListener("click", () => {
 });
 window.addEventListener("keydown", (event) => {
   if (event.target.matches("input, textarea, select")) return;
-  if (event.key === "?" || event.key === "؟" || (event.shiftKey && event.key === "/")) showHelp();
-  if (event.key === "b" || event.key === "ب") history.back();
-  if (event.key === "h" || event.key === "ر") showHome(true);
-  if (event.key === "/") { event.preventDefault(); showHome(true); setTimeout(() => document.getElementById("q")?.focus(), 30); }
-  if (event.key === "t" || event.key === "ت") showLibrary();
+  if (event.key === "?" || event.key === "؟" || (event.shiftKey && event.key === "/")) navigate("help");
+  if (event.key === "b" || event.key === "ب") goBack();
+  if (event.key === "h" || event.key === "ر") navigate("");
+  if (event.key === "/") { event.preventDefault(); navigate("search"); setTimeout(() => document.getElementById("q")?.focus(), 30); }
+  if (event.key === "t" || event.key === "ت") navigate("tafsir-library");
 });
 
 function boot() {
@@ -1491,26 +1961,35 @@ function boot() {
     document.getElementById("theme-btn").textContent = "نهار";
   }
   paintChips();
-  buildDrawer();
-  const path = `${location.pathname}${location.hash.replace("#", "")}`.replace(/\/tafsir/, "");
-  const match = path.match(/(\d+)\/(\d+)/);
-  if (match && byKey.has(`${Number(match[1])}:${Number(match[2])}`)) {
-    openAyah(`${Number(match[1])}:${Number(match[2])}`, false, "tafsir", false);
-    history.replaceState({ view: "reader", key: state.key, layer: "tafsir" }, "", `${BASE}/${match[1]}/${match[2]}/`);
+  buildIndex();
+  if (location.hash.startsWith("#/")) {
+    const route = hashRoute();
+    history.replaceState({ internal: 0 }, "", location.href);
+    renderRoute(route.id, route.rest);
   } else {
-    showHome(false);
-    history.replaceState({ view: "home" }, "", `${BASE}/`);
-    const place = JSON.parse(localStorage.getItem(PLACE) || "null");
-    if (place?.key && byKey.has(place.key)) state.key = place.key;
+    const match = location.pathname.match(/(\d+)\/(\d+)/);
+    if (match && byKey.has(`${Number(match[1])}:${Number(match[2])}`)) {
+      openAyah(`${Number(match[1])}:${Number(match[2])}`, false, "tafsir", false);
+      history.replaceState({ internal: 0 }, "", location.href);
+    } else {
+      showHome();
+      paintDock("off");
+      history.replaceState({ internal: 0 }, "", `${BASE}/#/`);
+      const place = JSON.parse(localStorage.getItem(PLACE) || "null");
+      if (place?.key && byKey.has(place.key)) state.key = place.key;
+    }
   }
   if ("serviceWorker" in navigator) navigator.serviceWorker.register(`${BASE}/sw.js`).catch(() => {});
 }
-window.addEventListener("popstate", (event) => {
-  const view = event.state?.view;
-  if (view === "reader" && event.state.key) openAyah(event.state.key, false, event.state.layer || "tafsir", false);
-  else if (view === "library") showLibrary(false);
-  else if (view === "sciences") showSciences(false);
-  else if (view === "help") showHelp();
-  else showHome(false);
+window.addEventListener("popstate", () => {
+  if (internal > 0) internal -= 1;
+  if (location.hash.startsWith("#/")) {
+    const route = hashRoute();
+    renderRoute(route.id, route.rest);
+    return;
+  }
+  const match = location.pathname.match(/(\d+)\/(\d+)/);
+  if (match && byKey.has(`${Number(match[1])}:${Number(match[2])}`)) openAyah(`${Number(match[1])}:${Number(match[2])}`, false, "tafsir", false);
+  else { showHome(); paintDock("off"); }
 });
 boot();
