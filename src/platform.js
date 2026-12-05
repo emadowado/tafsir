@@ -149,18 +149,24 @@ app.innerHTML = `
 <p id="sync-note" class="sync-note" hidden></p>`;
 document.getElementById("seo")?.setAttribute("hidden", "");
 
-const SERVICES = [
-  ["read", "القارئ", "صفحة المصحف، والتفسير إلى جانبها"],
-  ["tafsir-library", "مكتبة التفاسير", "مجموعات التفاسير، وتفتح في القارئ"],
-  ["compare", "مقارنة التفاسير", "قولان جنباً إلى جنب من النص المحفوظ"],
-  ["word", "عدسة الكلمة", "الجذر والمعنى ومواضع الكلمة"],
-  ["balagha", "البلاغة", "ما وُثّق من سورة الإخلاص"],
-  ["gharib", "غريب القرآن", "معنى اللفظ في كل آية"],
-  ["hifz", "الحفظ", "نطاق، وتكرار، وإخفاء الكلمات"],
-  ["search", "البحث", "آية بلا تشكيل، أو سورة ورقم"],
-  ["recite", "التلاوة", "القارئ، وتكرار الآية"],
-  ["sciences", "علوم القرآن", "إعراب وقراءات وأسباب النزول"],
-  ["help", "المساعدة", "اختصارات والقفز إلى آية"]
+const SERVICE_GROUPS = [
+  ["القراءة والتفسير", [
+    ["read", "القارئ", "صفحة المصحف، والتفسير إلى جانبها"],
+    ["tafsir-library", "مكتبة التفاسير", "مجموعات التفاسير، وتفتح في القارئ"],
+    ["compare", "مقارنة التفاسير", "قولان جنباً إلى جنب من النص المحفوظ"],
+    ["sciences", "علوم القرآن", "إعراب وقراءات وأسباب النزول"],
+    ["search", "البحث", "آية بلا تشكيل، أو سورة ورقم"]
+  ]],
+  ["اللغة والبلاغة", [
+    ["word", "عدسة الكلمة", "الجذر والمعنى ومواضع الكلمة"],
+    ["balagha", "البلاغة", "ما وُثّق من سورة الإخلاص"],
+    ["gharib", "غريب القرآن", "معنى اللفظ في كل آية"]
+  ]],
+  ["التلاوة والحفظ", [
+    ["recite", "التلاوة", "القارئ، وتكرار الآية"],
+    ["hifz", "الحفظ", "نطاق، وتكرار، وإخفاء الكلمات"],
+    ["help", "المساعدة", "اختصارات والقفز إلى آية"]
+  ]]
 ];
 function iconFor(id) {
   const paths = {
@@ -216,21 +222,32 @@ function paintHome() {
   results.className = "results";
   copy.append(title, lede, form, results);
   hero.append(frame, copy);
-  const services = document.createElement("div");
-  services.className = "services";
-  SERVICES.forEach(([id, name, text]) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "service";
-    button.dataset.route = id;
-    button.innerHTML = `${iconFor(id)}<span><b>${name}</b><small>${text}</small></span>`;
-    button.addEventListener("click", () => navigate(id));
-    services.append(button);
+  const hub = document.createElement("div");
+  hub.className = "hub";
+  SERVICE_GROUPS.forEach(([label, items]) => {
+    const group = document.createElement("section");
+    group.className = "hub-group";
+    const heading = document.createElement("h2");
+    heading.className = "hub-label";
+    heading.textContent = label;
+    const services = document.createElement("div");
+    services.className = "services";
+    items.forEach(([id, name, text]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "service";
+      button.dataset.route = id;
+      button.innerHTML = `${iconFor(id)}<span><b>${name}</b><small>${text}</small></span>`;
+      button.addEventListener("click", () => navigate(id));
+      services.append(button);
+    });
+    group.append(heading, services);
+    hub.append(group);
   });
   const foot = document.createElement("footer");
   foot.className = "site-foot";
   foot.innerHTML = "<b>تفسّر</b><span>نص منقول بحرفه · مصحف المدينة مع التفسير</span>";
-  home.append(sky, hero, services, foot);
+  home.append(sky, hero, hub, foot);
   input.addEventListener("input", () => renderSearch(input.value, results));
   form.addEventListener("submit", (event) => {
     event.preventDefault();

@@ -128,11 +128,16 @@ a { color: inherit; text-decoration: none; }
 #search { max-width: 560px; }
 #search:focus-within, #menu-search:focus-within { border-color: var(--teal); }
 #search input, #menu-search input { flex: 1; min-height: 48px; outline: none; text-align: start; }
-.services { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.hub { display: flex; flex-direction: column; gap: 40px; margin-top: 8px; }
+.hub-group { display: flex; flex-direction: column; gap: 16px; }
+.hub-label {
+  margin: 0; color: var(--gold); font-family: var(--display); font-weight: 500; font-size: 1.35rem;
+}
+.services { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
 .service {
-  display: flex; gap: 12px; align-items: flex-start; justify-content: flex-start; text-align: start;
+  display: flex; gap: 14px; align-items: flex-start; justify-content: flex-start; text-align: start;
   background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--r-md);
-  padding: 16px; min-height: 112px; box-shadow: var(--shadow);
+  padding: 18px 18px 20px; min-height: 118px; box-shadow: var(--shadow);
   transition: transform var(--ease), border-color var(--ease), box-shadow var(--ease);
 }
 .service:hover { transform: translateY(-3px); border-color: var(--gold-line); box-shadow: var(--shadow-lg); }
@@ -314,6 +319,7 @@ a { color: inherit; text-decoration: none; }
   .lbl-wide { display: none; }
   .where b { font-size: 1.05rem; }
   .topbar { gap: 4px; padding: 0 8px; }
+  .hub { gap: 28px; }
   .hero { grid-template-columns: 1fr; gap: 20px; }
   .hero-book { width: min(210px, 58vw); margin: 0 auto; }
   #home { padding: 76px 16px 32px; }

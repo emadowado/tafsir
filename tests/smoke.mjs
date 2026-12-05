@@ -51,6 +51,15 @@ async function runSize(browser, width, height, label) {
   check(`${label} home console`, (await errorsOf(page)).length === 0, (await errorsOf(page)).slice(0, 2).join(" | "));
   const cards = await page.locator(".service").count();
   check(`${label} service cards`, cards === 11, String(cards));
+  const groups = (await page.locator(".hub-label").allInnerTexts()).join(" · ");
+  check(`${label} service groups`, groups.includes("القراءة والتفسير") && groups.includes("اللغة والبلاغة") && groups.includes("التلاوة والحفظ"), groups);
+  const closed = await page.evaluate(() => ({
+    reader: document.getElementById("reader").hidden,
+    dock: document.getElementById("dock").hidden,
+    index: document.getElementById("surah-index").hidden,
+    results: document.getElementById("results").childElementCount
+  }));
+  check(`${label} hub closed`, closed.reader && closed.dock && closed.index && closed.results === 0, JSON.stringify(closed));
   await shot(page, `${label}-home`);
 
   const routes = [
