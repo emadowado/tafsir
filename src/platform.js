@@ -46,14 +46,28 @@ const state = {
 const player = new Audio();
 let queue = [];
 
-function fold(value) {
+const DIGIT = { "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9", "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4", "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9" };
+function norm(value) {
   return String(value || "")
-    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+    .replace(/[٠-٩۰-۹]/g, (digit) => DIGIT[digit] || digit)
+    .replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED\u08D3-\u08FF]/g, "")
     .replace(/[أإآٱ]/g, "ا")
     .replace(/ؤ/g, "و")
-    .replace(/[ئى]/g, "ي")
-    .replace(/ة/g, "ه");
+    .replace(/[ئىی]/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/ء/g, "")
+    .replace(/[^\u0621-\u064Aa-z0-9:\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
+function compact(value) {
+  return norm(value).replace(/\s/g, "");
+}
+const searchIndex = meta.ayahs.map(([surah, ayah, , text]) => ({
+  key: `${surah}:${ayah}`,
+  compact: compact(text),
+  name: bySurah.get(surah).name
+}));
 function htmlToText(html) {
   return String(html || "")
     .replace(/<br\s*\/?>/gi, "\n")
@@ -98,16 +112,22 @@ app.innerHTML = `
     <div class="ayah-nav"><button type="button" id="next">الآية التالية</button></div>
     <h2 class="ayah" id="ayah-text"></h2>
     <div class="ayah-nav"><button type="button" id="prev">الآية السابقة</button></div>
+    <div id="vocab" class="vocab"></div>
     <div id="lens" class="lens" hidden></div>
     <div id="study"></div>
     <div id="surah-divider" class="surah-divider" hidden></div>
   </div>
 </section>
 <footer class="dock" id="dock" hidden>
+  <div class="player">
+    <button type="button" id="play">تلاوة</button>
+    <div id="reciter-chips" class="chips"></div>
+    <button type="button" id="repeat-btn">تكرار ×١</button>
+  </div>
   <div class="tabs" id="tabs"></div>
+  <button type="button" id="balagha-btn">البلاغة</button>
   <button type="button" id="compare-btn">مقارنة</button>
-  <button type="button" id="play">تلاوة</button>
-  <div class="layers"><button type="button" id="layers-btn" hidden>طبقات</button><div id="layer-menu" class="overlay" hidden></div></div>
+  <div class="layers"><button type="button" id="layers-btn">طبقات</button><div id="layer-menu" class="overlay" hidden></div></div>
 </footer>
 <aside id="drawer" aria-hidden="true"><div class="index"></div></aside>
 <div id="pop" hidden></div>
@@ -116,67 +136,149 @@ app.innerHTML = `
 <p id="sync-note" class="sync-note" hidden></p>`;
 document.getElementById("seo")?.setAttribute("hidden", "");
 
+const SERVICES = [
+  ["reader", "القارئ المزدوج", "صفحة المصحف ثابتة، والتفسير إلى جانبها"],
+  ["compare", "مقارنة التفاسير", "قولان جنباً إلى جنب من النص المحفوظ"],
+  ["lens", "عدسة الكلمة", "المعنى والجذر ومواضع الكلمة"],
+  ["balagha", "مستكشف البلاغة", "خمسة أصناف ملوّنة حيث وُثّق النص"],
+  ["tilawa", "التلاوة والتكرار", "اختيار القارئ وتكرار الآية"],
+  ["search", "البحث الذكي", "نص الآية بلا تشكيل، أو السورة ورقمها"],
+  ["self", "القرآن يفسر نفسه", "الآيات المستشهد بها داخل التفسير"],
+  ["surahs", "بطاقات السور", "مكية أو مدنية، ومطلع التفسير المحفوظ"],
+  ["share", "مشاركة آية", "صورة للآية مع طرف من تفسيرها"]
+];
 function paintHome() {
   const home = document.getElementById("home");
   home.replaceChildren();
+  const sky = document.createElement("div");
+  sky.className = "ambient";
+  sky.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 18; i += 1) {
+    const dot = document.createElement("i");
+    dot.style.left = `${(i * 53) % 100}%`;
+    dot.style.animationDelay = `${(i % 7) * 0.8}s`;
+    sky.append(dot);
+  }
+  const hero = document.createElement("section");
+  hero.className = "hero";
+  const frame = document.createElement("div");
+  frame.className = "hero-book";
+  const img = document.createElement("img");
+  img.alt = "";
+  img.src = "https://www.mp3quran.net/api/quran_pages_svg/001.svg";
+  frame.append(img);
+  const copy = document.createElement("div");
   const title = document.createElement("h1");
   title.textContent = "تفسّر";
   const lede = document.createElement("p");
   lede.className = "lede";
-  lede.textContent = "المصحف والتفسير";
+  lede.textContent = "مصحف المدينة مع التفسير، بلا اختصار للنص";
   const form = document.createElement("form");
   form.id = "search";
   const input = document.createElement("input");
   input.id = "q";
-  input.placeholder = "ابحث أو اكتب ٢:٢٥٥";
+  input.placeholder = "اكتب من الآية، أو البقرة ٢٥٥";
   input.setAttribute("aria-label", "بحث");
   form.append(input);
   const results = document.createElement("div");
   results.id = "results";
   results.className = "results";
-  const grid = document.createElement("div");
-  grid.className = "grid";
-  for (const surah of meta.surahs) {
+  copy.append(title, lede, form, results);
+  hero.append(frame, copy);
+  const services = document.createElement("div");
+  services.className = "services";
+  SERVICES.forEach(([id, name, text]) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.innerHTML = `<b>سورة ${surah.name}</b><small>${ar(surah.ayahs)} آية</small>`;
-    button.addEventListener("click", () => openAyah(`${surah.n}:1`, true));
-    grid.append(button);
-  }
-  home.append(title, lede, form, results, grid);
+    button.className = "service";
+    button.innerHTML = `<b>${name}</b><small>${text}</small>`;
+    button.addEventListener("click", () => openService(id));
+    services.append(button);
+  });
+  home.append(sky, hero, services);
   input.addEventListener("input", () => renderSearch(input.value, results));
-  form.addEventListener("submit", (event) => event.preventDefault());
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const first = results.querySelector("button");
+    if (first) first.click();
+  });
 }
 function renderSearch(query, host) {
   host.replaceChildren();
-  const folded = fold(query).trim();
-  if (!folded) return;
-  const ref = folded.match(/^(\d+):(\d+)$/);
+  const folded = norm(query);
+  const tight = folded.replace(/\s/g, "");
+  if (tight.length < 2) return;
+  const ref = folded.match(/^(\d+)\s*:\s*(\d+)$/);
   if (ref && byKey.has(`${Number(ref[1])}:${Number(ref[2])}`)) {
     addHit(host, `${Number(ref[1])}:${Number(ref[2])}`);
     return;
   }
-  const named = meta.surahs.filter((surah) => fold(surah.name).includes(folded));
-  named.forEach((surah) => addHit(host, `${surah.n}:1`, `سورة ${surah.name}`));
+  const named = folded.match(/^([\u0621-\u064A]+)\s+(\d+)$/);
+  if (named) {
+    const surah = meta.surahs.find((item) => norm(item.name).replace(/\s/g, "") === named[1].replace(/\s/g, ""));
+    if (surah && byKey.has(`${surah.n}:${named[2]}`)) {
+      addHit(host, `${surah.n}:${named[2]}`);
+      return;
+    }
+  }
+  meta.surahs.filter((surah) => norm(surah.name).includes(folded)).forEach((surah) => addHit(host, `${surah.n}:1`, `سورة ${surah.name}`));
   let count = 0;
-  for (const [key, ayah] of byKey) {
-    if (count >= 24) break;
-    if (fold(ayah.text).includes(folded)) {
-      addHit(host, key);
+  for (const row of searchIndex) {
+    if (count >= 20) break;
+    if (row.compact.includes(tight)) {
+      addHit(host, row.key);
       count += 1;
     }
   }
-  const cached = [...tafsirCache.entries()].filter(([, text]) => fold(text).includes(folded)).slice(0, 8);
-  cached.forEach(([id]) => addHit(host, id.split(":").slice(1).join(":"), "في تفسير محمّل"));
+  if (count < 8) {
+    for (const [id, text] of tafsirCache) {
+      if (count >= 12) break;
+      if (!compact(text).includes(tight)) continue;
+      const key = id.split(":").slice(1).join(":");
+      addHit(host, key, "في تفسير محمّل");
+      count += 1;
+    }
+  }
 }
 function addHit(host, key, extra) {
   const ayah = byKey.get(key);
   if (!ayah) return;
   const button = document.createElement("button");
   button.type = "button";
-  button.textContent = `${surahName(key)} ${ar(ayah.ayah)}${extra ? ` · ${extra}` : ""}`;
+  const title = document.createElement("b");
+  title.textContent = `${surahName(key)} ${ar(ayah.surah)}:${ar(ayah.ayah)}${extra ? ` · ${extra}` : ""}`;
+  const snip = document.createElement("small");
+  snip.textContent = ayah.text;
+  button.append(title, snip);
   button.addEventListener("click", () => openAyah(key, ayah.ayah === 1));
   host.append(button);
+}
+function openService(id) {
+  if (id === "search") {
+    document.getElementById("home").hidden = false;
+    document.getElementById("reader").hidden = true;
+    document.getElementById("dock").hidden = true;
+    document.getElementById("q")?.focus();
+    return;
+  }
+  if (id === "balagha") {
+    showBalaghaExplorer();
+    return;
+  }
+  if (id === "surahs") {
+    showSurahCards();
+    return;
+  }
+  const key = state.key && byKey.has(state.key) ? state.key : "1:1";
+  openAyah(key, false);
+  if (id === "compare") openCompare();
+  if (id === "lens") {
+    const word = byKey.get(key).text.split(" ")[0];
+    showLens(word, 0);
+  }
+  if (id === "tilawa") document.getElementById("play").focus();
+  if (id === "self") showCitations();
+  if (id === "share") shareAyah();
 }
 
 function setDrawer(open) {
@@ -207,19 +309,9 @@ function buildDrawer() {
       <button type="button" id="share">مشاركة</button>
       <button type="button" id="repeat">تكرار ×١</button>
       <button type="button" id="play-page">تلاوة الصفحة</button>
-      <label>القارئ <select id="reciter"></select></label>
       <button type="button" id="close-read" hidden>أغلق</button>
     </div>
     <div id="drawer-pane"></div>`;
-  const select = document.getElementById("reciter");
-  RECITERS.forEach((reciter) => {
-    const option = document.createElement("option");
-    option.value = reciter.id;
-    option.textContent = reciter.name;
-    select.append(option);
-  });
-  select.value = state.reciter;
-  select.addEventListener("change", () => { state.reciter = select.value; paintSync(); });
   document.getElementById("mq").addEventListener("input", (event) => renderSearch(event.target.value, document.getElementById("menu-results")));
   document.getElementById("drawer-nav").addEventListener("click", (event) => {
     const button = event.target.closest("[data-pane]");
@@ -242,10 +334,6 @@ function buildDrawer() {
   document.getElementById("fav").addEventListener("click", toggleFav);
   document.getElementById("copy-ayah").addEventListener("click", copyAyah);
   document.getElementById("share").addEventListener("click", shareAyah);
-  document.getElementById("repeat").addEventListener("click", () => {
-    state.repeat = state.repeat === 1 ? 3 : state.repeat === 3 ? 7 : 1;
-    document.getElementById("repeat").textContent = `تكرار ×${ar(state.repeat)}`;
-  });
   document.getElementById("play-page").addEventListener("click", playPage);
   document.getElementById("open-compare").addEventListener("click", openCompare);
   document.getElementById("close-read").addEventListener("click", () => {
@@ -379,6 +467,7 @@ function renderReader(card) {
   paintFav();
   renderPage();
   renderAyahText();
+  renderVocab();
   renderStudy();
   renderTabs();
   const last = meta.ayahs.filter((row) => row[0] === ayah.surah).at(-1);
@@ -513,10 +602,164 @@ async function showLens(word, index) {
   rootLine.textContent = root ? `الجذر: ${root}` : "لا جذر لهذه الكلمة في المدونة المحمّلة.";
   lens.append(rootLine);
   const rows = await gharib(ayah.surah);
-  const found = rows.find((row) => row.ayah === ayah.ayah && row.quote && (fold(row.quote).includes(fold(word)) || fold(word).includes(fold(row.quote))));
+  const found = rows.find((row) => row.ayah === ayah.ayah && row.quote && (norm(row.quote).includes(norm(word)) || norm(word).includes(norm(row.quote))));
   const body = document.createElement("p");
   body.textContent = found ? found.meaning : "لا شرح لهذه الكلمة في الغريب المحفوظ لهذه الآية.";
   lens.append(body);
+  const hits = occurrences(word);
+  const where = document.createElement("p");
+  where.textContent = hits.length ? `مواضع: ${hits.slice(0, 12).map((key) => `${surahName(key)} ${ar(byKey.get(key).ayah)}`).join(" · ")}` : "لا مواضع مطابقة إضافية.";
+  lens.append(where);
+  hits.slice(0, 8).forEach((hit) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `${surahName(hit)} ${ar(byKey.get(hit).ayah)}`;
+    button.addEventListener("click", () => openAyah(hit, false));
+    lens.append(button);
+  });
+}
+function occurrences(word) {
+  const tight = compact(word);
+  if (tight.length < 2) return [];
+  const hits = [];
+  for (const row of searchIndex) {
+    if (hits.length >= 24) break;
+    if (row.compact.includes(tight)) hits.push(row.key);
+  }
+  return hits;
+}
+async function renderVocab() {
+  const host = document.getElementById("vocab");
+  const ayah = byKey.get(state.key);
+  host.replaceChildren();
+  const heading = document.createElement("strong");
+  heading.textContent = "معاني الكلمات";
+  host.append(heading);
+  const rows = (await gharib(ayah.surah)).filter((row) => row.ayah === ayah.ayah && row.meaning);
+  if (!rows.length) {
+    host.append(note("لا مدخل في الغريب المحفوظ لهذه الآية."));
+    return;
+  }
+  rows.forEach((row) => {
+    const line = document.createElement("p");
+    line.textContent = row.quote ? `${row.quote}: ${row.meaning}` : row.meaning;
+    host.append(line);
+  });
+}
+function showBalaghaExplorer() {
+  const home = document.getElementById("home");
+  document.getElementById("reader").hidden = true;
+  document.getElementById("dock").hidden = true;
+  home.hidden = false;
+  home.replaceChildren();
+  const title = document.createElement("h1");
+  title.textContent = "مستكشف البلاغة";
+  const lede = document.createElement("p");
+  lede.className = "lede";
+  lede.textContent = "الأصناف الخمسة، والنص الموثّق موجود لسورة الإخلاص.";
+  const cats = document.createElement("div");
+  cats.className = "services";
+  CATEGORIES.forEach((cat) => {
+    const card = document.createElement("div");
+    card.className = "service static";
+    card.innerHTML = `<i style="background:${cat.color}"></i><b>${cat.name}</b>`;
+    cats.append(card);
+  });
+  const list = document.createElement("div");
+  list.className = "results";
+  Object.keys(BALAGHA).forEach((key) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `${surahName(key)} ${ar(key.split(":")[1])} · ✦`;
+    button.addEventListener("click", () => openAyah(key, false, "balagha"));
+    list.append(button);
+  });
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "ghost";
+  back.textContent = "العودة";
+  back.addEventListener("click", () => { paintHome(); });
+  home.append(back, title, lede, cats, list);
+}
+function showSurahCards() {
+  const home = document.getElementById("home");
+  document.getElementById("reader").hidden = true;
+  document.getElementById("dock").hidden = true;
+  home.hidden = false;
+  home.replaceChildren();
+  const title = document.createElement("h1");
+  title.textContent = "بطاقات السور";
+  const grid = document.createElement("div");
+  grid.className = "services";
+  meta.surahs.forEach((surah) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "service";
+    button.innerHTML = `<b>سورة ${surah.name}</b><small>${surah.place === "madani" ? "مدنية" : "مكية"} · ${ar(surah.ayahs)} آية · ص ${ar(surah.page)}</small>`;
+    button.addEventListener("click", () => openSurahCard(surah));
+    grid.append(button);
+  });
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "ghost";
+  back.textContent = "العودة";
+  back.addEventListener("click", paintHome);
+  home.append(back, title, grid);
+}
+async function openSurahCard(surah) {
+  const card = document.getElementById("card");
+  card.hidden = false;
+  card.replaceChildren();
+  const title = document.createElement("h2");
+  title.textContent = `سورة ${surah.name}`;
+  card.append(title, note(surah.place === "madani" ? "مدنية" : "مكية"));
+  const body = document.createElement("p");
+  body.textContent = "…";
+  card.append(body);
+  const text = await loadTafsir("kathir", `${surah.n}:1`);
+  const opening = text.split(/\n\n/)[0] || "";
+  body.textContent = opening || "لا مطلع محفوظ لهذه السورة.";
+  const open = document.createElement("button");
+  open.type = "button";
+  open.textContent = "افتح السورة";
+  open.addEventListener("click", () => { card.hidden = true; openAyah(`${surah.n}:1`, false); });
+  const close = document.createElement("button");
+  close.type = "button";
+  close.textContent = "إغلاق";
+  close.addEventListener("click", () => { card.hidden = true; });
+  card.append(open, close);
+}
+async function showCitations() {
+  const pop = document.getElementById("pop");
+  pop.hidden = false;
+  pop.replaceChildren();
+  pop.append(note("…"));
+  const text = await loadTafsir("kathir", state.key);
+  const found = new Set();
+  const re = /﴿([^﴾]+)﴾|(\d{1,3})\s*[:：]\s*(\d{1,3})/g;
+  let match = re.exec(text);
+  while (match) {
+    const cited = match[1] ? findQuote(match[1]) : `${Number(match[2])}:${Number(match[3])}`;
+    if (cited && byKey.has(cited) && cited !== state.key) found.add(cited);
+    match = re.exec(text);
+  }
+  pop.replaceChildren();
+  const title = document.createElement("strong");
+  title.textContent = "القرآن يفسر نفسه";
+  pop.append(title);
+  if (!found.size) pop.append(note("لا استشهاد بآية أخرى في تفسير ابن كثير لهذه الآية."));
+  found.forEach((key) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `${surahName(key)} ${ar(byKey.get(key).ayah)}`;
+    button.addEventListener("click", () => { pop.hidden = true; openAyah(key, false); });
+    pop.append(button);
+  });
+  const close = document.createElement("button");
+  close.type = "button";
+  close.textContent = "إغلاق";
+  close.addEventListener("click", () => { pop.hidden = true; });
+  pop.append(close);
 }
 async function gharib(surah) {
   if (gharibCache.has(surah)) return gharibCache.get(surah);
@@ -587,12 +830,12 @@ function fillExact(parent, text) {
   if (cursor < text.length) paint(text.slice(cursor));
 }
 function findQuote(quote) {
-  const folded = fold(quote);
+  const folded = norm(quote);
   if (folded.length < 8) return "";
   let best = "";
   let bestLen = Infinity;
   for (const [key, ayah] of byKey) {
-    const text = fold(ayah.text);
+    const text = norm(ayah.text);
     if (text === folded) return key;
     if (folded.length >= 12 && text.includes(folded) && text.length < bestLen) {
       best = key;
@@ -853,6 +1096,39 @@ async function openCompare() {
   }));
 }
 document.getElementById("compare-btn").addEventListener("click", openCompare);
+document.getElementById("balagha-btn").addEventListener("click", () => {
+  if (BALAGHA[state.key]) openAyah(state.key, false, "balagha");
+  else {
+    const host = document.getElementById("study");
+    host.replaceChildren();
+    host.append(note("لا بلاغة موثّقة لهذه الآية. المادة المحفوظة لسورة الإخلاص."));
+    const go = document.createElement("button");
+    go.type = "button";
+    go.textContent = "افتح سورة الإخلاص";
+    go.addEventListener("click", () => openAyah("112:1", false, "balagha"));
+    host.append(go);
+  }
+});
+function paintChips() {
+  const host = document.getElementById("reciter-chips");
+  host.replaceChildren();
+  RECITERS.forEach((reciter) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = reciter.id === state.reciter ? "chip on" : "chip";
+    button.textContent = reciter.name;
+    button.addEventListener("click", () => {
+      state.reciter = reciter.id;
+      paintChips();
+      paintSync();
+    });
+    host.append(button);
+  });
+}
+document.getElementById("repeat-btn").addEventListener("click", () => {
+  state.repeat = state.repeat === 1 ? 3 : state.repeat === 3 ? 7 : 1;
+  document.getElementById("repeat-btn").textContent = `تكرار ×${ar(state.repeat)}`;
+});
 
 function currentReciter() {
   return RECITERS.find((item) => item.id === state.reciter) || RECITERS[0];
@@ -896,9 +1172,16 @@ async function playCurrent() {
   return player.play();
 }
 document.getElementById("play").addEventListener("click", async () => {
+  if (!player.paused && player.src) {
+    player.pause();
+    document.getElementById("play").textContent = "تلاوة";
+    document.getElementById("play").classList.remove("on");
+    return;
+  }
   stopAudio();
   state.left = state.repeat;
   paintSync();
+  document.getElementById("play").textContent = "إيقاف";
   await playCurrent();
 });
 player.addEventListener("timeupdate", async () => {
@@ -920,6 +1203,7 @@ player.addEventListener("timeupdate", async () => {
 });
 player.addEventListener("ended", async () => {
   document.getElementById("play").classList.remove("on");
+  document.getElementById("play").textContent = "تلاوة";
   if (state.left > 1) {
     state.left -= 1;
     await playCurrent();
@@ -942,6 +1226,7 @@ async function playPage() {
 
 function boot() {
   paintHome();
+  paintChips();
   buildDrawer();
   const path = `${location.pathname}${location.hash.replace("#", "")}`.replace(/\/tafsir/, "");
   const match = path.match(/(\d+)\/(\d+)/);
