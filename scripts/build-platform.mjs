@@ -15,6 +15,8 @@ export async function buildPlatform(dist) {
   fs.mkdirSync(path.join(assets, "quran", "juz"), { recursive: true });
   const fonts = [
     ["@fontsource/scheherazade-new/files/scheherazade-new-arabic-400-normal.woff2", "scheherazade-new-arabic-400-normal.woff2"],
+    ["@fontsource/amiri/files/amiri-arabic-400-normal.woff2", "amiri-arabic-400-normal.woff2"],
+    ["@fontsource/reem-kufi/files/reem-kufi-arabic-500-normal.woff2", "reem-kufi-arabic-500-normal.woff2"],
     ["@fontsource/noto-naskh-arabic/files/noto-naskh-arabic-arabic-400-normal.woff2", "noto-naskh-arabic-arabic-400-normal.woff2"],
     ["@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2", "ibm-plex-sans-arabic-arabic-400-normal.woff2"],
     ["@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2", "ibm-plex-sans-arabic-arabic-600-normal.woff2"]

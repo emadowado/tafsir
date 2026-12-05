@@ -124,15 +124,15 @@ app.innerHTML = `
 </section>
 <footer class="dock" id="dock" hidden>
   <div class="dock-row">
-    <button type="button" id="play">تلاوة</button>
+    <button type="button" id="play" title="تلاوة">تلاوة</button>
     <div id="reciter-chips" class="chips"></div>
-    <button type="button" id="repeat-btn">×١</button>
+    <button type="button" id="repeat-btn" title="تكرار">×١</button>
   </div>
   <div class="dock-row">
     <div class="tabs" id="tabs"></div>
-    <button type="button" id="balagha-btn">البلاغة</button>
-    <button type="button" id="compare-btn">مقارنة</button>
-    <button type="button" id="layers-btn">طبقات</button>
+    <button type="button" id="balagha-btn" title="البلاغة">البلاغة</button>
+    <button type="button" id="compare-btn" title="مقارنة">مقارنة</button>
+    <button type="button" id="layers-btn" title="طبقات">طبقات</button>
   </div>
   <div id="layer-menu" class="overlay" hidden></div>
 </footer>
@@ -161,6 +161,27 @@ const SERVICES = [
   ["share", "مشاركة آية", "صورة للآية مع طرف من تفسيرها"],
   ["help", "المساعدة", "اختصارات والقفز إلى آية"]
 ];
+function iconFor(id) {
+  const paths = {
+    reader: "M4 5h7v14H4zM13 5h7v14h-7",
+    library: "M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 0-3 3z",
+    compare: "M5 6h6v12H5zM13 6h6v12h-6",
+    lens: "M11 6a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM15 15l4 4",
+    balagha: "M5 16c2-6 4-6 7-12 3 6 5 6 7 12",
+    tilawa: "M8 6v12M12 4v16M16 8v8",
+    search: "M11 6a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM15 15l4 4",
+    self: "M7 8h10M7 12h10M7 16h6",
+    surahs: "M6 5h12v14H6zM9 9h6M9 13h6",
+    sciences: "M12 4l7 4v8l-7 4-7-4V8z",
+    mushafs: "M4 7h16v11H4zM8 7V5h8v2",
+    lexicon: "M6 5h9a3 3 0 0 1 3 3v11H9a3 3 0 0 0-3 3z",
+    hifz: "M7 8h10M7 12h10M7 16h6",
+    quiz: "M12 6a4 4 0 0 1 2 7c-.8.6-1 1-1 2M12 18h.01",
+    share: "M8 12l8-5M8 12l8 5M8 12H5",
+    help: "M12 17h.01M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.4-1 1-1 1.7"
+  };
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[id] || paths.help}"/></svg>`;
+}
 function paintHome() {
   const home = document.getElementById("home");
   home.replaceChildren();
@@ -205,11 +226,14 @@ function paintHome() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "service";
-    button.innerHTML = `<b>${name}</b><small>${text}</small>`;
+    button.innerHTML = `${iconFor(id)}<span><b>${name}</b><small>${text}</small></span>`;
     button.addEventListener("click", () => openService(id));
     services.append(button);
   });
-  home.append(sky, hero, services);
+  const foot = document.createElement("footer");
+  foot.className = "site-foot";
+  foot.innerHTML = "<b>تفسّر</b><span>نص منقول بحرفه · مصحف المدينة مع التفسير</span>";
+  home.append(sky, hero, services, foot);
   input.addEventListener("input", () => renderSearch(input.value, results));
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -1031,7 +1055,8 @@ async function renderStudy() {
   }
   state.layer = "tafsir";
   const pending = document.createElement("p");
-  pending.textContent = "…";
+  pending.className = "skeleton";
+  pending.textContent = "يُحمَّل النص";
   host.append(pending);
   const text = await loadTafsir(state.scholar, state.key);
   if (state.scholar !== "kathir") await loadTafsir("kathir", state.key);
