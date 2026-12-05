@@ -30,6 +30,14 @@ const server = http.createServer((req, res) => {
     return;
   }
   let rel = url.slice(BASE.length) || "/";
+  if (!rel.endsWith("/") && !path.extname(rel)) {
+    const asDir = path.join(DIST, rel);
+    if (fs.existsSync(asDir) && fs.statSync(asDir).isDirectory()) {
+      res.writeHead(302, { Location: `${url}/` });
+      res.end();
+      return;
+    }
+  }
   let file = path.join(DIST, rel);
   if (rel.endsWith("/")) file = path.join(file, "index.html");
   if (!file.startsWith(DIST)) {

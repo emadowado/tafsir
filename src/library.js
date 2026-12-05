@@ -11,7 +11,7 @@ export const LIBRARY = [
   { id: "atiyyah", name: "المحرر الوجيز", author: "ابن عطية", year: "٥٤٢", size: "نحو ٦ مجلدات", group: "لغة وبلاغة", slug: "al-muharrar-al-wajiz-ibn-atiyyah", shape: "ayah" },
   { id: "hayyan", name: "البحر المحيط", author: "أبو حيان", year: "٧٤٥", size: "نحو ١٠ مجلدات", group: "لغة وبلاغة", slug: "al-bahr-al-muhit", shape: "ayah" },
   { id: "saud", name: "إرشاد العقل السليم", author: "أبو السعود", year: "٩٨٢", size: "نحو ٩ مجلدات", group: "لغة وبلاغة", slug: "tafsir-abi-al-su-ood", shape: "ayah" },
-  { id: "muyassar", name: "التفسير الميسر", author: "مجمع الملك فهد", year: "معاصر", size: "مجلد", group: "معاصرة", slug: "ar-tafsir-muyassar", shape: "ayah", plain: true },
+  { id: "muyassar", name: "التفسير الميسر", author: "مجمع الملك فهد", short: "الميسر", year: "معاصر", size: "مجلد", group: "معاصرة", slug: "ar-tafsir-muyassar", shape: "ayah", plain: true },
   { id: "mukhtasar", name: "المختصر في التفسير", author: "مركز تفسير", year: "معاصر", size: "مجلد", group: "معاصرة", slug: "ar-tafsir-al-mukhtasar", shape: "ayah", plain: true },
   { id: "saddi", name: "تيسير الكريم الرحمن", author: "السعدي", year: "١٣٧٦", size: "مجلد", group: "معاصرة", slug: "ar-tafseer-al-saddi", shape: "ayah", plain: true },
   { id: "uthaymeen", name: "تفسير ابن عثيمين", author: "ابن عثيمين", year: "١٤٢١", size: "دروس مجموعة", group: "معاصرة", slug: "tafsir-ibn-uthaymeen", shape: "ayah" },

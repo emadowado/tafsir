@@ -38,6 +38,8 @@ const state = {
   pointAt: {}
 };
 const player = new Audio();
+player.id = "recitation";
+document.body.append(player);
 let queue = [];
 
 const DIGIT = { "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9", "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4", "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9" };
@@ -121,15 +123,18 @@ app.innerHTML = `
   </div>
 </section>
 <footer class="dock" id="dock" hidden>
-  <div class="player">
+  <div class="dock-row">
     <button type="button" id="play">تلاوة</button>
     <div id="reciter-chips" class="chips"></div>
-    <button type="button" id="repeat-btn">تكرار ×١</button>
+    <button type="button" id="repeat-btn">×١</button>
   </div>
-  <div class="tabs" id="tabs"></div>
-  <button type="button" id="balagha-btn">البلاغة</button>
-  <button type="button" id="compare-btn">مقارنة</button>
-  <div class="layers"><button type="button" id="layers-btn">طبقات</button><div id="layer-menu" class="overlay" hidden></div></div>
+  <div class="dock-row">
+    <div class="tabs" id="tabs"></div>
+    <button type="button" id="balagha-btn">البلاغة</button>
+    <button type="button" id="compare-btn">مقارنة</button>
+    <button type="button" id="layers-btn">طبقات</button>
+  </div>
+  <div id="layer-menu" class="overlay" hidden></div>
 </footer>
 <aside id="drawer" aria-hidden="true"><div class="index"></div></aside>
 <div id="pop" hidden></div>
@@ -380,6 +385,17 @@ function aboutNode() {
   return wrap;
 }
 
+function closeFloaters() {
+  ["compare-view", "pop", "card", "layer-menu"].forEach((id) => {
+    const node = document.getElementById(id);
+    if (node) node.hidden = true;
+  });
+  const drawer = document.getElementById("drawer");
+  if (drawer) {
+    drawer.classList.remove("is-open");
+    drawer.setAttribute("aria-hidden", "true");
+  }
+}
 function paintWhere() {
   const name = document.getElementById("where-name");
   const num = document.getElementById("where-ayah");
@@ -450,6 +466,7 @@ document.getElementById("drawer").addEventListener("click", (event) => { if (eve
 function openAyah(key, card, layer = "tafsir", push = true) {
   const ayah = byKey.get(key);
   if (!ayah) return;
+  closeFloaters();
   state.key = key;
   state.page = ayah.page;
   state.card = 0;
@@ -458,7 +475,7 @@ function openAyah(key, card, layer = "tafsir", push = true) {
   document.getElementById("reader").hidden = false;
   document.getElementById("dock").hidden = false;
   document.getElementById("close-read").hidden = false;
-  if (push) history.pushState({ view: "reader", key, layer }, "", `${BASE}/${ayah.surah}/${ayah.ayah}`);
+  if (push) history.pushState({ view: "reader", key, layer }, "", `${BASE}/${ayah.surah}/${ayah.ayah}/`);
   savePlace();
   renderReader(card);
 }
@@ -477,17 +494,20 @@ function renderReader(card) {
   if (card && ayah.ayah === 1) showCard(bySurah.get(ayah.surah));
   else document.getElementById("card").hidden = true;
 }
+const loadedJuz = new Set();
+const pageCache = new Map();
 async function loadJuz(page) {
   const number = juzOf(page);
-  if (!loadJuz.cache) loadJuz.cache = new Map();
-  if (!loadJuz.cache.has(number)) {
+  if (!loadedJuz.has(number)) {
     const rows = await fetch(`${BASE}/assets/quran/juz/${String(number).padStart(2, "0")}.json`).then((res) => res.json());
-    rows.forEach((row) => loadJuz.cache.set(row.n, row));
+    rows.forEach((row) => pageCache.set(row.n, row));
+    loadedJuz.add(number);
   }
-  return loadJuz.cache.get(page);
+  return pageCache.get(page);
 }
 async function renderPage() {
   const page = await loadJuz(state.page);
+  if (!page) return;
   const root = document.getElementById("mushaf");
   root.replaceChildren();
   const art = document.createElement("img");
@@ -653,9 +673,10 @@ async function renderVocab() {
   });
   try {
     const siraj = await fetch(`https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/asseraj-fi-bayan-gharib-alquran/${ayah.surah}/${ayah.ayah}.json`).then((res) => res.json());
-    if (siraj.text) {
+    const gloss = htmlToText(siraj.text || "");
+    if (gloss && gloss.length < 420) {
       const extra = document.createElement("p");
-      extra.textContent = htmlToText(siraj.text);
+      extra.textContent = gloss;
       host.append(extra);
     }
   } catch { /* no siraj row */ }
@@ -1018,7 +1039,7 @@ async function renderStudy() {
   host.replaceChildren();
   const book = bookById(state.scholar);
   if (book && !book.plain && text.length > 400) renderCards(host, text);
-  else renderPlain(host, text);
+  else renderPlain(host, text || "لا مقطع محفوظ لهذه الآية.");
   renderPage();
   renderLayerButton();
 }
@@ -1030,7 +1051,7 @@ function renderTabs() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = state.layer === "tafsir" && book.id === state.scholar ? "tab on" : "tab";
-    button.textContent = book.author;
+    button.textContent = book.short || book.author;
     button.addEventListener("click", () => {
       state.scholar = book.id;
       state.layer = "tafsir";
@@ -1106,43 +1127,47 @@ window.addEventListener("keydown", (event) => {
 
 async function openCompare() {
   setDrawer(false);
-  if (document.getElementById("reader").hidden) openAyah(state.key, false);
+  if (document.getElementById("reader").hidden) openAyah(state.key || "1:1", false);
   const view = document.getElementById("compare-view");
   view.hidden = false;
   view.replaceChildren();
+  const head = document.createElement("div");
+  head.className = "compare-head";
+  const title = document.createElement("strong");
+  title.textContent = "مقارنة";
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "ghost";
+  close.textContent = "إغلاق";
+  close.addEventListener("click", () => { view.hidden = true; });
+  head.append(title, close);
   const cols = document.createElement("div");
   cols.className = "cols";
   const scrolls = [];
-  for (const id of ["kathir", "saddi"]) {
+  ["kathir", "saddi"].forEach((id) => {
     const col = document.createElement("div");
-    const tabs = document.createElement("div");
-    tabs.className = "tabs";
+    const select = document.createElement("select");
+    READY.forEach((book) => {
+      const option = document.createElement("option");
+      option.value = book.id;
+      option.textContent = book.short || book.author;
+      if (book.id === id) option.selected = true;
+      select.append(option);
+    });
     const scroll = document.createElement("div");
     scroll.className = "scroll";
     const fill = async (scholarId) => {
-      tabs.querySelectorAll("button").forEach((button) => button.classList.toggle("on", button.dataset.id === scholarId));
       scroll.textContent = "…";
-      scroll.textContent = (await loadTafsir(scholarId, state.key)) || "غير متوفر لهذه الآية.";
+      const text = await loadTafsir(scholarId, state.key);
+      scroll.textContent = text || "لا مقطع محفوظ لهذه الآية.";
     };
-    READY.forEach((book) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.id = book.id;
-      button.className = book.id === id ? "tab on" : "tab";
-      button.textContent = book.author;
-      button.addEventListener("click", () => fill(book.id));
-      tabs.append(button);
-    });
+    select.addEventListener("change", () => fill(select.value));
     fill(id);
-    col.append(tabs, scroll);
+    col.append(select, scroll);
     cols.append(col);
     scrolls.push(scroll);
-  }
-  const close = document.createElement("button");
-  close.type = "button";
-  close.textContent = "إغلاق";
-  close.addEventListener("click", () => { view.hidden = true; });
-  view.append(cols, close);
+  });
+  view.append(head, cols);
   let lock = false;
   scrolls.forEach((node, index) => node.addEventListener("scroll", () => {
     if (lock) return;
@@ -1175,10 +1200,14 @@ function paintChips() {
     button.type = "button";
     button.className = reciter.id === state.reciter ? "chip on" : "chip";
     button.textContent = reciter.name;
-    button.addEventListener("click", () => {
+    button.addEventListener("click", async () => {
       state.reciter = reciter.id;
       paintChips();
       paintSync();
+      stopAudio();
+      state.left = state.repeat;
+      document.getElementById("play").textContent = "إيقاف";
+      await playCurrent();
     });
     host.append(button);
   });
@@ -1227,7 +1256,7 @@ async function playCurrent() {
   player.src = audioFile(state.key, currentReciter().folder);
   player.dataset.mode = info ? "word" : "ayah";
   document.getElementById("play").classList.add("on");
-  return player.play();
+  try { await player.play(); } catch (error) { if (error?.name !== "AbortError") throw error; }
 }
 document.getElementById("play").addEventListener("click", async () => {
   if (!player.paused && player.src) {
@@ -1283,6 +1312,7 @@ async function playPage() {
 }
 
 function showHome(push = true) {
+  closeFloaters();
   document.getElementById("reader").hidden = true;
   document.getElementById("dock").hidden = true;
   document.getElementById("home").hidden = false;
@@ -1291,6 +1321,7 @@ function showHome(push = true) {
   if (push) history.pushState({ view: "home" }, "", `${BASE}/`);
 }
 function stage(view, title, push = true) {
+  closeFloaters();
   const home = document.getElementById("home");
   document.getElementById("reader").hidden = true;
   document.getElementById("dock").hidden = true;
@@ -1421,7 +1452,7 @@ document.getElementById("theme-btn").addEventListener("click", () => {
 });
 window.addEventListener("keydown", (event) => {
   if (event.target.matches("input, textarea, select")) return;
-  if (event.key === "?" || event.key === "؟") showHelp();
+  if (event.key === "?" || event.key === "؟" || (event.shiftKey && event.key === "/")) showHelp();
   if (event.key === "b" || event.key === "ب") history.back();
   if (event.key === "h" || event.key === "ر") showHome(true);
   if (event.key === "/") { event.preventDefault(); showHome(true); setTimeout(() => document.getElementById("q")?.focus(), 30); }
@@ -1440,7 +1471,7 @@ function boot() {
   const match = path.match(/(\d+)\/(\d+)/);
   if (match && byKey.has(`${Number(match[1])}:${Number(match[2])}`)) {
     openAyah(`${Number(match[1])}:${Number(match[2])}`, false, "tafsir", false);
-    history.replaceState({ view: "reader", key: state.key, layer: "tafsir" }, "", `${BASE}/${match[1]}/${match[2]}`);
+    history.replaceState({ view: "reader", key: state.key, layer: "tafsir" }, "", `${BASE}/${match[1]}/${match[2]}/`);
   } else {
     showHome(false);
     history.replaceState({ view: "home" }, "", `${BASE}/`);
