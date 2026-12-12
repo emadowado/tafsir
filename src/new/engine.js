@@ -1,7 +1,7 @@
-import { normalise, ALLOWED } from "../../scripts/new-common.mjs";
+import { normalise, ALLOWED, CITATIONS } from "../../scripts/new-common.mjs";
 import { Q, loadQuran, findQuote, hintVerseIndex, variants, surahByName, text as ayahText, count, name as surahName } from "./data.js";
 import { getRaw, getTafsir, makeExcerpt } from "./tafsir.js";
-import { latinDigits, VERDICTS } from "./util.js";
+import { latinDigits, VERDICTS, toAr } from "./util.js";
 
 const MAX_CHARS = 5000;
 const MARKS = /[\u064B-\u065F\u0670\u06D6-\u06ED]/;
@@ -140,11 +140,20 @@ export function matchClaim(claim, textValue) {
   return { ratio, from: best.from, to: best.to };
 }
 
+function hasToken(words, w) {
+  const n = normalise(w);
+  if (!n) return false;
+  if (words.has(n)) return true;
+  if (n.length < 3) return false;
+  for (const t of words) if (t.includes(n)) return true;
+  return false;
+}
+
 function matchMisconception(norm, items) {
   const words = new Set(norm.split(" "));
   for (const item of items) {
     if (item.status !== "reviewed") continue;
-    if (item.notIf.some((w) => words.has(normalise(w)))) continue;
+    if (item.notIf.some((w) => hasToken(words, w))) continue;
     for (const pattern of item.patterns) {
       const ordered = pattern.map(normalise);
       const hay = ` ${norm} `;
@@ -152,6 +161,200 @@ function matchMisconception(norm, items) {
     }
   }
   return null;
+}
+
+const LIMITERS = [["الا"], ["حتى"], ["ما", "لم"], ["بشرط"], ["اذا"], ["ان", "كنتم"], ["ان", "كان"], ["ان", "لم"], ["فان", "لم"], ["من", "بعد"], ["بغير"], ["غير"], ["وانتم"], ["وانت"]];
+const CLOSE = new Set(["الله", "الرحمن", "الرحيم", "عليم", "حكيم", "غفور", "قدير", "سميع", "بصير", "عزيز", "الكبير", "العلي", "خبير", "لطيف"]);
+const COMMON = new Set(["الذين", "امنوا", "الله", "تعالي", "الرسول", "القران", "قال", "يقول", "وقال", "وهو", "عليهم", "عنهم", "فيها", "منه", "منها", "ذلك", "هذا", "هذه", "كانوا", "كنتم", "انتم", "اياكم", "ايها", "عليه", "عليها", "عليك", "عليكم", "انما", "انهم", "انه", "انها", "وقد", "بين", "بعد", "قبل", "عند"]);
+const ASSERT = new Set(["محرم", "محرمه", "حرام", "حراما", "كفر", "شرك", "منسوخ", "منسوخه", "باطله"]);
+const CHIP_AYAH = { ok: "نص الآية: صحيح", distorted: "نص الآية: محرّف", truncated: "نص الآية: مقتطع" };
+const CHIP_TAFSIR = { ok: "التفسير: صحيح", incomplete: "التفسير: ناقص", wrong: "التفسير: خاطئ" };
+
+function wordNorms(text) {
+  return String(text).split(/\s+/).map((raw) => ({ raw, n: normalise(raw) })).filter((w) => w.n);
+}
+
+function limiterAt(norms, i) {
+  for (const seq of LIMITERS) {
+    if (seq.every((part, k) => norms[i + k] === part)) return seq.length;
+  }
+  return 0;
+}
+
+function criticalSpans(norms) {
+  const spans = [];
+  for (let i = 0; i < norms.length; i += 1) {
+    const len = limiterAt(norms, i);
+    if (!len) continue;
+    let end = Math.min(norms.length, i + 12);
+    for (let j = i + len; j < end; j += 1) {
+      if (limiterAt(norms, j)) { end = j; break; }
+    }
+    const content = [];
+    for (let j = i + len; j < end; j += 1) {
+      const w = norms[j];
+      if (w.length >= 4 && !CLOSE.has(w) && !STOP.has(w)) content.push(j);
+    }
+    if (content.length) spans.push({ start: i, end, content });
+    i += len - 1;
+  }
+  return spans;
+}
+
+const SAME = [["سكارى", "سكر", "السكر", "سكران", "سكرا"], ["معصيه", "معصية", "المعصيه", "المعصية"]];
+
+function expressed(need, claimNorms) {
+  if (!need.length) return true;
+  const claim = claimNorms.map((c) => c.replace(/ة/g, "ه"));
+  return need.some((w) => {
+    const folded = w.replace(/ة/g, "ه");
+    const group = SAME.find((g) => g.includes(folded) || g.includes(w)) || [folded];
+    return claim.some((c) => group.some((g) => c === g || c.includes(g) || (g.length >= 4 && c.length >= 4 && (c.startsWith(g.slice(0, 4)) || g.startsWith(c.slice(0, 4))))));
+  });
+}
+
+function omissionIn(words, claimNorms) {
+  const norms = words.map((w) => w.n);
+  for (const span of criticalSpans(norms)) {
+    const need = span.content.map((i) => norms[i]);
+    if (!expressed(need, claimNorms)) return words.slice(span.start, span.end).map((w) => w.raw).join(" ");
+  }
+  return "";
+}
+
+function contentOf(norms) {
+  return norms.filter((n) => n.length >= 3 && !STOP.has(n) && !SRC_WORDS.has(n));
+}
+
+export function judgeClaim(claimNorm, text) {
+  if (!claimNorm || claimNorm.length < 3 || !text) return null;
+  const parts = String(text).split(/\n+|(?<=[.!?؟۔])\s+/).map((s) => s.trim()).filter((s) => s.length > 24);
+  const units = parts.length ? parts : [String(text)];
+  let best = null;
+  const claimContent = contentOf(claimNorm);
+  if (claimContent.length < 3) return null;
+  for (const sent of units) {
+    const words = wordNorms(sent);
+    const sentNorms = words.map((w) => w.n);
+    const shared = claimContent.filter((n) => sentNorms.some((s) => s === n || (s.length >= 4 && n.length >= 4 && (s.startsWith(n.slice(0, 4)) || n.startsWith(s.slice(0, 4))))));
+    const distinct = shared.filter((n) => n.length >= 5 && !COMMON.has(n));
+    const precision = shared.length / claimContent.length;
+    if (distinct.length < 2 || shared.length < 3 || precision < 0.55) continue;
+    const score = distinct.length * 10 + shared.length;
+    if (!best || score > best.score) best = { sent, words, precision, score };
+  }
+  const verbatim = matchClaim(claimNorm, text);
+  if (!best && !(verbatim && verbatim.ratio >= 0.72)) return null;
+  if (best) {
+    const missing = omissionIn(best.words, claimNorm);
+    const from = text.indexOf(best.sent);
+    const span = { from: from < 0 ? 0 : from, to: from < 0 ? best.sent.length : from + best.sent.length, ratio: best.precision };
+    if (missing) return { status: "incomplete", missing, concise: false, ...span };
+    const concise = claimNorm.length < best.words.length * 0.85 || (verbatim ? verbatim.ratio < 0.9 : true);
+    return { status: "ok", concise, ...span };
+  }
+  return { status: "ok", concise: verbatim.ratio < 0.9, from: verbatim.from, to: verbatim.to, ratio: verbatim.ratio, missing: "" };
+}
+
+export function conciseFrom(sentence) {
+  const words = wordNorms(sentence);
+  if (words.length < 8) return null;
+  const crit = new Set();
+  for (const span of criticalSpans(words.map((w) => w.n))) {
+    for (let i = span.start; i < span.end; i += 1) crit.add(i);
+  }
+  let end = words.length;
+  let dropped = 0;
+  const cap = Math.max(3, Math.floor(words.length * 0.35));
+  while (end > 6 && dropped < cap) {
+    if (crit.has(end - 1)) break;
+    end -= 1;
+    dropped += 1;
+  }
+  if (dropped < 2) return null;
+  return words.slice(0, end).map((w) => w.raw).join(" ");
+}
+
+export function omitCritical(sentence) {
+  const words = wordNorms(sentence);
+  const span = criticalSpans(words.map((w) => w.n))[0];
+  if (!span) return null;
+  const kept = words.filter((_, i) => i < span.start || i >= span.end);
+  if (kept.length < 4) return null;
+  return kept.map((w) => w.raw).join(" ");
+}
+
+function clauseAfter(L, g0, g1) {
+  if (g0 == null || g1 == null) return "";
+  const vi = L.verseOf[g1];
+  const end = L.vStart[vi + 1] - 1;
+  if (g1 >= end) return "";
+  const after = [];
+  for (let g = g1 + 1; g <= end && after.length < 14; g += 1) after.push({ raw: L.raw[g], n: L.norm[g] });
+  const norms = after.map((w) => w.n);
+  let at = -1;
+  for (let i = 0; i < Math.min(8, norms.length); i += 1) {
+    if (limiterAt(norms, i)) { at = i; break; }
+  }
+  if (at < 0) return "";
+  const out = [];
+  for (let i = at; i < norms.length && out.length < 10; i += 1) {
+    if (out.length >= 4 && (norms[i] === "ولا" || norms[i] === "فلا")) break;
+    out.push(after[i].raw);
+  }
+  return out.join(" ");
+}
+
+function falseAssertion(claimNorms, corpus) {
+  const blob = normalise(corpus).replace(/ة/g, "ه");
+  return claimNorms.some((n) => {
+    const folded = n.replace(/ة/g, "ه");
+    return ASSERT.has(folded) && !blob.includes(folded);
+  });
+}
+
+function citationOf(slug, s, a) {
+  const meta = CITATIONS[slug];
+  if (!meta || !s) return "";
+  return `${meta.book} · ${meta.scholar} · سورة ${surahName(s)} · ${toAr(a)}`;
+}
+
+function finish(result) {
+  if (result.tafsirStatus !== "ok") result.concise = false;
+  if (result.tafsirStatus !== "ok") result.citation = "";
+  if (result.ayahStatus === "distorted" && result.tafsirStatus !== "wrong") {
+    result.tafsirExcerpt = "";
+    result.tafsirSource = "";
+  }
+  if (result.ayahStatus === "truncated" && !result.tafsirStatus) result.tafsirStatus = "incomplete";
+  if (result.ayahStatus) result.ayahChip = CHIP_AYAH[result.ayahStatus];
+  if (result.tafsirStatus) result.tafsirChip = CHIP_TAFSIR[result.tafsirStatus];
+  const red = result.ayahStatus === "distorted" || result.tafsirStatus === "wrong";
+  const amber = !red && (result.ayahStatus === "truncated" || result.tafsirStatus === "incomplete");
+  const green = !red && !amber && (result.tafsirStatus === "ok" || result.ayahStatus === "ok");
+  if (red) {
+    result.verdict = "wrong";
+    result.tone = "wrong";
+    result.label = "تفسير خاطئ / محرّف";
+    result.submitted = (result.claim || result.input || "").slice(0, 180);
+  } else if (amber) {
+    result.verdict = "incomplete";
+    result.tone = "incomplete";
+    result.label = "تفسير ناقص";
+  } else if (green) {
+    result.verdict = "ok";
+    result.tone = "ok";
+    result.label = result.tafsirStatus === "ok" ? "تفسير صحيح" : "نص الآية: صحيح";
+  } else {
+    result.verdict = "unknown";
+    result.tone = "unknown";
+    result.label = VERDICTS.unknown;
+  }
+  if (result.tone !== "ok") {
+    result.concise = false;
+    result.citation = "";
+  }
+  return result;
 }
 
 function claimFrom(tokens, window, hint) {
@@ -212,7 +415,7 @@ export async function verify(input, opts = {}) {
       const cleaned = op.user.raw.replace(/[^\u0621-\u065F\u0670-\u06ED]/g, "");
       if (MARKS.test(cleaned) && cleaned.normalize("NFC") !== op.word.raw.normalize("NFC")) tashkeel = true;
     }
-    quote = { ops, letterError, tashkeel: tashkeel && result.source === "text", rasm, window: [w0, w1], verses: versesOfRange(L, g0, g1), ties: located.ties };
+    quote = { ops, letterError, tashkeel: tashkeel && result.source === "text", rasm, window: [w0, w1], verses: versesOfRange(L, g0, g1), ties: located.ties, g0, g1 };
   }
   result.quote = quote;
   result.hint = hint;
@@ -224,9 +427,8 @@ export async function verify(input, opts = {}) {
   const baseVerses = quote ? quote.verses : hint ? [{ s: hint.s, a: hint.a, text: ayahText(hint.s, hint.a) }] : [];
   result.verses = baseVerses.slice(0, 6);
 
-  if (misc) {
-    result.verdict = "wrong";
-    result.label = VERDICTS.wrong;
+  if (misc && misc.kind !== "truncate") {
+    result.tafsirStatus = "wrong";
     result.misconception = misc;
     result.fixVerses = misc.refs.map((r) => {
       const [s, a] = r.split(":").map(Number);
@@ -236,55 +438,80 @@ export async function verify(input, opts = {}) {
     result.claim = result.claim || raw.slice(0, 200);
     result.note = misc.label;
     await attachExcerpt(result, result.fixVerses[0]);
-    return result;
+    return finish(result);
   }
   if (quote && quote.letterError) {
-    result.verdict = "ayah-error";
-    result.label = VERDICTS["ayah-error"];
+    result.ayahStatus = "distorted";
+    result.note = "في نص الآية كلمة لا تطابق المصحف";
     await attachExcerpt(result, baseVerses[0]);
-    return result;
+    return finish(result);
   }
 
+  let missingClause = quote ? clauseAfter(L, quote.g0, quote.g1) : "";
+  if (!missingClause && misc?.kind === "truncate") {
+    const covered = new Set((quote?.verses || []).map((v) => `${v.s}:${v.a}`));
+    const rest = misc.refs.filter((r) => !covered.has(r));
+    missingClause = rest.map((r) => {
+      const [s, a] = r.split(":").map(Number);
+      return ayahText(s, a);
+    }).join(" ");
+  }
+  if (quote && missingClause && expressed(wordNorms(missingClause).map((w) => w.n).filter((n) => n.length >= 4), claimNorm)) missingClause = "";
+  if (missingClause) {
+    result.ayahStatus = "truncated";
+    result.missing = `أُسقط قيدٌ يتمّ المعنى: ${missingClause}`;
+    result.note = "اقتُطعت الآية قبل القيد الذي يتمّ معناها";
+  } else if (quote) result.ayahStatus = "ok";
+
   let matched = null;
-  if (claimNorm.length >= 6 && baseVerses.length) {
+  if (claimNorm.length >= 3 && baseVerses.length && misc?.kind !== "truncate") {
     const jobs = [];
     for (const v of baseVerses.slice(0, 3)) {
-      for (const slug of Object.keys(ALLOWED)) {
-        jobs.push(getTafsir(slug, v.s, v.a).then((t) => ({ slug, v, t })));
-      }
+      for (const slug of Object.keys(ALLOWED)) jobs.push(getTafsir(slug, v.s, v.a).then((t) => ({ slug, v, t })));
     }
     const settled = await Promise.allSettled(jobs);
     result.tafsirFailed = settled.every((s) => s.status === "rejected");
     for (const entry of settled) {
       if (entry.status !== "fulfilled" || !entry.value.t.text) continue;
-      const hit = matchClaim(claimNorm, entry.value.t.text);
-      if (hit && (!matched || hit.ratio > matched.hit.ratio)) matched = { ...entry.value, hit };
+      const judged = judgeClaim(claimNorm, entry.value.t.text);
+      if (judged && (!matched || judged.ratio > matched.judged.ratio)) matched = { ...entry.value, judged };
     }
   }
   if (matched) {
-    const { t, hit, slug, v } = matched;
-    const from = Math.max(0, hit.from - 90);
-    const to = Math.min(t.text.length, hit.to + 90);
-    result.verdict = "ok";
-    result.label = VERDICTS.ok;
-    result.match = { slug, name: ALLOWED[slug], s: v.s, a: v.a, text: t.text, from: hit.from, to: hit.to, ctxFrom: from, ctxTo: to, grouped: t.grouped, groupFrom: t.from, ratio: hit.ratio };
+    const { t, judged, slug, v } = matched;
+    const from = Math.max(0, judged.from - 90);
+    const to = Math.min(t.text.length, judged.to + 90);
+    result.match = { slug, name: ALLOWED[slug], s: v.s, a: v.a, text: t.text, from: judged.from, to: judged.to, ctxFrom: from, ctxTo: to, grouped: t.grouped, groupFrom: t.from, ratio: judged.ratio };
     result.tafsirSource = ALLOWED[slug];
-    result.tafsirExcerpt = t.text.slice(hit.from, hit.to);
+    result.tafsirExcerpt = t.text.slice(judged.from, judged.to);
     result.focus = v;
-    result.note = quote ? "نص الآية مطابق للمصحف، والمعنى موافق لما في المصدر" : "القول موافق لما في المصدر";
-    return result;
-  }
-  if (quote && !result.claim) {
-    result.verdict = "ok";
-    result.label = VERDICTS.ok;
+    result.tafsirSlug = slug;
+    if (judged.status === "incomplete") {
+      result.tafsirStatus = "incomplete";
+      result.missing = result.missing || `أُسقط قيدٌ يتمّ المعنى: ${judged.missing}`;
+      result.note = "التلخيص أسقط قيدًا يغيّر الحكم أو المعنى";
+    } else {
+      result.tafsirStatus = "ok";
+      result.concise = !!judged.concise;
+      result.citation = citationOf(slug, v.s, v.a);
+      result.note = result.concise ? "مختصر يوافق أصل المعنى ولم يُسقط قيدًا" : (quote ? "نص الآية مطابق للمصحف، والمعنى موافق لما في المصدر" : "القول موافق لما في المصدر");
+    }
+  } else if (quote && !result.claim && result.ayahStatus === "ok") {
     result.note = "نص الآية مطابق للمصحف";
     result.quoteOnly = true;
     await attachExcerpt(result, baseVerses[0]);
-    return result;
+  } else if (!result.ayahStatus && !result.tafsirStatus) {
+    if (baseVerses.length) await attachExcerpt(result, baseVerses[0]);
+    result.note = "لم نجد هذا القول في مصادرنا، وهذا لا يعني أنه خطأ؛ راجع أهل العلم.";
+  } else if (baseVerses.length && !result.tafsirExcerpt) await attachExcerpt(result, baseVerses[0]);
+
+  const corpus = `${result.tafsirExcerpt || ""} ${(result.verses || []).map((v) => v.text).join(" ")}`;
+  if (result.tafsirStatus !== "ok" && claimNorm.length >= 2 && (result.ayahStatus || result.focus) && falseAssertion(claimNorm, corpus)) {
+    result.tafsirStatus = "wrong";
+    result.note = "الخلاصة تخالف ما في المصدر";
+    if (!result.tafsirExcerpt && baseVerses[0]) await attachExcerpt(result, baseVerses[0]);
   }
-  if (baseVerses.length) await attachExcerpt(result, baseVerses[0]);
-  result.note = "لم نجد هذا القول في مصادرنا، وهذا لا يعني أنه خطأ؛ راجع أهل العلم.";
-  return result;
+  return finish(result);
 }
 
 async function attachExcerpt(result, verse) {
@@ -309,13 +536,21 @@ export function toLastVerdict(result) {
   const focus = result.focus || verses[0];
   return {
     verdict: result.verdict,
+    tone: result.tone || "",
     label: result.label,
     claim: result.claim || "",
+    submitted: result.submitted || "",
     verses,
     ayahRef: focus ? { s: focus.s, a: focus.a } : null,
     ayahText: verses.map((v) => v.text).join(" "),
     tafsirSource: result.tafsirSource || "",
     tafsirExcerpt: result.tafsirExcerpt || "",
+    ayahChip: result.ayahChip || "",
+    tafsirChip: result.tafsirChip || "",
+    missing: result.missing || "",
+    concise: !!result.concise,
+    citation: result.citation || "",
+    input: result.input || "",
     createdAt: result.createdAt
   };
 }

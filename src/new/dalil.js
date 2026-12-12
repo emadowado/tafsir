@@ -5,16 +5,17 @@ import { loadCurated } from "./engine.js";
 import { tafsirTabs, verseBlock } from "./ui.js";
 import { BANNER, LABELS } from "./cards.js";
 
-const QSTOP = new Set(["حكم", "في", "ما", "هل", "عن", "من", "الى", "على", "ماهو", "هو", "هي", "ماذا", "كيف", "اريد", "ابغى", "ابي", "دليل", "ايه", "ايات", "الايات", "ادله", "الادله", "تفسير", "موضوع", "عن"]);
+const FILLER = new Set(["حكم", "في", "ما", "هل", "عن", "من", "الى", "على", "ماهو", "هو", "هي", "ماذا", "كيف", "اريد", "ابغى", "ابغي", "ابي", "دليل", "ايه", "ايه", "ايات", "الايات", "ادله", "الادله", "تفسير", "موضوع", "وش", "ممكن", "استدلال", "لحكم", "لو", "سمحت", "يا", "خي", "ابغي", "بغيت", "ابي"]);
 const strip = (w) => w.replace(/^(وال|بال|لل|ال|و)/, "");
+const fold = (s) => normalise(s).replace(/ة/g, "ه").replace(/[أإآ]/g, "ا");
 
 function topicScore(topic, qNorm, qTokens) {
-  const names = [topic.title, ...topic.aliases].map(normalise);
+  const names = [topic.title, ...topic.aliases].map(fold);
   let score = 0;
   for (const n of names) {
     if (!n) continue;
     if (qNorm.includes(n)) score = Math.max(score, 10 + n.length);
-    const nt = n.split(" ").map(strip).filter((t) => t.length > 1 && !QSTOP.has(t));
+    const nt = n.split(" ").map(strip).filter((t) => t.length > 1 && !FILLER.has(t));
     if (!nt.length) continue;
     const hit = nt.filter((t) => qTokens.includes(t)).length;
     if (hit === nt.length) score = Math.max(score, 6 + hit);
@@ -24,9 +25,9 @@ function topicScore(topic, qNorm, qTokens) {
 }
 
 export function searchTopics(q, cur) {
-  const qNorm = normalise(q);
-  const qTokens = qNorm.split(" ").map(strip).filter((t) => t.length > 1 && !QSTOP.has(t));
-  const refused = cur.refuse.keywords.some((k) => qNorm.includes(normalise(k)));
+  const qNorm = fold(q);
+  const qTokens = qNorm.split(" ").map(strip).filter((t) => t.length > 1 && !FILLER.has(t));
+  const refused = cur.refuse.keywords.some((k) => qNorm.includes(fold(k)));
   if (refused) return { kind: "refuse", reason: "harm", suggestions: [] };
   const scored = cur.topics.topics.map((t) => ({ t, s: topicScore(t, qNorm, qTokens) })).sort((a, b) => b.s - a.s);
   if (scored[0] && scored[0].s >= 6) return { kind: "topic", topic: scored[0].t };
@@ -85,22 +86,29 @@ export function mount(root, api) {
       return;
     }
     const t = res.topic;
+    const scopeText = `الاستدلال: ${t.scope || t.title}`;
     const excerpts = new Map(cur.topics.excerpts.filter((e) => e.status === "reviewed").map((e) => [`${e.surah}:${e.ayah}`, e]));
     const card = h("article", { class: "result result-info", "data-kind": "topic", "data-topic": t.id },
       h("div", { class: "result-head" }, h("span", { class: "badge badge-info" }, "الاستدلال الصحيح"), h("h3", { class: "topic-title", text: t.title })));
     if (t.fiqhi) card.append(h("p", { class: "banner", role: "note", text: BANNER }));
+    if (t.boundary) card.append(h("p", { class: "boundary", role: "note", text: t.boundary }));
     const cardVerses = [];
+    const pushVerse = (s, a, extra) => {
+      cardVerses.push({ s, a, text: ayahText(s, a), scope: scopeText, ...extra });
+    };
     t.verses.forEach((v) => {
       const [s, a] = v.ref.split(":").map(Number);
       const group = h("section", { class: "bundle", "data-ref": v.ref });
+      group.append(h("p", { class: "scope-banner", role: "note", text: scopeText }));
       group.append(verseBlock({ s, a, text: ayahText(s, a) }, { tag: strengthTag(v.strength) }));
-      cardVerses.push({ s, a, text: ayahText(s, a), strength: v.strength });
+      pushVerse(s, a, { strength: v.strength });
       const ex = excerpts.get(v.ref);
       if (ex) group.append(h("blockquote", { class: "excerpt", dir: "rtl" }, ex.excerpt, h("cite", {}, `الميسر · ${refLabel(s, a)}`)));
       for (const w of v.with) {
         const [ws, wa] = w.ref.split(":").map(Number);
+        group.append(h("p", { class: "scope-banner", role: "note", text: scopeText }));
         group.append(h("div", { class: "with" }, verseBlock({ s: ws, a: wa, text: ayahText(ws, wa) }, { label: LABELS[w.label] })));
-        cardVerses.push({ s: ws, a: wa, text: ayahText(ws, wa), label: LABELS[w.label] });
+        pushVerse(ws, wa, { label: LABELS[w.label] });
         const wex = excerpts.get(w.ref);
         if (wex) group.append(h("blockquote", { class: "excerpt", dir: "rtl" }, wex.excerpt, h("cite", {}, `الميسر · ${refLabel(ws, wa)}`)));
       }
@@ -118,7 +126,7 @@ export function mount(root, api) {
       h("button", { type: "button", class: "btn primary", "data-act": "to-card", onclick: () => {
         const first = cardVerses[0];
         const ex = excerpts.get(`${first.s}:${first.a}`);
-        setLastVerdict({ verdict: "info", label: `الاستدلال الصحيح · ${t.title}`, claim: "", verses: cardVerses.map((v) => ({ s: v.s, a: v.a, text: v.text, label: v.label })), ayahRef: { s: first.s, a: first.a }, ayahText: first.text, tafsirSource: "الميسر", tafsirExcerpt: ex ? ex.excerpt : "", banner: t.fiqhi ? BANNER : "", createdAt: Date.now() });
+        setLastVerdict({ verdict: "info", label: `الاستدلال الصحيح · ${t.title}`, claim: "", verses: cardVerses.map((v) => ({ s: v.s, a: v.a, text: v.text, label: v.label, scope: v.scope })), ayahRef: { s: first.s, a: first.a }, ayahText: first.text, tafsirSource: "الميسر", tafsirExcerpt: ex ? ex.excerpt : "", banner: t.fiqhi ? BANNER : "", boundary: t.boundary || "", createdAt: Date.now() });
         api.go("card");
       } }, "افتح كبطاقة"),
       h("button", { type: "button", class: "btn ghost", onclick: () => copyText(`${t.title}\n${cardVerses.map((v) => `${v.text} (${refLabel(v.s, v.a)})`).join("\n")}${t.fiqhi ? `\n${BANNER}` : ""}`) }, "نسخ"));

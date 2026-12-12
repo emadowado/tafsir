@@ -92,8 +92,13 @@ export function mount(root, api) {
     if (!last) return null;
     const ex = last.tafsirExcerpt ? makeExcerpt(last.tafsirExcerpt, limit()) : null;
     return {
-      verdict: last.verdict, label: last.label, claim: last.claim && last.verdict !== "info" ? last.claim.slice(0, 160) : "",
-      verses: last.verses.map((v) => ({ text: v.text, ref: refLabel(v.s, v.a), label: v.label, s: v.s, a: v.a })),
+      verdict: last.verdict, tone: last.tone || "", label: last.label,
+      claim: last.claim && last.verdict !== "info" && last.tone !== "wrong" ? last.claim.slice(0, 160) : "",
+      submitted: last.submitted || "",
+      ayahChip: last.ayahChip || "", tafsirChip: last.tafsirChip || "",
+      missing: last.missing || "", concise: !!last.concise, citation: last.citation || "",
+      boundary: last.boundary || "",
+      verses: last.verses.map((v) => ({ text: v.text, ref: refLabel(v.s, v.a), label: v.label, scope: v.scope || "", s: v.s, a: v.a })),
       excerpt: ex ? { source: last.tafsirSource, text: ex.text, truncated: ex.truncated, ref: last.ayahRef ? refLabel(last.ayahRef.s, last.ayahRef.a) : "" } : null,
       banner: last.banner || ""
     };

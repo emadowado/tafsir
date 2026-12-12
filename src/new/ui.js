@@ -72,6 +72,11 @@ export function verseBlock(v, extra = {}) {
   );
 }
 
+function statusChip(label) {
+  const kind = /صحيح/.test(label) ? "ok" : /ناقص|مقتطع/.test(label) ? "incomplete" : "wrong";
+  return h("span", { class: `status-chip status-${kind}`, text: label });
+}
+
 export function renderResult(host, result, api) {
   host.replaceChildren();
   host.setAttribute("aria-busy", "false");
@@ -79,19 +84,35 @@ export function renderResult(host, result, api) {
     host.append(h("p", { class: "notice", text: "اكتب نصًّا أو ألصقه أولًا، ثم اضغط «تحقّق»." }));
     return;
   }
-  const card = h("article", { class: `result result-${result.verdict}`, "data-verdict": result.verdict });
-  card.append(h("div", { class: "result-head" }, badge(result.verdict, result.label), result.note ? h("p", { class: "result-note", text: result.note }) : null));
+  const tone = result.tone || (result.verdict === "ayah-error" ? "wrong" : result.verdict);
+  const card = h("article", { class: `result result-${result.verdict}`, "data-verdict": result.verdict, "data-tone": tone });
+  if (tone === "ok" || tone === "incomplete" || tone === "wrong") {
+    card.append(h("header", { class: `tone-head tone-${tone} badge badge-${tone === "incomplete" ? "incomplete" : result.verdict}` }, result.label));
+  } else card.append(h("div", { class: "result-head" }, badge(result.verdict, result.label)));
+  const chips = [result.ayahChip, result.tafsirChip].filter(Boolean);
+  if (chips.length) card.append(h("div", { class: "status-row", "aria-label": "حالة النص والتفسير" }, ...chips.map(statusChip)));
+  if (result.concise) card.append(h("p", { class: "subtag", text: "مختصر وموافق للتفسير" }));
+  if (result.note) card.append(h("p", { class: "result-note", text: result.note }));
   if (result.trimmed) card.append(h("p", { class: "caption", text: "تم اقتصاص النص عند ٥٠٠٠ حرف." }));
+  if (result.missing) card.append(h("p", { class: "missing", role: "note" }, h("b", {}, "الجزء الناقص: "), result.missing.replace(/^أُسقط قيدٌ يتمّ المعنى:\s*/, "")));
 
-  if (result.quote) {
+  const verses = result.fixVerses?.length ? result.fixVerses : (result.quote?.verses || result.verses || []);
+  if (tone === "wrong") {
+    const sent = (result.submitted || result.claim || result.input || "").slice(0, 180);
+    const correct = h("div", { class: "correct-prominent" });
+    if (result.tafsirExcerpt && result.tafsirStatus === "wrong") correct.append(h("blockquote", { class: "excerpt prominent", dir: "rtl" }, result.tafsirExcerpt, result.focus ? h("cite", {}, `${result.tafsirSource} · ${refLabel(result.focus.s, result.focus.a)}`) : null));
+    correct.append(...verses.map((v) => verseBlock(v)));
+    card.append(h("section", { class: "block compare" },
+      h("h3", { class: "block-title", text: "المُرسَل" }),
+      h("p", { class: "claim struck", text: sent }),
+      h("h3", { class: "block-title", text: "الصحيح" }),
+      correct));
+    if (result.quote?.letterError) card.append(h("section", { class: "block" }, h("h3", { class: "block-title", text: "الآية في المصحف مقابل ما كتبتَ" }), diffNode(result.quote.ops)));
+  } else if (result.quote) {
     const q = result.quote;
-    const sec = h("section", { class: "block" }, h("h3", { class: "block-title", text: q.letterError ? "الآية في المصحف مقابل ما كتبتَ" : "الآية كما في المصحف" }));
-    if (q.letterError) sec.append(diffNode(q.ops));
-    else sec.append(...q.verses.map((v) => verseBlock(v)));
-    if (q.letterError) {
-      sec.append(h("div", { class: "block-sub" }, ...q.verses.map((v) => verseBlock(v))));
-    }
-    if (!q.letterError && (q.tashkeel || q.rasm)) sec.append(h("p", { class: "caption soft", text: "الآية صحيحة مع اختلاف في الضبط/الرسم." }));
+    const sec = h("section", { class: "block" }, h("h3", { class: "block-title", text: "الآية كما في المصحف" }));
+    sec.append(...q.verses.map((v) => verseBlock(v)));
+    if (q.tashkeel || q.rasm) sec.append(h("p", { class: "caption soft", text: "الآية صحيحة مع اختلاف في الضبط/الرسم." }));
     if (q.ties > 1) sec.append(h("p", { class: "caption", text: "تتكرر هذه الآية في مواضع أخرى من المصحف." }));
     sec.append(h("button", { type: "button", class: "btn ghost sm", onclick: () => copyText(q.verses.map((v) => v.text).join(" ")) }, "نسخ الصحيح"));
     card.append(sec);
@@ -99,18 +120,8 @@ export function renderResult(host, result, api) {
     card.append(h("section", { class: "block" }, ...result.verses.map((v) => verseBlock(v))));
   }
 
-  if (result.claim && result.verdict !== "wrong") {
+  if (result.claim && tone !== "wrong") {
     card.append(h("section", { class: "block" }, h("h3", { class: "block-title", text: "الادّعاء" }), h("p", { class: "claim", text: result.claim })));
-  }
-
-  if (result.verdict === "wrong") {
-    card.append(h("section", { class: "block" },
-      h("h3", { class: "block-title", text: "الادّعاء" }),
-      h("p", { class: "claim struck", text: result.claim }),
-      h("h3", { class: "block-title", text: "لماذا؟ — نصّ المصدر" }),
-      result.tafsirExcerpt ? h("blockquote", { class: "excerpt", dir: "rtl" }, result.tafsirExcerpt, h("cite", {}, `${result.tafsirSource} · ${refLabel(result.focus.s, result.focus.a)}`)) : h("p", { class: "notice", text: FAIL_MESSAGE }),
-      h("h3", { class: "block-title", text: "الصحيح — الآية كما نزلت" }),
-      ...result.fixVerses.map((v) => verseBlock(v))));
   }
 
   if (result.match) {
@@ -130,6 +141,7 @@ export function renderResult(host, result, api) {
   }
 
   const focus = result.focus || result.verses?.[0];
+  if (result.citation && tone === "ok") card.append(h("footer", { class: "cite-full", text: result.citation }));
   if (focus) tafsirTabs(card, focus, { auto: false });
 
   const actions = h("div", { class: "actions" });

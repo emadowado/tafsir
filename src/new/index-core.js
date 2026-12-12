@@ -33,14 +33,30 @@ export function buildLayout(surahs) {
 
 export const verseIndex = (L, s, a) => L.sFirst[s - 1] + a - 1;
 
+function forms(raw, norm) {
+  const set = new Set([norm]);
+  if (raw && /\u0670/.test(raw)) {
+    const v2 = normalise(raw.replace(/\u0670/g, "ا"));
+    set.add(v2);
+    set.add(v2.replace(/وا/g, "ا"));
+  }
+  return [...set];
+}
+
 export function buildTrigrams(L) {
   const map = new Map();
+  const add = (key, g) => {
+    const list = map.get(key);
+    if (list) {
+      if (list[list.length - 1] !== g) list.push(g);
+    } else map.set(key, [g]);
+  };
   for (let g = 0; g + 2 < L.norm.length; g += 1) {
     if (L.surahOfWord[g] !== L.surahOfWord[g + 2]) continue;
-    const key = `${L.norm[g]} ${L.norm[g + 1]} ${L.norm[g + 2]}`;
-    const list = map.get(key);
-    if (list) list.push(g);
-    else map.set(key, [g]);
+    const a = forms(L.raw[g], L.norm[g]);
+    const b = forms(L.raw[g + 1], L.norm[g + 1]);
+    const c = forms(L.raw[g + 2], L.norm[g + 2]);
+    for (const x of a) for (const y of b) for (const z of c) add(`${x} ${y} ${z}`, g);
   }
   return map;
 }

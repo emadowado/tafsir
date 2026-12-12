@@ -8,16 +8,16 @@ export function replyText(r) {
   const cut = (s, n) => (s.length > n ? `${s.slice(0, s.lastIndexOf(" ", n) > 10 ? s.lastIndexOf(" ", n) : n)} …` : s);
   let out;
   if (r.verdict === "ok") {
-    if (r.match) out = r.quote ? `نص الآية مطابق للمصحف ✓ والمعنى موافق لـ${r.match.name}.` : `المعنى موافق لـ${r.match.name}.`;
+    if (r.concise) out = `تفسير صحيح، مختصر وموافق لـ${r.match?.name || r.tafsirSource}.`;
+    else if (r.match) out = r.quote ? `نص الآية مطابق للمصحف ✓ والمعنى موافق لـ${r.match.name}.` : `المعنى موافق لـ${r.match.name}.`;
     else out = "نص الآية مطابق للمصحف ✓";
-  } else if (r.verdict === "wrong") {
-    const f = r.focus;
-    const head = `هذا التفسير غير دقيق. الصحيح عند ${r.tafsirSource}: «`;
-    const tail = `» — ${f.s}:${f.a}`;
-    out = head + cut(r.tafsirExcerpt || "", Math.min(140, 270 - head.length - tail.length)) + tail;
-  } else if (r.verdict === "ayah-error") {
-    const head = "في الآية خطأ. الصحيح: ";
-    out = head + cut((r.quote?.verses || []).map((v) => v.text).join(" "), 275 - head.length);
+  } else if (r.verdict === "incomplete") {
+    const head = "تفسير ناقص. الجزء الناقص: ";
+    out = head + cut(r.missing || "", 275 - head.length);
+  } else if (r.verdict === "wrong" || r.verdict === "ayah-error") {
+    const head = "تفسير خاطئ. الصحيح: ";
+    const body = r.tafsirExcerpt || (r.quote?.verses || []).map((v) => v.text).join(" ");
+    out = head + cut(body, 275 - head.length);
   } else {
     out = "لم نجد أصلًا مؤكدًا لهذا القول في مصادرنا. راجعوا أهل العلم.";
   }
@@ -63,7 +63,7 @@ export function mount(root, api) {
     if (last.verses.length) setLastVerdict({ ...last, input: text });
     let canvas = null;
     if (last.verses.length) {
-      canvas = await renderCard({ size: "x", theme: look, verdict: result.verdict, label: result.label, claim: result.claim ? result.claim.slice(0, 140) : "", verses: last.verses.map((v) => ({ text: v.text, ref: refLabel(v.s, v.a) })), excerpt: last.tafsirExcerpt ? { source: last.tafsirSource, text: last.tafsirExcerpt.slice(0, 260), truncated: false, ref: last.ayahRef ? refLabel(last.ayahRef.s, last.ayahRef.a) : "" } : null, banner: "" });
+      canvas = await renderCard({ size: "x", theme: look, verdict: last.verdict, tone: last.tone, label: last.label, claim: "", submitted: (last.submitted || "").slice(0, 140), ayahChip: last.ayahChip, tafsirChip: last.tafsirChip, missing: last.missing, concise: last.concise, citation: last.citation, verses: last.verses.map((v) => ({ text: v.text, ref: refLabel(v.s, v.a) })), excerpt: last.tafsirExcerpt ? { source: last.tafsirSource, text: last.tafsirExcerpt.slice(0, 260), truncated: false, ref: last.ayahRef ? refLabel(last.ayahRef.s, last.ayahRef.a) : "" } : null, banner: "" });
       canvas.classList.add("card-canvas");
     }
     const displayName = name.value.trim() || "مستخدم";

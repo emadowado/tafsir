@@ -8,7 +8,7 @@ const topics = JSON.parse(fs.readFileSync(path.join(ROOT, "content/curated/topic
 const misc = JSON.parse(fs.readFileSync(path.join(ROOT, "content/curated/misconceptions.json"), "utf8"));
 const refuse = JSON.parse(fs.readFileSync(path.join(ROOT, "content/curated/refuse.json"), "utf8"));
 
-if (topics.topics.length < 20 || topics.topics.length > 25) throw new Error(`expected 20-25 topics, got ${topics.topics.length}`);
+if (topics.topics.length < 20 || topics.topics.length > 30) throw new Error(`expected 20-30 topics, got ${topics.topics.length}`);
 if (!refuse.keywords.length) throw new Error("refuse list empty");
 
 function checkRef(ref) {

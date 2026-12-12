@@ -154,12 +154,14 @@ export const ICONS = {
   ok: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   wrong: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
   "ayah-error": '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 4l9 16H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.4v.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  incomplete: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 4l9 16H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.4v.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
   unknown: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 9.6a2.5 2.5 0 114 2c-.9.7-1.6 1.1-1.6 2.2M12 17v.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
 };
 export const VERDICTS = {
-  ok: "صحيح وموثّق",
-  wrong: "تفسير غير دقيق — هذا الصحيح",
-  "ayah-error": "خطأ في نص الآية",
+  ok: "تفسير صحيح",
+  incomplete: "تفسير ناقص",
+  wrong: "تفسير خاطئ / محرّف",
+  "ayah-error": "تفسير خاطئ / محرّف",
   unknown: "لم يُعثر على أصل مؤكد"
 };
 export function badge(kind, label) {

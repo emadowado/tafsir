@@ -7,6 +7,15 @@ export const ALLOWED = {
   "ar-tafseer-al-qurtubi": "القرطبي"
 };
 
+export const CITATIONS = {
+  "ar-tafsir-muyassar": { book: "التفسير الميسر", scholar: "نخبة من العلماء" },
+  "ar-tafseer-al-saddi": { book: "تيسير الكريم الرحمن", scholar: "عبد الرحمن السعدي" },
+  "ar-tafsir-ibn-kathir": { book: "تفسير القرآن العظيم", scholar: "ابن كثير" },
+  "ar-tafsir-al-tabari": { book: "جامع البيان عن تأويل آي القرآن", scholar: "الطبري" },
+  "ar-tafsir-al-baghawi": { book: "معالم التنزيل", scholar: "البغوي" },
+  "ar-tafseer-al-qurtubi": { book: "الجامع لأحكام القرآن", scholar: "القرطبي" }
+};
+
 export const FORBIDDEN_MARKERS = ["kashshaf", "zamakhshari", "tafsir-al-razi", "al-razi", "muqatil", "maqatil"];
 
 const MARKS = /[\u064B-\u065F\u0670\u0640\u06D6-\u06ED\u08D3-\u08FF\u200B-\u200F\uFEFF\u06DD\u06DE]/g;

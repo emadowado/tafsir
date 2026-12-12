@@ -185,12 +185,42 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .banner{padding:12px 16px;border-radius:var(--r-control);background:var(--accent-soft);color:var(--ink);font-size:15px;line-height:1.7;font-weight:500}
 
 .result-host{min-height:0}
-.result{display:flex;flex-direction:column;gap:20px;padding:clamp(16px,3vw,28px);border-radius:var(--r-card);background:var(--bg-2);border:1px solid var(--line);margin-block-start:16px}
+.result{display:flex;flex-direction:column;gap:16px;padding:0 0 22px;border-radius:var(--r-card);background:var(--bg-2);border:2px solid var(--line);margin-block-start:16px;overflow:hidden}
+.result>*:not(.tone-head){margin-inline:clamp(16px,3vw,28px)}
+.result[data-tone="ok"]{border-color:#059669}
+.result[data-tone="incomplete"]{border-color:#D97706}
+.result[data-tone="wrong"]{border-color:#DC2626}
+.tone-head{padding:14px 22px;font-weight:700;font-size:18px;line-height:1.5;border-radius:0}
+.tone-ok{background:#065F46;color:#fff}
+.tone-incomplete{background:#F59E0B;color:#1D1D1F}
+.tone-wrong{background:#B91C1C;color:#fff}
+.tone-head.badge{display:block;width:auto;border-radius:0;padding:14px 22px;background:transparent;color:inherit}
 .result-head{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap}
 .result-note{font-size:15px;color:var(--ink-2)}
+.status-row{display:flex;flex-wrap:wrap;gap:8px}
+.status-chip{display:inline-flex;align-items:center;min-height:32px;padding:4px 12px;border-radius:var(--r-pill);font-size:13px;font-weight:700;line-height:1.5}
+.status-ok{background:#ECFDF5;color:#065F46}
+.status-incomplete{background:#FFFBEB;color:#92400E}
+.status-wrong{background:#FEF2F2;color:#991B1B}
+:root[data-theme="dark"] .status-ok{background:#052E22;color:#A7F3D0}
+:root[data-theme="dark"] .status-incomplete{background:#3B2A08;color:#FDE68A}
+:root[data-theme="dark"] .status-wrong{background:#3F1212;color:#FECACA}
+.subtag{align-self:flex-start;margin:0;padding:4px 12px;border-radius:var(--r-pill);background:var(--ok-bg);color:var(--ok);font-size:13px;font-weight:600}
+.missing{padding:12px 14px;border-radius:12px;background:#FFFBEB;border:1px solid #F59E0B;color:#1D1D1F;font-size:16px;line-height:1.8}
+.missing b{color:#92400E}
+:root[data-theme="dark"] .missing{background:#3B2A08;border-color:#D97706;color:#FDE68A}
+:root[data-theme="dark"] .missing b{color:#FDE68A}
+.cite-full{margin-top:4px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink);line-height:1.7}
+.correct-prominent .quran,.excerpt.prominent{font-size:22px;font-weight:600;color:var(--ink);line-height:2}
+.scope-banner{margin:0;padding:8px 14px;border-radius:10px;background:#9F1239;color:#fff;font-weight:700;font-size:15px;line-height:1.6}
+.boundary{padding:10px 14px;border-radius:12px;background:#FEF2F2;color:#7F1D1D;border:1px solid #FECACA;font-size:15px;line-height:1.7;font-weight:600}
+:root[data-theme="dark"] .boundary{background:#3F1212;color:#FECACA;border-color:#7F1D1D}
 .topic-title{font-size:24px;font-weight:600;line-height:1.35}
 .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:var(--r-pill);font-weight:600;font-size:15px;line-height:1.6}
-.badge-ok{background:var(--ok-bg);color:var(--ok)}.badge-wrong{background:var(--wrong-bg);color:var(--wrong)}.badge-ayah-error{background:var(--ayah-error-bg);color:var(--ayah-error)}.badge-unknown{background:var(--unknown-bg);color:var(--ink-2)}.badge-info{background:var(--accent-soft);color:var(--accent)}
+.badge-ok{background:var(--ok-bg);color:var(--ok)}.badge-wrong{background:var(--wrong-bg);color:var(--wrong)}.badge-incomplete,.badge-ayah-error{background:var(--ayah-error-bg);color:var(--ayah-error)}.badge-unknown{background:var(--unknown-bg);color:var(--ink-2)}.badge-info{background:var(--accent-soft);color:var(--accent)}
+.tone-head.tone-ok{background:#065F46;color:#fff}
+.tone-head.tone-incomplete{background:#F59E0B;color:#1D1D1F}
+.tone-head.tone-wrong{background:#B91C1C;color:#fff}
 .block{display:flex;flex-direction:column;gap:10px}
 .block-title{font-size:15px;font-weight:600;color:var(--ink-2)}
 .verse{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}

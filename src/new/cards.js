@@ -13,9 +13,21 @@ export const THEMES = {
   dark: { bg: "#08090A", ink: "#F7F8F8", ink2: "#C9CCD1", muted: "#8A8F98", line: "#23252A", surface: "#16181A", accent: "#A99BFF", soft: "rgba(169,155,255,0.12)" }
 };
 const VCOL = {
-  light: { ok: "#1F8A5B", wrong: "#C2362B", "ayah-error": "#B45309", unknown: "#6E6E73", info: "#4B32D6" },
-  dark: { ok: "#4CC38A", wrong: "#FF7A6E", "ayah-error": "#F5A524", unknown: "#8A8F98", info: "#A99BFF" }
+  light: { ok: "#1F8A5B", wrong: "#C2362B", incomplete: "#B45309", "ayah-error": "#B45309", unknown: "#6E6E73", info: "#4B32D6" },
+  dark: { ok: "#4CC38A", wrong: "#FF7A6E", incomplete: "#F5A524", "ayah-error": "#F5A524", unknown: "#8A8F98", info: "#A99BFF" }
 };
+export const TONE_COLOR = {
+  ok: { bar: "#065F46", border: "#059669", ink: "#FFFFFF" },
+  incomplete: { bar: "#F59E0B", border: "#D97706", ink: "#1D1D1F" },
+  wrong: { bar: "#B91C1C", border: "#DC2626", ink: "#FFFFFF" }
+};
+export function toneOf(spec) {
+  if (spec.tone && TONE_COLOR[spec.tone]) return spec.tone;
+  if (spec.verdict === "ok") return "ok";
+  if (spec.verdict === "incomplete" || spec.verdict === "ayah-error") return "incomplete";
+  if (spec.verdict === "wrong") return "wrong";
+  return "";
+}
 export const BANNER = "هذا عرض للتفسير وليس فتوى. الحالات الخاصة تُسأل فيها أهل العلم.";
 export const LABELS = { complement: "تتمّة الحكم", qualifier: "تقييد", related: "ذات صلة" };
 
@@ -97,14 +109,17 @@ function setup(spec) {
   const u = Math.min(w / 1080, (h / 1080) * 1.25);
   ctx.fillStyle = t.bg;
   ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = t.line;
-  ctx.lineWidth = 2;
-  ctx.globalAlpha = 0.7;
-  rrect(ctx, 12, 12, w - 24, h - 24, 28 * u);
+  const tone = toneOf(spec);
+  const toneCol = TONE_COLOR[tone] || null;
+  ctx.strokeStyle = toneCol ? toneCol.border : t.line;
+  ctx.lineWidth = toneCol ? 10 : 2;
+  ctx.globalAlpha = toneCol ? 1 : 0.7;
+  rrect(ctx, 8, 8, w - 16, h - 16, 28 * u);
   ctx.stroke();
   ctx.globalAlpha = 1;
   ctx.direction = "rtl";
-  return { canvas, ctx, t, u, w, h };
+  canvas.__tone = toneCol ? { bar: toneCol.bar, border: toneCol.border, tone } : null;
+  return { canvas, ctx, t, u, w, h, tone, toneCol };
 }
 
 async function footer(env, spec) {
@@ -152,7 +167,7 @@ function pill(ctx, t, u, x, y, kind, label, theme) {
   ctx.beginPath();
   if (kind === "ok") { ctx.moveTo(ix - s, iy); ctx.lineTo(ix - s * 0.3, iy + s * 0.7); ctx.lineTo(ix + s, iy - s * 0.7); }
   else if (kind === "wrong") { ctx.moveTo(ix - s * 0.8, iy - s * 0.8); ctx.lineTo(ix + s * 0.8, iy + s * 0.8); ctx.moveTo(ix + s * 0.8, iy - s * 0.8); ctx.lineTo(ix - s * 0.8, iy + s * 0.8); }
-  else if (kind === "ayah-error") { ctx.moveTo(ix, iy - s); ctx.lineTo(ix + s, iy + s * 0.8); ctx.lineTo(ix - s, iy + s * 0.8); ctx.closePath(); }
+  else if (kind === "ayah-error" || kind === "incomplete") { ctx.moveTo(ix, iy - s); ctx.lineTo(ix + s, iy + s * 0.8); ctx.lineTo(ix - s, iy + s * 0.8); ctx.closePath(); }
   else { ctx.arc(ix, iy, s, 0, Math.PI * 2); }
   ctx.stroke();
   ctx.fillStyle = color;
@@ -170,10 +185,11 @@ function planVerses(ctx, spec, size, u, maxW) {
   spec.verses.forEach((v, i) => {
     const lines = wrap(ctx, v.text, maxW);
     const labelH = v.label ? 40 * u : 0;
+    const scopeH = v.scope ? 52 * u : 0;
     const refH = 44 * u;
     const gap = i ? 26 * u : 0;
-    blocks.push({ v, lines, labelH, refH, gap });
-    total += gap + labelH + lines.length * lineH + refH;
+    blocks.push({ v, lines, labelH, scopeH, refH, gap });
+    total += gap + scopeH + labelH + lines.length * lineH + refH;
   });
   return { blocks, lineH, total };
 }
@@ -181,39 +197,106 @@ function planVerses(ctx, spec, size, u, maxW) {
 export async function renderCard(spec) {
   await ensureFonts();
   const env = setup(spec);
-  const { ctx, t, u, w, h } = env;
+  const { ctx, t, u, w, h, toneCol } = env;
   const m = Math.min(w * 0.08, 96);
   const maxW = w - 2 * m;
   const kind = spec.verdict;
   const footTop = await footer(env, spec);
-  let y = Math.min(h * 0.07, 70) + 6 * u;
+  let y = Math.min(h * 0.06, 48) + 8 * u;
   ctx.textBaseline = "alphabetic";
 
-  const pillLabel = spec.label || VERDICTS[kind];
-  y += pill(ctx, t, u, w - m, y, kind, pillLabel, spec.theme) + 26 * u;
+  if (toneCol) {
+    const hh = 64 * u;
+    ctx.fillStyle = toneCol.bar;
+    rrect(ctx, m, y, maxW, hh, 14 * u);
+    ctx.fill();
+    ctx.fillStyle = toneCol.ink;
+    ctx.font = `700 ${30 * u}px ${FU}`;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText(spec.label || VERDICTS[kind] || "", w - m - 22 * u, y + hh / 2 + 1);
+    y += hh + 16 * u;
+    const chips = [spec.ayahChip, spec.tafsirChip].filter(Boolean);
+    if (chips.length) {
+      ctx.textBaseline = "middle";
+      ctx.font = `700 ${22 * u}px ${FU}`;
+      let cx = w - m;
+      for (const label of chips) {
+        const tw = ctx.measureText(label).width;
+        const pw = tw + 28 * u;
+        const ph = 36 * u;
+        const col = /صحيح/.test(label) ? TONE_COLOR.ok.bar : /ناقص|مقتطع/.test(label) ? "#92400E" : TONE_COLOR.wrong.bar;
+        ctx.fillStyle = `${col}22`;
+        rrect(ctx, cx - pw, y, pw, ph, ph / 2);
+        ctx.fill();
+        ctx.fillStyle = col;
+        ctx.textAlign = "right";
+        ctx.fillText(label, cx - 14 * u, y + ph / 2 + 1);
+        cx -= pw + 10 * u;
+      }
+      y += 36 * u + 12 * u;
+    }
+    if (spec.concise) {
+      ctx.font = `600 ${22 * u}px ${FU}`;
+      ctx.fillStyle = TONE_COLOR.ok.bar;
+      ctx.textAlign = "right";
+      ctx.textBaseline = "top";
+      ctx.fillText("مختصر وموافق للتفسير", w - m, y);
+      y += 32 * u;
+    }
+  } else {
+    const pillLabel = spec.label || VERDICTS[kind];
+    y += pill(ctx, t, u, w - m, y, kind === "incomplete" ? "incomplete" : kind, pillLabel, spec.theme) + 26 * u;
+  }
 
-  if (spec.claim) {
-    ctx.font = `500 ${27 * u}px ${FU}`;
-    const raw = wrap(ctx, `الادّعاء: ${spec.claim}`, maxW);
+  const struck = spec.submitted || (kind === "wrong" ? spec.claim : "");
+  if (struck) {
+    ctx.font = `500 ${26 * u}px ${FU}`;
+    const raw = wrap(ctx, `المُرسَل: ${struck}`, maxW);
     const { lines } = clampLines(ctx, raw, 2, maxW);
     ctx.fillStyle = t.muted;
     ctx.textAlign = "right";
     ctx.textBaseline = "top";
     for (const line of lines) {
       ctx.fillText(line, w - m, y);
-      if (kind === "wrong") {
-        const lw = ctx.measureText(line).width;
-        ctx.fillRect(w - m - lw, y + 15 * u, lw, 2 * u);
-      }
-      y += 40 * u;
+      const lw = ctx.measureText(line).width;
+      ctx.fillStyle = TONE_COLOR.wrong.border;
+      ctx.fillRect(w - m - lw, y + 14 * u, lw, 2 * u);
+      ctx.fillStyle = t.muted;
+      y += 36 * u;
     }
-    y += 14 * u;
+    y += 8 * u;
+  } else if (spec.claim && kind !== "wrong") {
+    ctx.font = `500 ${27 * u}px ${FU}`;
+    const raw = wrap(ctx, `الادّعاء: ${spec.claim}`, maxW);
+    const { lines } = clampLines(ctx, raw, 2, maxW);
+    ctx.fillStyle = t.muted;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "top";
+    for (const line of lines) { ctx.fillText(line, w - m, y); y += 40 * u; }
+    y += 8 * u;
+  }
+  let missingLines = [];
+  if (spec.missing && (toneCol?.bar === TONE_COLOR.incomplete.bar || kind === "incomplete" || spec.tone === "incomplete" || spec.tone === "wrong")) {
+    ctx.font = `600 ${24 * u}px ${FU}`;
+    missingLines = clampLines(ctx, wrap(ctx, `الجزء الناقص: ${spec.missing}`, maxW - 36 * u), 3, maxW - 36 * u).lines;
+    const mh = missingLines.length * 32 * u + 28 * u;
+    ctx.fillStyle = spec.theme === "dark" ? "#3B2A08" : "#FFFBEB";
+    rrect(ctx, m, y, maxW, mh, 12 * u);
+    ctx.fill();
+    ctx.fillStyle = spec.theme === "dark" ? "#FDE68A" : "#92400E";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "top";
+    missingLines.forEach((line, i) => ctx.fillText(line, w - m - 16 * u, y + 14 * u + i * 32 * u));
+    y += mh + 12 * u;
   }
 
-  const bannerLines = spec.banner ? (() => { ctx.font = `500 ${25 * u}px ${FU}`; return wrap(ctx, spec.banner, maxW - 48 * u); })() : [];
-  const bannerH = bannerLines.length ? bannerLines.length * 38 * u + 36 * u : 0;
+  const bottoms = [spec.boundary, spec.banner].filter(Boolean);
+  const bannerPack = bottoms.map((text) => { ctx.font = `500 ${24 * u}px ${FU}`; const lines = wrap(ctx, text, maxW - 48 * u); return { text, lines, h: lines.length * 34 * u + 28 * u }; });
+  const bannerH = bannerPack.reduce((s, b) => s + b.h + 10 * u, 0);
+  const citeH = spec.citation ? 44 * u : 0;
   const exc = spec.excerpt && spec.excerpt.text ? spec.excerpt : null;
-  const avail = footTop - y - 20 * u - bannerH - (bannerH ? 18 * u : 0);
+  const avail = footTop - y - 16 * u - bannerH - citeH;
   const baseLines = spec.size === "x" ? 3 : spec.size === "story" ? 8 : 5;
   const excFont = 29 * u;
   const excW = maxW - 40 * u;
@@ -240,12 +323,25 @@ export async function renderCard(spec) {
     chosen = { size: floorSize, plan: planVerses(ctx, spec, floorSize, u, maxW), n: Math.min(1, excAll.length) };
     if (chosen.plan.total > avail) chosen.n = 0;
   }
-  const used = chosen.plan.total + excHeight(chosen.n) + (bannerH ? bannerH + 18 * u : 0);
-  let cy = y + Math.max(0, (avail + bannerH + (bannerH ? 18 * u : 0) - used) / 2);
+  const used = chosen.plan.total + excHeight(chosen.n) + bannerH + citeH;
+  let cy = y + Math.max(0, (avail + bannerH + citeH - used) / 2);
 
   ctx.textBaseline = "top";
-  for (const { v, lines, labelH, gap } of chosen.plan.blocks) {
+  for (const { v, lines, labelH, scopeH, gap } of chosen.plan.blocks) {
     cy += gap;
+    if (v.scope) {
+      ctx.fillStyle = "#9F1239";
+      rrect(ctx, m, cy, maxW, 42 * u, 10 * u);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `700 ${22 * u}px ${FU}`;
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      const scopeLine = clampLines(ctx, wrap(ctx, v.scope, maxW - 28 * u), 1, maxW - 28 * u).lines[0] || v.scope;
+      ctx.fillText(scopeLine, w - m - 14 * u, cy + 21 * u);
+      ctx.textBaseline = "top";
+      cy += scopeH;
+    }
     if (v.label) {
       ctx.font = `600 ${25 * u}px ${FU}`;
       ctx.fillStyle = t.accent;
@@ -275,8 +371,8 @@ export async function renderCard(spec) {
     ctx.font = `600 ${25 * u}px ${FU}`;
     ctx.fillText(`${exc.source}${exc.ref ? ` · ${exc.ref}` : ""}`, w - m - 24 * u, cy);
     cy += 42 * u;
-    ctx.font = `400 ${excFont}px ${FU}`;
-    ctx.fillStyle = t.ink2;
+    ctx.font = `${kind === "wrong" ? 600 : 400} ${excFont}px ${FU}`;
+    ctx.fillStyle = kind === "wrong" ? t.ink : t.ink2;
     for (let i = 0; i < clipped.lines.length; i += 1) {
       let line = clipped.lines[i];
       if (i === clipped.lines.length - 1 && exc.truncated && !clipped.cut) line += " …";
@@ -286,16 +382,28 @@ export async function renderCard(spec) {
     cy += 14 * u;
   }
 
-  if (bannerLines.length) {
-    const by = footTop - bannerH - 18 * u;
-    ctx.fillStyle = t.soft;
-    rrect(ctx, m, by, maxW, bannerH, 16 * u);
-    ctx.fill();
-    ctx.font = `500 ${25 * u}px ${FU}`;
-    ctx.fillStyle = t.ink2;
+  if (spec.citation) {
+    ctx.font = `600 ${22 * u}px ${FU}`;
+    ctx.fillStyle = t.ink;
     ctx.textAlign = "right";
-    ctx.textBaseline = "top";
-    bannerLines.forEach((line, i) => ctx.fillText(line, w - m - 24 * u, by + 18 * u + i * 38 * u));
+    ctx.textBaseline = "alphabetic";
+    const cite = clampLines(ctx, wrap(ctx, spec.citation, maxW), 2, maxW).lines[0] || spec.citation;
+    ctx.fillText(cite, w - m, footTop - bannerH - 18 * u);
+  }
+  if (bannerPack.length) {
+    let by = footTop - bannerH;
+    for (const pack of bannerPack) {
+      const alert = String(pack.text).startsWith("تنبيه");
+      ctx.fillStyle = alert ? "#9F1239" : t.soft;
+      rrect(ctx, m, by, maxW, pack.h, 14 * u);
+      ctx.fill();
+      ctx.font = `600 ${24 * u}px ${FU}`;
+      ctx.fillStyle = alert ? "#FFFFFF" : t.ink2;
+      ctx.textAlign = "right";
+      ctx.textBaseline = "top";
+      pack.lines.forEach((line, i) => ctx.fillText(line, w - m - 20 * u, by + 14 * u + i * 34 * u));
+      by += pack.h + 10 * u;
+    }
   }
   env.canvas.__overflow = overflow;
   return env.canvas;

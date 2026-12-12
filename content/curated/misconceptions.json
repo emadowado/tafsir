@@ -2,6 +2,7 @@
  "items": [
   {
    "id": "waylun-lilmusallin",
+   "kind": "truncate",
    "patterns": [
     [
      "ويل",
@@ -25,6 +26,7 @@
   },
   {
    "id": "la-taqrabu-salah",
+   "kind": "truncate",
    "patterns": [
     [
      "لا",
@@ -40,7 +42,8 @@
    "notIf": [
     "سكاري",
     "تعلموا",
-    "سكارى"
+    "سكارى",
+    "سكر"
    ],
    "refs": [
     "4:43"

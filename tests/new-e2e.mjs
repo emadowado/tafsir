@@ -142,17 +142,35 @@ async function run(browser, vp) {
       await page.waitForSelector("#ws-mizan .result", { state: "visible" });
       await page.waitForFunction(() => document.querySelector("#ws-mizan .result:not([aria-busy])"));
       await settle(500);
-      return page.evaluate(() => ({ v: document.querySelector("#ws-mizan .result")?.dataset.verdict, label: document.querySelector("#ws-mizan .badge")?.textContent, del: document.querySelectorAll("#ws-mizan .diff del").length, ins: document.querySelectorAll("#ws-mizan .diff ins").length }));
+      return page.evaluate(() => {
+        const card = document.querySelector("#ws-mizan .result");
+        return {
+          v: card?.dataset.verdict, tone: card?.dataset.tone,
+          label: card?.querySelector(".tone-head, .badge")?.textContent || "",
+          ayah: card?.querySelector(".status-row")?.textContent || "",
+          del: document.querySelectorAll("#ws-mizan .diff del").length,
+          ins: document.querySelectorAll("#ws-mizan .diff ins").length,
+          missing: card?.querySelector(".missing")?.textContent || "",
+          sub: card?.querySelector(".subtag")?.textContent || "",
+          cite: card?.querySelector(".cite-full")?.textContent || "",
+          struck: card?.querySelector(".claim.struck")?.textContent || ""
+        };
+      });
     };
     let r = await verdictOf("p1");
-    check("P1 صحيح وموثّق", r.v === "ok" && r.label.includes("صحيح وموثّق"), JSON.stringify(r));
+    check("P1 green تفسير صحيح", r.tone === "ok" && r.label.includes("تفسير صحيح") && r.sub.includes("مختصر وموافق للتفسير") && /سورة/.test(r.cite) && r.ayah.includes("نص الآية: صحيح") && r.ayah.includes("التفسير: صحيح"), JSON.stringify(r));
     await page.screenshot({ path: path.join(OUT, `${vp.name}-mizan-result.png`), fullPage: false });
+    check("P1 passage highlighted", (await page.locator("#ws-mizan .passage mark").count()) >= 1);
     r = await verdictOf("p2");
-    check("P2 خطأ في نص الآية + diff", r.v === "ayah-error" && r.label.includes("خطأ في نص الآية") && r.del >= 1 && r.ins >= 1, JSON.stringify(r));
+    check("P2 yellow تفسير ناقص", r.tone === "incomplete" && r.label.includes("تفسير ناقص") && r.missing.includes("الجزء الناقص") && r.ayah.includes("نص الآية: مقتطع") && r.ayah.includes("التفسير: ناقص"), JSON.stringify(r));
+    await page.screenshot({ path: path.join(OUT, `${vp.name}-mizan-yellow.png`), fullPage: false });
     r = await verdictOf("p3");
-    check("P3 صحيح وموثّق (السعدي)", r.v === "ok" && r.label.includes("صحيح وموثّق"), JSON.stringify(r));
-    const passage = await page.locator("#ws-mizan .passage mark").count();
-    check("P3 passage highlighted", passage >= 1);
+    check("P3 red محرّف + diff", r.tone === "wrong" && r.label.includes("تفسير خاطئ / محرّف") && r.ayah.includes("نص الآية: محرّف") && r.struck.length > 0 && r.del >= 1 && r.ins >= 1, JSON.stringify(r));
+    await page.screenshot({ path: path.join(OUT, `${vp.name}-mizan-red.png`), fullPage: false });
+    if (await page.locator('#ws-mizan [data-preset="p4"]').count()) {
+      r = await verdictOf("p4");
+      check("P4 omitted condition is ناقص", r.tone === "incomplete" && r.missing.includes("الجزء الناقص"), JSON.stringify(r));
+    }
     await hero("textarea").fill("ظبكق ثصضذ لمنتا كهعغ فقثص سشيب ئءؤر لاتن");
     await hero('[data-act="verify"]').click();
     await page.waitForFunction(() => document.querySelector("#ws-mizan .badge")?.textContent.includes("لم يُعثر"));
@@ -268,6 +286,32 @@ async function run(browser, vp) {
     await page.evaluate(() => { try { navigator.clipboard.write = () => Promise.reject(new Error("blocked")); } catch {} });
     const [dl2] = await Promise.all([page.waitForEvent("download"), cv.locator('[data-act="share"]').first().click()]);
     check("Web Share absent -> falls back to download", /tafsir-112-1-square\.png/.test(dl2.suggestedFilename()), dl2.suggestedFilename());
+    for (const [preset, tone, label, hex] of [["p1", "ok", "تفسير صحيح", "059669"], ["p2", "incomplete", "تفسير ناقص", "D97706"], ["p3", "wrong", "تفسير خاطئ", "DC2626"]]) {
+      await go();
+      await page.waitForFunction(() => !document.querySelector('#ws-mizan [data-preset="p1"]').disabled, null, { timeout: 20000 });
+      await page.evaluate(() => { window.__fill.length = 0; });
+      await hero(`[data-preset="${preset}"]`).click();
+      await page.waitForSelector("#ws-mizan .result [data-act=to-card]");
+      await hero("[data-act=to-card]").click();
+      await page.waitForSelector('[data-view="card"] canvas.card-canvas');
+      await settle(700);
+      const info = await page.evaluate(() => ({ fills: window.__fill.join("|"), tone: document.querySelector("canvas.card-canvas")?.__tone }));
+      check(`png ${preset} draws «${label}»`, info.fills.includes(label) && info.tone?.tone === tone, info.tone?.tone || "");
+      const [dlTone] = await Promise.all([page.waitForEvent("download"), page.locator('[data-view="card"] [data-act="download"]').first().click()]);
+      const file = path.join(OUT, `${vp.name}-tone-${preset}.png`);
+      await dlTone.saveAs(file);
+      const rawc = await sharp(file).raw().toBuffer({ resolveWithObject: true });
+      const border = hex.match(/../g).map((h) => parseInt(h, 16));
+      let hit = 0;
+      const ch = rawc.info.channels;
+      for (let y = 24; y < 220; y += 2) {
+        const i = (y * rawc.info.width + 8) * ch;
+        const d = Math.abs(rawc.data[i] - border[0]) + Math.abs(rawc.data[i + 1] - border[1]) + Math.abs(rawc.data[i + 2] - border[2]);
+        if (d < 48) hit += 1;
+      }
+      check(`png ${preset} colored border`, hit > 8, String(hit));
+      check(`png ${preset} has no QR`, !info.fills.toLowerCase().includes("qr"));
+    }
   }
 
   section = `${vp.name}:xbot`;
@@ -280,8 +324,8 @@ async function run(browser, vp) {
     await page.waitForSelector('[data-view="xbot"] .x-media canvas');
     const rt = await xv.locator(".reply-text").innerText();
     const badge = await xv.locator(".x-stage ~ .result-host .badge, .result-host .badge").first().innerText();
-    check("xbot verdict تفسير غير دقيق — هذا الصحيح", badge.includes("تفسير غير دقيق — هذا الصحيح"), badge);
-    check("reply <=280 chars", [...rt].length <= 280 && rt.startsWith("هذا التفسير غير دقيق"), `${[...rt].length}: ${rt.slice(0, 50)}`);
+    check("xbot verdict تفسير خاطئ / محرّف", badge.includes("تفسير خاطئ / محرّف"), badge);
+    check("reply <=280 chars", [...rt].length <= 280 && rt.startsWith("تفسير خاطئ"), `${[...rt].length}: ${rt.slice(0, 50)}`);
     const [dl] = await Promise.all([page.waitForEvent("download"), xv.locator('[data-act="xcard"]').click()]);
     await dl.saveAs(path.join(OUT, `${vp.name}-xcard.png`));
     const m = await sharp(path.join(OUT, `${vp.name}-xcard.png`)).metadata();
@@ -300,7 +344,7 @@ async function run(browser, vp) {
   section = `${vp.name}:dalil`;
   if (T("dalil")) {
     const topics = await (await fetch(`${ORIGIN}/tafsir/data/topics.json`)).json();
-    check("20-25 topics", topics.topics.length >= 20 && topics.topics.length <= 25, String(topics.topics.length));
+    check("20-30 topics", topics.topics.length >= 20 && topics.topics.length <= 30, String(topics.topics.length));
     await go();
     await page.locator('#flagship-seg [data-value="dalil"]').click();
     await settle(600);
@@ -309,12 +353,24 @@ async function run(browser, vp) {
     await d.locator('[data-act="search"]').click();
     await page.waitForSelector('#ws-dalil [data-kind="topic"]');
     check("topic banner visible", (await d.locator(".banner").innerText()).includes("هذا عرض للتفسير وليس فتوى"));
+    const nVerse = await d.locator(".verse").count();
+    const scopes = await d.locator(".scope-banner").allInnerTexts();
+    check("red scope banner above every ayah", scopes.length === nVerse && scopes.every((t) => t.startsWith("الاستدلال:")), `${scopes.length}/${nVerse}`);
+    check("talaq boundary", (await d.locator(".boundary").innerText()).includes("لا يُستدل"));
     check("bundled verses with تتمّة الحكم label", (await d.locator(".with .chip:not(.ref)").allInnerTexts()).some((t) => t.includes("تتمّة الحكم")));
     check("strength tags present", (await d.locator(".tag").count()) >= 3);
     const verses = await d.locator(".verse").evaluateAll((els) => els.map((e) => ({ t: e.querySelector("blockquote").textContent, ref: e.querySelector(".ref").textContent })));
     const all = quran.surahs.flat();
     check("every verse text equals quran.json", verses.every((v) => all.includes(v.t)), String(verses.length));
     await page.screenshot({ path: path.join(OUT, `${vp.name}-dalil.png`) });
+    for (const [q, id, bit] of [["ابي ايه استدلال لحكم اتباع النبي", "itaa-nabi", "اتباع النبي"], ["قصة موسى", "qissat-musa", "موسى"], ["ضرب الزوجة", "nushuz", "النشوز"], ["بر الوالدين", "birr-walidayn", "بر الوالدين"], ["حكم الصلاة بالمسجد", "masjid", "المسجد"]]) {
+      await d.locator("input").fill(q);
+      await d.locator('[data-act="search"]').click();
+      await page.waitForSelector(`#ws-dalil [data-topic="${id}"]`);
+      const banner = await d.locator(".scope-banner").first().innerText();
+      check(`query «${q}» → ${id}`, banner.startsWith("الاستدلال:") && banner.includes(bit), banner);
+      if (id === "nushuz") check("nushuz boundary", (await d.locator(".boundary").innerText()).includes("لا يُستدل بهذه الآية على ضرب"));
+    }
     await d.locator("input").fill("xyz كلام عشوائي");
     await d.locator('[data-act="search"]').click();
     await page.waitForSelector('#ws-dalil [data-kind="refusal"]');
@@ -477,6 +533,7 @@ async function run(browser, vp) {
 
   section = `${vp.name}:final`;
   const real = errs.filter((e) => !/favicon|Failed to load resource: net::ERR_(FAILED|ABORTED|BLOCKED)/.test(e));
+  check("no QR code", !(await page.content()).toLowerCase().includes("qrcode") && !(await page.locator("img[src*='qr' i], .qr, .qrcode").count()));
   check("zero console errors / page errors", real.length === 0, real.slice(0, 4).join(" | "));
   check("zero first-party 4xx/5xx", bad.length === 0, bad.join(","));
   await ctx.close();

@@ -1,6 +1,6 @@
 import { h, segmented, toast, setLastVerdict } from "./util.js";
 import { loadQuran, text as ayahText, Q, name as surahName, count } from "./data.js";
-import { verify } from "./engine.js";
+import { verify, conciseFrom, omitCritical } from "./engine.js";
 import { getRaw } from "./tafsir.js";
 import { sentencesOf, normalise } from "../../scripts/new-common.mjs";
 import { renderResult } from "./ui.js";
@@ -68,25 +68,30 @@ export function mount(root, api) {
 
   async function presets() {
     await loadQuran();
-    const s = 112;
-    const p1 = `${ayahText(s, 1)} ${ayahText(s, 2)}`;
-    const words = p1.split(" ");
-    const surahWords = [...new Set(Q.surahs[s - 1].join(" ").split(" "))];
+    const ayah = ayahText(112, 1);
+    const words = ayah.split(" ");
+    const surahWords = [...new Set(Q.surahs[111].join(" ").split(" "))];
     const used = new Set(words.map(normalise));
-    const swap = surahWords.find((w) => !used.has(normalise(w)) && normalise(w).length > 2) || surahWords[surahWords.length - 1];
-    const p2 = [...words.slice(0, -1), swap].join(" ");
-    let p3 = null;
+    const swap = surahWords.find((w) => !used.has(normalise(w)) && normalise(w).length > 2) || "مختلف";
+    const red = [...words.slice(0, -1), swap].join(" ");
+    let green = `${ayah} — الله الأحد المنفرد بالكمال الذي لا نظير له`;
     try {
-      const saadi = await getRaw("ar-tafseer-al-saddi", s, 2);
-      const sents = sentencesOf(saadi.replace(/^\s*\{[^}]*\}\s*/, "")).filter((x) => x.split(/\s+/).length >= 7 && !/[{}]/.test(x));
-      if (sents[0]) p3 = `قال السعدي في تفسير سورة الإخلاص: ٢ — ${sents[0]}`;
+      const saadi = await getRaw("ar-tafseer-al-saddi", 112, 1);
+      const sent = sentencesOf(saadi.replace(/\{[^}]*\}/g, " ")).find((x) => x.split(/\s+/).length >= 8);
+      const short = sent && conciseFrom(sent);
+      if (short) green = `${ayah} — ${short}`;
     } catch {}
-    const defs = [["آية صحيحة", p1], ["آية بها كلمة مبدّلة", p2]];
-    if (p3) defs.push(["قول موثّق للسعدي", p3]);
-    else defs.push(["قول موثّق للسعدي", null]);
+    const yellow = "لا تقربوا الصلاة";
+    let cond = null;
+    try {
+      const muy = await getRaw("ar-tafsir-muyassar", 4, 59);
+      cond = omitCritical(muy);
+    } catch {}
+    const defs = [["تفسير صحيح", green], ["تفسير ناقص", yellow], ["تفسير خاطئ", red]];
+    if (cond) defs.push(["ناقص بشرط", cond]);
     chips.replaceChildren(...defs.map(([label, value], i) => h("button", { type: "button", class: "chip btn-chip", "data-preset": `p${i + 1}`, disabled: value ? null : true, onclick: () => { seg.set("text"); source = "text"; area.value = value; go(); } }, label)));
   }
-  chips.replaceChildren(...["آية صحيحة", "آية بها كلمة مبدّلة", "قول موثّق للسعدي"].map((label, i) => h("button", { type: "button", class: "chip btn-chip", "data-preset": `p${i + 1}`, disabled: true }, label)));
+  chips.replaceChildren(...["تفسير صحيح", "تفسير ناقص", "تفسير خاطئ"].map((label, i) => h("button", { type: "button", class: "chip btn-chip", "data-preset": `p${i + 1}`, disabled: true }, label)));
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 600));
   idle(() => presets().catch(() => chips.replaceChildren(h("span", { class: "caption", text: "تعذّر تحميل الأمثلة." }))), { timeout: 2500 });
 
