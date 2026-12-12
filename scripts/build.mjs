@@ -261,4 +261,6 @@ const { buildClassic } = await import("./build-classic.mjs");
 await buildClassic(DIST);
 const { buildPlatform } = await import("./build-platform.mjs");
 await buildPlatform(DIST);
+const { buildNew } = await import("./build-new.mjs");
+await buildNew(DIST);
 console.log(`hifz galaxy: ${data.surahs.length} surahs, ${data.juzs.length} juz, ${data.events.length} events`);

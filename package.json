@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/fetch-quran.mjs && node scripts/build.mjs",
+    "build": "node scripts/fetch-quran.mjs && node scripts/fetch-new-data.mjs && npm run verify && node scripts/build.mjs",
+    "verify": "node scripts/verify-quran.mjs && node scripts/verify-curated.mjs",
     "preview": "node scripts/preview.mjs"
   },
   "dependencies": {
@@ -13,12 +14,15 @@
     "@fontsource/noto-nastaliq-urdu": "^5.3.0",
     "@fontsource/reem-kufi": "^5.3.0",
     "@fontsource/scheherazade-new": "^5.3.0",
+    "@tesseract.js-data/ara": "^1.0.0",
     "esbuild": "^0.24.2",
     "gsap": "^3.12.5",
     "sharp": "^0.33.5",
+    "tesseract.js": "^5.1.1",
     "three": "^0.170.0"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "playwright-core": "^1.65.2"
   }
 }

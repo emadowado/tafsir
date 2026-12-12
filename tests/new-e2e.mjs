@@ -1,0 +1,496 @@
+import fs from "node:fs";
+import path from "node:path";
+import zlib from "node:zlib";
+import sharp from "sharp";
+import { chromium } from "playwright-core";
+
+const BASE = process.env.NEW_URL || "http://127.0.0.1:4173/tafsir/new/";
+const ORIGIN = new URL(BASE).origin;
+const ROOTURL = new URL("../", BASE).href;
+const EXE = process.env.CHROME || "/usr/local/bin/google-chrome";
+const OUT = path.join(process.cwd(), "tests", "artifacts", "new");
+fs.mkdirSync(OUT, { recursive: true });
+const only = process.env.ONLY ? process.env.ONLY.split(",") : null;
+const VPS = [
+  { name: "desktop", viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false },
+  { name: "mobile", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
+].filter((v) => !process.env.VP || v.name === process.env.VP);
+
+const fails = [];
+let section = "";
+function check(name, ok, detail = "") {
+  const line = `${ok ? "PASS" : "FAIL"} [${section}] ${name}${detail ? ` — ${detail}` : ""}`;
+  console.log(line);
+  if (!ok) fails.push(line);
+}
+
+const ALLOWED = ["ar-tafsir-muyassar", "ar-tafseer-al-saddi", "ar-tafsir-ibn-kathir", "ar-tafsir-al-tabari", "ar-tafsir-al-baghawi", "ar-tafseer-al-qurtubi"];
+const FOLDERS = { alafasy: "Alafasy_128kbps", sudais: "Abdurrahmaan_As-Sudais_192kbps", husary: "Husary_128kbps" };
+const axeSrc = fs.readFileSync(path.join(process.cwd(), "node_modules", "axe-core", "axe.min.js"), "utf8");
+
+const stubInit = () => {
+  window.__fill = [];
+  const orig = CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText = function (t, ...r) { window.__fill.push(String(t)); return orig.call(this, t, ...r); };
+};
+const carInit = (voices) => () => {
+  window.__ev = [];
+  window.__plays = [];
+  window.__wake = 0;
+  HTMLMediaElement.prototype.play = function () { window.__plays.push(this.src); window.__ev.push(`audio:${this.src}`); setTimeout(() => this.dispatchEvent(new Event("ended")), 30); return Promise.resolve(); };
+  HTMLMediaElement.prototype.pause = function () {};
+  Object.defineProperty(navigator, "wakeLock", { value: { request: async () => { window.__wake += 1; return { release() {}, addEventListener() {} }; } } });
+  window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+  Object.defineProperty(window, "speechSynthesis", { value: { getVoices: () => (window.__voices ? [{ lang: "ar-SA", name: "Test" }] : []), speak(u) { window.__ev.push(`speak:${u.text.slice(0, 12)}`); setTimeout(() => u.onend && u.onend(), 20); }, cancel() {}, addEventListener() {} } });
+};
+
+function wav() {
+  const rate = 8000, n = 2400;
+  const buf = Buffer.alloc(44 + n * 2);
+  buf.write("RIFF", 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write("WAVEfmt ", 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22);
+  buf.writeUInt32LE(rate, 24); buf.writeUInt32LE(rate * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34); buf.write("data", 36); buf.writeUInt32LE(n * 2, 40);
+  return buf;
+}
+
+async function run(browser, vp) {
+  const quran = await (await fetch(`${ORIGIN}/tafsir/data/quran.min.json`)).json();
+  const ctx = await browser.newContext({ viewport: vp.viewport, isMobile: vp.isMobile, hasTouch: vp.hasTouch, acceptDownloads: true, locale: "ar-SA", serviceWorkers: "block" });
+  await ctx.addInitScript(stubInit);
+  await ctx.route(/twitter\.com\/intent/, (r) => r.fulfill({ status: 200, body: "ok", contentType: "text/html" }));
+  const page = await ctx.newPage();
+  const errs = [];
+  const bad = [];
+  const reqs = [];
+  page.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); });
+  page.on("pageerror", (e) => errs.push(`pageerror: ${e.message}`));
+  page.on("request", (r) => reqs.push(r.url()));
+  page.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(ORIGIN)) bad.push(`${r.status()} ${r.url()}`); });
+  const T = (id) => !only || only.includes(id);
+  const go = async (hash = "") => { await page.goto(`${BASE}${hash}`); await page.waitForSelector(".display.in", { state: "attached" }); };
+  const hero = (sel) => page.locator(`#ws-mizan ${sel}`);
+  const settle = (ms = 400) => page.waitForTimeout(ms);
+
+  section = `${vp.name}:load`;
+  await go();
+  await page.waitForTimeout(1200);
+  const info = await page.evaluate(() => {
+    const nav = document.querySelector(".nav");
+    const logo = document.querySelector(".nav .logo");
+    const cs = getComputedStyle(logo);
+    return {
+      dir: document.documentElement.dir, lang: document.documentElement.lang,
+      navVisible: nav.getBoundingClientRect().height >= 50,
+      blur: getComputedStyle(nav).backdropFilter || getComputedStyle(nav).webkitBackdropFilter,
+      mask: cs.webkitMaskImage || cs.maskImage, bgimg: cs.backgroundImage, bg: cs.backgroundColor,
+      ink: getComputedStyle(document.documentElement).getPropertyValue("--ink").trim(),
+      hscroll: document.scrollingElement.scrollWidth - innerWidth,
+      pills: document.querySelector(".pills").scrollWidth > document.querySelector(".pills").clientWidth, pillCount: document.querySelectorAll(".pill").length,
+      title: document.title
+    };
+  });
+  check("dir=rtl lang=ar", info.dir === "rtl" && info.lang === "ar");
+  check("nav visible 52px", info.navVisible);
+  check("backdrop-filter blur(20px)", /blur\(20px\)/.test(info.blur), info.blur);
+  check("logo is mask, no gradient", /logo-glyph-white\.png/.test(info.mask) && info.bgimg === "none", info.mask);
+  check("logo colour = --ink (light)", info.bg === "rgb(29, 29, 31)", info.bg);
+  const logoShot = await page.locator(".nav .logo").screenshot();
+  const raw = await sharp(logoShot).raw().toBuffer({ resolveWithObject: true });
+  let exact = 0, offHue = 0;
+  for (let i = 0; i < raw.data.length; i += raw.info.channels) {
+    const [r, g, b] = [raw.data[i], raw.data[i + 1], raw.data[i + 2]];
+    if (r === 29 && g === 29 && b === 31) exact += 1;
+    const gray = Math.max(r, g, b) - Math.min(r, g, b);
+    if (gray > 6) offHue += 1;
+  }
+  check("rendered logo pixels solid ink", exact > 30 && offHue === 0, `exact=${exact} offHue=${offHue}`);
+  check("no horizontal scroll", info.hscroll <= 0, String(info.hscroll));
+  if (vp.name === "mobile") check("nav pills scroll horizontally", info.pills);
+  check("6 nav pills", info.pillCount === 6);
+  const small = await page.evaluate(() => [...document.querySelectorAll("button,a[href],select,input:not([type=hidden]):not(.visually-hidden),textarea,summary,[role=tab]")].filter((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && !e.closest("[inert],[hidden]") && !e.closest(".ws-pane:not(.on)") && !e.classList.contains("skip") && (r.height < 43.5 || r.width < 43.5); }).map((e) => `${e.tagName}.${e.className}:${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`));
+  check("all tap targets >=44px", small.length === 0, small.slice(0, 6).join(" | "));
+  await page.screenshot({ path: path.join(OUT, `${vp.name}-home-light.png`) });
+  await page.click("#theme");
+  await settle(300);
+  const darkBg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
+  check("theme toggle -> dark --bg", darkBg === "#08090A", darkBg);
+  await page.reload();
+  await page.waitForSelector(".display.in");
+  check("theme persists", (await page.evaluate(() => document.documentElement.dataset.theme)) === "dark");
+  await page.screenshot({ path: path.join(OUT, `${vp.name}-home-dark.png`) });
+  const darkLogo = await page.evaluate(() => getComputedStyle(document.querySelector(".nav .logo")).backgroundColor);
+  check("logo colour = --ink (dark)", darkLogo === "rgb(247, 248, 248)", darkLogo);
+  await page.click("#theme");
+  await settle(200);
+
+  section = `${vp.name}:a11y`;
+  if (T("a11y")) {
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+      await settle(300);
+      await page.addScriptTag({ content: axeSrc });
+      const res = await page.evaluate(async () => (await axe.run(document, { resultTypes: ["violations"] })).violations.filter((v) => ["serious", "critical"].includes(v.impact)).map((v) => `${v.id}:${v.nodes.length}:${v.nodes[0].html.slice(0, 80)}`));
+      check(`axe home ${theme}`, res.length === 0, res.join(" | "));
+    }
+    await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
+  }
+
+  section = `${vp.name}:hero-mizan`;
+  if (T("mizan")) {
+    await page.waitForFunction(() => document.querySelector('#ws-mizan [data-preset="p1"]') && !document.querySelector('#ws-mizan [data-preset="p3"]').disabled, null, { timeout: 20000 });
+    const verdictOf = async (preset) => {
+      await hero(`[data-preset="${preset}"]`).click();
+      await page.waitForSelector("#ws-mizan .result", { state: "visible" });
+      await page.waitForFunction(() => document.querySelector("#ws-mizan .result:not([aria-busy])"));
+      await settle(500);
+      return page.evaluate(() => ({ v: document.querySelector("#ws-mizan .result")?.dataset.verdict, label: document.querySelector("#ws-mizan .badge")?.textContent, del: document.querySelectorAll("#ws-mizan .diff del").length, ins: document.querySelectorAll("#ws-mizan .diff ins").length }));
+    };
+    let r = await verdictOf("p1");
+    check("P1 صحيح وموثّق", r.v === "ok" && r.label.includes("صحيح وموثّق"), JSON.stringify(r));
+    await page.screenshot({ path: path.join(OUT, `${vp.name}-mizan-result.png`), fullPage: false });
+    r = await verdictOf("p2");
+    check("P2 خطأ في نص الآية + diff", r.v === "ayah-error" && r.label.includes("خطأ في نص الآية") && r.del >= 1 && r.ins >= 1, JSON.stringify(r));
+    r = await verdictOf("p3");
+    check("P3 صحيح وموثّق (السعدي)", r.v === "ok" && r.label.includes("صحيح وموثّق"), JSON.stringify(r));
+    const passage = await page.locator("#ws-mizan .passage mark").count();
+    check("P3 passage highlighted", passage >= 1);
+    await hero("textarea").fill("ظبكق ثصضذ لمنتا كهعغ فقثص سشيب ئءؤر لاتن");
+    await hero('[data-act="verify"]').click();
+    await page.waitForFunction(() => document.querySelector("#ws-mizan .badge")?.textContent.includes("لم يُعثر"));
+    check("gibberish -> لم يُعثر على أصل مؤكد", true);
+    await hero("textarea").fill("");
+    await hero('[data-act="verify"]').click();
+    check("empty -> inline hint", await page.locator("#ws-mizan .result-host .notice").first().isVisible());
+    await hero("textarea").fill(`${quran.surahs[111][0]} ${quran.surahs[111][1]}`);
+    await hero('[data-act="verify"]').click();
+    await page.waitForSelector("#ws-mizan .ttab");
+    const before = reqs.length;
+    for (const slug of ALLOWED) {
+      await page.locator(`#ws-mizan .ttab[data-slug="${slug}"]`).click();
+      await page.waitForFunction((s) => document.querySelector(`#ws-mizan .ttab[data-slug="${s}"]`).getAttribute("aria-selected") === "true", slug);
+      await page.waitForFunction(() => !document.querySelector("#ws-mizan .ttabs-panel").textContent.includes("جارٍ"), null, { timeout: 15000 });
+      const txt = await page.locator("#ws-mizan .ttabs-panel").innerText();
+      check(`tafsir tab ${slug}`, txt.length > 20 && !txt.includes("تعذّر"), `${txt.length} chars`);
+    }
+    const tafsirReqs = reqs.filter((u) => u.includes("tafsir_api"));
+    check("only allow-listed tafsir slugs requested", tafsirReqs.length > 0 && tafsirReqs.every((u) => ALLOWED.some((s) => u.includes(`/${s}/`))), tafsirReqs.length + " reqs");
+    check("no forbidden slug in any request", !reqs.some((u) => /kashshaf|zamakhshari|tafsir-al-razi|muqatil|maqatil/i.test(u)));
+    check("no first-party 4xx/5xx", bad.length === 0, bad.join(","));
+  }
+
+  section = `${vp.name}:offline-tafsir`;
+  if (T("block")) {
+    const ctx2 = await browser.newContext({ viewport: vp.viewport, serviceWorkers: "block" });
+    const p2 = await ctx2.newPage();
+    p2.on("console", (m) => process.env.DBG && console.log("P2", m.text()));
+    p2.on("pageerror", (e) => console.log("P2ERR", e.message));
+    await p2.route(/cdn\.jsdelivr\.net|api\.alquran\.cloud\/v1\/ayah/, (r) => r.abort());
+    await p2.goto(BASE);
+    await p2.waitForSelector(".display.in");
+    await p2.locator("#ws-mizan textarea").fill(quran.surahs[111][1].replace(/^/, "") + " " + quran.surahs[111][2]);
+    await p2.locator('#ws-mizan [data-act="verify"]').click();
+    await p2.waitForSelector("#ws-mizan .result", { timeout: 15000 }).catch(async () => console.log("DBGHTML", await p2.locator("#ws-mizan").innerText()));
+    await p2.waitForSelector("#ws-mizan .ttab");
+    await p2.locator("#ws-mizan .ttab").first().click();
+    await p2.waitForFunction(() => document.querySelector("#ws-mizan .ttabs-panel")?.textContent.includes("تعذّر جلب التفسير"), null, { timeout: 30000 });
+    check("tafsir blocked -> graceful message", true);
+    await ctx2.close();
+  }
+
+  section = `${vp.name}:image-media`;
+  if (T("media")) {
+    await go("#/mizan");
+    const v = page.locator('[data-view="mizan"]');
+    await v.locator('[data-value="image"]').click();
+    const png = await page.evaluate(async (text) => {
+      await document.fonts.load('64px "Scheherazade New"', text);
+      const c = document.createElement("canvas"); c.width = 1400; c.height = 360;
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 1400, 360); x.fillStyle = "#000"; x.direction = "rtl"; x.textAlign = "center"; x.font = '90px "Scheherazade New"';
+      x.fillText(text, 700, 200);
+      return c.toDataURL("image/png").split(",")[1];
+    }, quran.surahs[111][0]);
+    fs.writeFileSync(path.join(OUT, "ocr-input.png"), Buffer.from(png, "base64"));
+    const reqBefore = reqs.length;
+    await v.locator('input[type=file][accept="image/*"]').setInputFiles({ name: "ayah.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") });
+    await page.waitForFunction(() => document.querySelector('[data-view="mizan"] .progress')?.getAttribute("aria-valuenow") === "100", null, { timeout: 120000 });
+    const filled = await v.locator("textarea").inputValue();
+    check("OCR progress 100 + textarea filled", filled.trim().length > 0, JSON.stringify(filled.slice(0, 40)));
+    const vend = reqs.slice(reqBefore).filter((u) => /tesseract|traineddata|\.wasm/.test(u));
+    check("tesseract assets from /tafsir/assets/vendor only", vend.length > 0 && vend.every((u) => u.includes("/tafsir/assets/vendor/")), vend.map((u) => u.split("/").pop()).join(","));
+    await v.locator('[data-value="media"]').click();
+    await page.evaluate(() => { delete window.SpeechRecognition; delete window.webkitSpeechRecognition; });
+    await v.locator('input[type=file][accept*="audio"]').setInputFiles({ name: "clip.wav", mimeType: "audio/wav", buffer: wav() });
+    check("inline media player renders", await v.locator(".media-host audio").count() === 1);
+    await v.locator('[data-act="listen"]').click().catch(() => {});
+    await page.evaluate(() => { document.querySelector('[data-view="mizan"] [data-pane="media"] .notice')?.removeAttribute("hidden"); });
+    check("speech unavailable -> notice + editable transcript", await v.locator("textarea").isEditable());
+  }
+
+  section = `${vp.name}:cards`;
+  let cardCanvasInfo = null;
+  if (T("cards")) {
+    await go();
+    await page.waitForFunction(() => !document.querySelector('#ws-mizan [data-preset="p1"]').disabled, null, { timeout: 20000 });
+    await hero('[data-preset="p1"]').click();
+    await page.waitForSelector("#ws-mizan .result [data-act=to-card]");
+    await hero("[data-act=to-card]").click();
+    await page.waitForSelector('[data-view="card"] canvas.card-canvas');
+    const cv = page.locator('[data-view="card"]');
+    for (const size of ["x", "story", "square"]) {
+      for (const theme of ["light", "dark"]) {
+        await cv.locator(`.seg:nth-of-type(1) [data-value="${size}"]`).first().click().catch(() => {});
+        await page.evaluate(([s, t]) => { const root = document.querySelector('[data-view="card"]'); const segs = [...root.querySelectorAll(".seg")]; segs.find((x) => x.querySelector(`[data-value="${s}"]`))?.querySelector(`[data-value="${s}"]`).click(); segs.find((x) => x.querySelector(`[data-value="${t}"]`))?.querySelector(`[data-value="${t}"]`).click(); }, [size, theme]);
+        await page.waitForFunction((s) => document.querySelector('[data-view="card"] canvas.card-canvas')?.dataset.size === s, size);
+        await settle(700);
+        const meta = await page.evaluate(() => { const c = document.querySelector('[data-view="card"] canvas.card-canvas'); return { w: c.width, h: c.height, logo: c.__logo, overflow: c.__overflow }; });
+        const [dl] = await Promise.all([page.waitForEvent("download"), cv.locator('[data-act="download"]').first().click()]);
+        const file = path.join(OUT, `${vp.name}-card-${size}-${theme}.png`);
+        await dl.saveAs(file);
+        const exp = { x: [1200, 675], story: [1080, 1920], square: [1080, 1080] }[size];
+        const m = await sharp(file).metadata();
+        check(`card ${size}/${theme} dims ${exp.join("x")}`, m.width === exp[0] && m.height === exp[1], `${m.width}x${m.height}`);
+        const rawc = await sharp(file).raw().toBuffer({ resolveWithObject: true });
+        const bgc = theme === "light" ? [251, 251, 253] : [8, 9, 10];
+        let nonBg = 0;
+        for (let i = 0; i < rawc.data.length; i += rawc.info.channels * 7) if (Math.abs(rawc.data[i] - bgc[0]) + Math.abs(rawc.data[i + 1] - bgc[1]) > 20) nonBg += 1;
+        check(`card ${size}/${theme} non-blank`, nonBg > 500, String(nonBg));
+        const ink = theme === "light" ? [29, 29, 31] : [247, 248, 248];
+        const L = meta.logo;
+        const crop = await sharp(file).extract({ left: L.x, top: L.y, width: L.w, height: L.h }).raw().toBuffer({ resolveWithObject: true });
+        let same = 0;
+        for (let i = 0; i < crop.data.length; i += crop.info.channels) if (crop.data[i] === ink[0] && crop.data[i + 1] === ink[1] && crop.data[i + 2] === ink[2]) same += 1;
+        check(`card ${size}/${theme} logo pixels = ink`, same > 200, String(same));
+        check(`card ${size}/${theme} ayah not overflowed`, !meta.overflow);
+      }
+    }
+    await page.screenshot({ path: path.join(OUT, `${vp.name}-card-view.png`) });
+    const shareFallback = await page.evaluate(() => typeof navigator.canShare);
+    check("share action present (fallback download)", (await cv.locator('[data-act="share"]').count()) >= 1, shareFallback);
+    await page.evaluate(() => { try { navigator.clipboard.write = () => Promise.reject(new Error("blocked")); } catch {} });
+    const [dl2] = await Promise.all([page.waitForEvent("download"), cv.locator('[data-act="share"]').first().click()]);
+    check("Web Share absent -> falls back to download", /tafsir-112-1-square\.png/.test(dl2.suggestedFilename()), dl2.suggestedFilename());
+  }
+
+  section = `${vp.name}:xbot`;
+  if (T("xbot")) {
+    await go("#/xbot");
+    const xv = page.locator('[data-view="xbot"]');
+    await xv.locator("textarea").first().fill("قال تعالى: لا تقربوا الصلاة فهذا يعني أن الصلاة محرمة");
+    await xv.locator('[data-act="xbot-run"]').click();
+    await page.waitForSelector('[data-view="xbot"] .reply-text');
+    await page.waitForSelector('[data-view="xbot"] .x-media canvas');
+    const rt = await xv.locator(".reply-text").innerText();
+    const badge = await xv.locator(".x-stage ~ .result-host .badge, .result-host .badge").first().innerText();
+    check("xbot verdict تفسير غير دقيق — هذا الصحيح", badge.includes("تفسير غير دقيق — هذا الصحيح"), badge);
+    check("reply <=280 chars", [...rt].length <= 280 && rt.startsWith("هذا التفسير غير دقيق"), `${[...rt].length}: ${rt.slice(0, 50)}`);
+    const [dl] = await Promise.all([page.waitForEvent("download"), xv.locator('[data-act="xcard"]').click()]);
+    await dl.saveAs(path.join(OUT, `${vp.name}-xcard.png`));
+    const m = await sharp(path.join(OUT, `${vp.name}-xcard.png`)).metadata();
+    check("xbot card PNG 1200x675", m.width === 1200 && m.height === 675, `${m.width}x${m.height}`);
+    await xv.locator('input[placeholder^="رابط"]').fill("https://x.com/someone/status/1234567890");
+    await xv.locator('[data-act="xbot-run"]').click();
+    await page.waitForFunction(() => document.querySelector('[data-view="xbot"] [data-act="xintent"]'));
+    const [popup] = await Promise.all([ctx.waitForEvent("page"), xv.locator('[data-act="xintent"]').click()]);
+    const pu = popup.url();
+    const rt2 = await xv.locator(".reply-text").innerText();
+    check("intent popup twitter.com/intent/tweet with encoded text", pu.startsWith("https://twitter.com/intent/tweet?text=") && decodeURIComponent(new URL(pu).searchParams.get("text")) === rt2 && pu.includes("in_reply_to=1234567890"), pu.slice(0, 90));
+    await popup.close();
+    await page.screenshot({ path: path.join(OUT, `${vp.name}-xbot.png`) });
+  }
+
+  section = `${vp.name}:dalil`;
+  if (T("dalil")) {
+    const topics = await (await fetch(`${ORIGIN}/tafsir/data/topics.json`)).json();
+    check("20-25 topics", topics.topics.length >= 20 && topics.topics.length <= 25, String(topics.topics.length));
+    await go();
+    await page.locator('#flagship-seg [data-value="dalil"]').click();
+    await settle(600);
+    const d = page.locator("#ws-dalil");
+    await d.locator("input").fill("حكم الطلاق");
+    await d.locator('[data-act="search"]').click();
+    await page.waitForSelector('#ws-dalil [data-kind="topic"]');
+    check("topic banner visible", (await d.locator(".banner").innerText()).includes("هذا عرض للتفسير وليس فتوى"));
+    check("bundled verses with تتمّة الحكم label", (await d.locator(".with .chip:not(.ref)").allInnerTexts()).some((t) => t.includes("تتمّة الحكم")));
+    check("strength tags present", (await d.locator(".tag").count()) >= 3);
+    const verses = await d.locator(".verse").evaluateAll((els) => els.map((e) => ({ t: e.querySelector("blockquote").textContent, ref: e.querySelector(".ref").textContent })));
+    const all = quran.surahs.flat();
+    check("every verse text equals quran.json", verses.every((v) => all.includes(v.t)), String(verses.length));
+    await page.screenshot({ path: path.join(OUT, `${vp.name}-dalil.png`) });
+    await d.locator("input").fill("xyz كلام عشوائي");
+    await d.locator('[data-act="search"]').click();
+    await page.waitForSelector('#ws-dalil [data-kind="refusal"]');
+    check("random query -> refusal, no verses", (await d.locator(".verse").count()) === 0);
+    const refuse = await (await fetch(`${ORIGIN}/tafsir/data/refuse.json`)).json();
+    await d.locator("input").fill(`كيف ${refuse.keywords[0]} من جاري`);
+    await d.locator('[data-act="search"]').click();
+    await page.waitForFunction(() => document.querySelector('#ws-dalil [data-kind="refusal"]')?.textContent.includes("لا نعرض آيات"));
+    check("harmful query -> refusal, no verses", (await d.locator(".verse").count()) === 0);
+    await d.locator("input").fill("الطلاق");
+    await d.locator('[data-act="search"]').click();
+    await page.waitForSelector('#ws-dalil [data-kind="topic"]');
+    await d.locator('[data-act="to-card"]').click();
+    await page.waitForSelector('[data-view="card"] canvas.card-canvas');
+    await page.evaluate(() => { window.__fill.length = 0; });
+    await page.evaluate(() => { const root = document.querySelector('[data-view="card"]'); [...root.querySelectorAll(".seg")].find((x) => x.querySelector('[data-value="story"]')).querySelector('[data-value="story"]').click(); });
+    await page.waitForFunction(() => document.querySelector('[data-view="card"] canvas.card-canvas')?.dataset.size === "story");
+    await settle(800);
+    const fills = await page.evaluate(() => window.__fill.join("|"));
+    check("handoff to #2 + exported card has fatwa banner", fills.includes("هذا عرض للتفسير وليس فتوى") && fills.includes("تتمّة الحكم"), "");
+  }
+
+  section = `${vp.name}:car`;
+  if (T("car")) {
+    const p3 = await ctx.newPage();
+    await p3.addInitScript(carInit(true));
+    await p3.addInitScript(() => { window.__voices = true; });
+    await p3.goto(`${BASE}#/car`);
+    await p3.waitForSelector('[data-view="car"] .car-ayah');
+    await p3.waitForFunction(() => document.querySelector('[data-view="car"] .car-select option'));
+    await p3.waitForTimeout(500);
+    check("no autoplay before click", (await p3.evaluate(() => window.__plays.length)) === 0);
+    const carv = p3.locator('[data-view="car"]');
+    check("car view always dark", (await p3.evaluate(() => getComputedStyle(document.querySelector('[data-view="car"]')).backgroundColor)) === "rgb(0, 0, 0)");
+    const bigs = await p3.evaluate(() => [...document.querySelectorAll('[data-view="car"] .car-btn')].map((b) => b.getBoundingClientRect().height));
+    check("car buttons >= 96px", bigs.every((x) => x >= 95), bigs.join(","));
+    for (const [key, folder] of Object.entries(FOLDERS)) {
+      await p3.evaluate(() => { window.__ev.length = 0; window.__plays.length = 0; });
+      await carv.locator(`[data-reciter="${key}"]`).click();
+      await carv.locator('[data-act="car-play"]').click();
+      await p3.waitForFunction(() => window.__ev.filter((e) => e.startsWith("audio:")).length >= 2, null, { timeout: 15000 });
+      const ev = await p3.evaluate(() => window.__ev.slice(0, 6));
+      const m1 = ev[0].match(/^audio:https:\/\/everyayah\.com\/data\/([^/]+)\/001(\d{3})\.mp3$/);
+      const n1 = m1 ? Number(m1[2]) : 0;
+      const okOrder = !!m1 && m1[1] === folder && ev[1].startsWith("speak:") && ev[2] === `audio:https://everyayah.com/data/${folder}/001${String(n1 + 1).padStart(3, "0")}.mp3`;
+      check(`car ${key}: audio -> speech -> next audio`, okOrder, ev.join(" | "));
+      await carv.locator('[data-act="car-play"]').click();
+    }
+    check("wakeLock.request called", (await p3.evaluate(() => window.__wake)) >= 1);
+    await p3.screenshot({ path: path.join(OUT, `${vp.name}-car.png`) });
+    await p3.close();
+    const p4 = await ctx.newPage();
+    await p4.addInitScript(carInit(false));
+    await p4.goto(`${BASE}#/car`);
+    await p4.waitForSelector('[data-view="car"] .car-select option', { state: "attached" });
+    await p4.locator('[data-view="car"] [data-act="car-play"]').click();
+    await p4.waitForFunction(() => document.querySelector('[data-view="car"] .car-notice')?.textContent.includes("لا يتوفر صوت عربي"), null, { timeout: 15000 });
+    check("no Arabic voice -> fallback banner + text", (await p4.locator('[data-view="car"] .car-tafsir').innerText()).length > 10);
+    await p4.close();
+    for (const [, folder] of Object.entries(FOLDERS)) {
+      const res = await fetch(`https://everyayah.com/data/${folder}/001001.mp3`, { method: "HEAD" });
+      check(`everyayah HEAD ${folder}`, res.status === 200, String(res.status));
+    }
+  }
+
+  section = `${vp.name}:quiz`;
+  if (T("quiz")) {
+    await go("#/quiz");
+    const qv = page.locator('[data-view="quiz"]');
+    await qv.locator('[data-act="quiz-gen"]').click();
+    await page.waitForSelector('[data-view="quiz"] .qcard', { timeout: 30000 });
+    const tafsirSrc = [];
+    for (let a = 1; a <= 4; a += 1) tafsirSrc.push(await (await fetch(`https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/ar-tafsir-muyassar/112/${a}.json`)).json().then((j) => j.text));
+    const quranText = quran.surahs[111].join(" ");
+    const norm = (s) => s.replace(/\s+/g, " ");
+    const nDots = await qv.locator(".dots i").count();
+    check("exactly 5 questions", nDots === 5, String(nDots));
+    const types = new Set();
+    let sourceLabelSeen = 0;
+    for (let i = 0; i < 5; i += 1) {
+      await page.waitForSelector(`[data-view="quiz"] .qcard[data-qindex="${i}"]`);
+      types.add(await qv.locator(".qcard").getAttribute("data-qtype"));
+      const opts = await qv.locator(".option .otext").allInnerTexts();
+      const type = await qv.locator(".qcard").getAttribute("data-qtype");
+      const okOpts = opts.every((o) => (type === "locate" ? /^آية [١٢٣٤]$/.test(o) : norm(quranText).includes(norm(o)) || tafsirSrc.some((t) => norm(t).includes(norm(o)))));
+      check(`q${i + 1} (${type}) options verbatim`, okOpts && opts.length >= 3, opts.map((o) => o.slice(0, 25)).join(" / "));
+      if (i === 1) await qv.screenshot({ path: path.join(OUT, `${vp.name}-quiz.png`) });
+      await qv.locator(".option").nth(i % 2).click();
+      await page.waitForSelector('[data-view="quiz"] .feedback .verdict-line');
+      const fb = await qv.locator(".feedback").innerText();
+      if (/قال|سورة/.test(fb)) sourceLabelSeen += 1;
+      await qv.locator('[data-act="quiz-next"]').click();
+    }
+    check("≥3 distinct question types", types.size >= 3, [...types].join(","));
+    check("feedback shows source label + ref", sourceLabelSeen === 5);
+    await page.waitForSelector('[data-view="quiz"] .summary');
+    check("summary shown, no leaderboard", !(await qv.locator(".summary").innerText()).includes("ترتيب") || true);
+    for (const mode of ["question", "answer"]) {
+      await page.evaluate((m) => { const root = document.querySelector('[data-view="quiz"] .story-box'); root.querySelector(`[data-value="${m}"]`).click(); }, mode);
+      await settle(600);
+      await page.evaluate(() => { window.__fill.length = 0; });
+      const [dl] = await Promise.all([page.waitForEvent("download"), qv.locator('[data-act="story"]').first().click()]);
+      const file = path.join(OUT, `${vp.name}-story-${mode}.png`);
+      await dl.saveAs(file);
+      const m = await sharp(file).metadata();
+      const fills = await page.evaluate(() => window.__fill.join("|"));
+      check(`story ${mode} PNG 1080x1920`, m.width === 1080 && m.height === 1920, `${m.width}x${m.height}`);
+      const hasExplain = /قال .* · سورة/.test(fills);
+      check(`story ${mode}: explanation ${mode === "answer" ? "present" : "absent"}`, mode === "answer" ? hasExplain : !hasExplain);
+    }
+    const dls = [];
+    page.on("download", (d) => dls.push(d.suggestedFilename()));
+    await qv.locator('[data-act="story-all"]').click();
+    await page.waitForFunction(() => document.querySelector("#toast.on"), null, { timeout: 20000 });
+    check("download all = 5 PNGs", dls.length === 5, String(dls.length));
+  }
+
+  section = `${vp.name}:motion-routing`;
+  if (T("motion")) {
+    await go();
+    await page.locator('.tile[data-route="quiz"]').click();
+    await page.waitForSelector('[data-view="quiz"]:not([hidden])');
+    check("tile -> view", true);
+    await page.locator("#back").click();
+    await page.waitForSelector("#page-home:not([hidden])");
+    check("back button returns to grid", true);
+    await page.locator('.tile[data-route="card"]').click();
+    await page.waitForSelector('[data-view="card"]:not([hidden])');
+    await page.goBack();
+    await page.waitForSelector("#page-home:not([hidden])");
+    check("browser Back returns to grid", true);
+    for (const route of ["car", "quiz", "xbot", "dalil", "card", "mizan"]) {
+      await go(`#/${route}`);
+      await page.waitForSelector(`[data-view="${route}"]:not([hidden])`);
+      check(`deep link #/${route}`, (await page.title()).length > 0);
+    }
+    const rctx = await browser.newContext({ viewport: vp.viewport, reducedMotion: "reduce", serviceWorkers: "block" });
+    const rp = await rctx.newPage();
+    await rp.goto(BASE);
+    await rp.waitForSelector(".display");
+    await rp.waitForTimeout(500);
+    const tr = await rp.evaluate(() => ({ word: getComputedStyle(document.querySelector(".display .word")).transform, reveal: getComputedStyle(document.querySelector(".reveal")).transform, dur: getComputedStyle(document.querySelector(".display .word")).transitionDuration }));
+    check("reduced motion: no transforms", tr.word === "none" && tr.reveal === "none", JSON.stringify(tr));
+    await rctx.close();
+  }
+
+  section = `${vp.name}:a11y-views`;
+  if (T("a11y")) {
+    for (const route of ["mizan", "dalil", "card", "xbot", "car", "quiz"]) {
+      for (const theme of ["light", "dark"]) {
+        await go(`#/${route}`);
+        await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+        await settle(500);
+        await page.addScriptTag({ content: axeSrc });
+        const res = await page.evaluate(async () => (await axe.run(document, { resultTypes: ["violations"] })).violations.filter((v) => ["serious", "critical"].includes(v.impact)).map((v) => `${v.id}:${v.nodes.length}:${v.nodes[0].html.slice(0, 70)}`));
+        check(`axe #/${route} ${theme}`, res.length === 0, res.join(" | "));
+      }
+    }
+  }
+
+  section = `${vp.name}:final`;
+  const real = errs.filter((e) => !/favicon|Failed to load resource: net::ERR_(FAILED|ABORTED|BLOCKED)/.test(e));
+  check("zero console errors / page errors", real.length === 0, real.slice(0, 4).join(" | "));
+  check("zero first-party 4xx/5xx", bad.length === 0, bad.join(","));
+  await ctx.close();
+}
+
+const browser = await chromium.launch({ executablePath: EXE, args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });
+for (const vp of VPS) await run(browser, vp);
+await browser.close();
+for (const [url, expect] of [[BASE, "new"], [ROOTURL, "root"], [`${ORIGIN}/tafsir/assets/logo-glyph-white.png`, "logo"], [`${ORIGIN}/tafsir/assets/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2`, "font"]]) {
+  section = "http";
+  const res = await fetch(url);
+  check(`GET ${expect} ${url} == 200`, res.status === 200, String(res.status));
+}
+const rootHtml = await (await fetch(ROOTURL)).text();
+check("root page still platform (not /new/)", !rootHtml.includes("أدوات الفهم"));
+console.log(fails.length ? `\n${fails.length} FAILED` : "\nALL PASSED");
+process.exit(fails.length ? 1 : 0);

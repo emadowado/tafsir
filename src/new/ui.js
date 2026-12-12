@@ -1,0 +1,150 @@
+import { h, badge, copyText, toAr, setLastVerdict } from "./util.js";
+import { SOURCES, refLabel, refRange, name as surahName, text as ayahText } from "./data.js";
+import { getTafsir, FAIL_MESSAGE } from "./tafsir.js";
+import { toLastVerdict } from "./engine.js";
+
+export function tafsirTabs(host, verse, opts = {}) {
+  const wrap = h("div", { class: "ttabs" });
+  const list = h("div", { class: "ttabs-list", role: "tablist", "aria-label": "التفاسير الستة المعتمدة" });
+  const panel = h("div", { class: "ttabs-panel", role: "tabpanel", "aria-live": "polite" });
+  const buttons = new Map();
+  let current = null;
+  async function open(slug) {
+    current = slug;
+    for (const [key, btn] of buttons) {
+      btn.setAttribute("aria-selected", String(key === slug));
+      btn.tabIndex = key === slug ? 0 : -1;
+    }
+    panel.replaceChildren(h("p", { class: "caption", text: "جارٍ جلب التفسير…" }));
+    try {
+      const t = await getTafsir(slug, verse.s, verse.a);
+      if (current !== slug) return;
+      if (!t.text) {
+        panel.replaceChildren(h("p", { class: "caption", text: "لا يوجد نص لهذه الآية في هذا التفسير." }));
+        return;
+      }
+      const nodes = [];
+      if (t.grouped) nodes.push(h("p", { class: "caption", text: `تفسير الآيات (${toAr(t.from)}–${toAr(t.to)})` }));
+      nodes.push(h("div", { class: `tafsir-text${slug === "ar-tafsir-muyassar" || slug === "ar-tafseer-al-saddi" ? "" : " quranic"}`, dir: "rtl", lang: "ar", text: t.text }));
+      nodes.push(h("p", { class: "caption", text: `المصدر: ${SOURCES.find((x) => x.slug === slug).name} · ${refLabel(verse.s, verse.a)}` }));
+      panel.replaceChildren(...nodes);
+    } catch {
+      if (current === slug) panel.replaceChildren(h("p", { class: "notice", role: "alert", text: FAIL_MESSAGE }));
+    }
+  }
+  for (const src of SOURCES) {
+    const btn = h("button", { type: "button", role: "tab", class: "ttab", "data-slug": src.slug, onclick: () => open(src.slug) }, src.name);
+    btn.addEventListener("keydown", (e) => {
+      const keys = SOURCES.map((x) => x.slug);
+      const at = keys.indexOf(current);
+      const step = e.key === "ArrowLeft" ? 1 : e.key === "ArrowRight" ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      const next = keys[(at + step + keys.length) % keys.length];
+      open(next);
+      buttons.get(next).focus();
+    });
+    buttons.set(src.slug, btn);
+    list.append(btn);
+  }
+  wrap.append(h("p", { class: "caption" }, `التفاسير المعتمدة · ${refLabel(verse.s, verse.a)}`), list, panel);
+  host.append(wrap);
+  if (opts.auto !== false) open(SOURCES[0].slug);
+  return wrap;
+}
+
+function diffNode(ops) {
+  const box = h("p", { class: "diff quran", dir: "rtl", lang: "ar" });
+  for (const op of ops) {
+    if (op.t === "eq") box.append(h("span", { class: "w" }, op.word.raw), " ");
+    else if (op.t === "sub") box.append(h("del", { class: "w", title: "كلمتك" }, op.user.raw), " ", h("ins", { class: "w", title: "الصحيح" }, op.word.raw), " ");
+    else if (op.t === "del") box.append(h("del", { class: "w", title: "زائدة" }, op.user.raw), " ");
+    else box.append(h("ins", { class: "w", title: "ناقصة" }, op.word.raw), " ");
+  }
+  return box;
+}
+
+export function verseBlock(v, extra = {}) {
+  return h("figure", { class: "verse" },
+    extra.label ? h("span", { class: "chip" }, extra.label) : null,
+    h("blockquote", { class: "quran", dir: "rtl", lang: "ar", text: v.text }),
+    h("figcaption", {}, h("span", { class: "chip ref" }, refLabel(v.s, v.a)), extra.tag || null)
+  );
+}
+
+export function renderResult(host, result, api) {
+  host.replaceChildren();
+  host.setAttribute("aria-busy", "false");
+  if (result.empty) {
+    host.append(h("p", { class: "notice", text: "اكتب نصًّا أو ألصقه أولًا، ثم اضغط «تحقّق»." }));
+    return;
+  }
+  const card = h("article", { class: `result result-${result.verdict}`, "data-verdict": result.verdict });
+  card.append(h("div", { class: "result-head" }, badge(result.verdict, result.label), result.note ? h("p", { class: "result-note", text: result.note }) : null));
+  if (result.trimmed) card.append(h("p", { class: "caption", text: "تم اقتصاص النص عند ٥٠٠٠ حرف." }));
+
+  if (result.quote) {
+    const q = result.quote;
+    const sec = h("section", { class: "block" }, h("h3", { class: "block-title", text: q.letterError ? "الآية في المصحف مقابل ما كتبتَ" : "الآية كما في المصحف" }));
+    if (q.letterError) sec.append(diffNode(q.ops));
+    else sec.append(...q.verses.map((v) => verseBlock(v)));
+    if (q.letterError) {
+      sec.append(h("div", { class: "block-sub" }, ...q.verses.map((v) => verseBlock(v))));
+    }
+    if (!q.letterError && (q.tashkeel || q.rasm)) sec.append(h("p", { class: "caption soft", text: "الآية صحيحة مع اختلاف في الضبط/الرسم." }));
+    if (q.ties > 1) sec.append(h("p", { class: "caption", text: "تتكرر هذه الآية في مواضع أخرى من المصحف." }));
+    sec.append(h("button", { type: "button", class: "btn ghost sm", onclick: () => copyText(q.verses.map((v) => v.text).join(" ")) }, "نسخ الصحيح"));
+    card.append(sec);
+  } else if (result.verses?.length && !result.misconception) {
+    card.append(h("section", { class: "block" }, ...result.verses.map((v) => verseBlock(v))));
+  }
+
+  if (result.claim && result.verdict !== "wrong") {
+    card.append(h("section", { class: "block" }, h("h3", { class: "block-title", text: "الادّعاء" }), h("p", { class: "claim", text: result.claim })));
+  }
+
+  if (result.verdict === "wrong") {
+    card.append(h("section", { class: "block" },
+      h("h3", { class: "block-title", text: "الادّعاء" }),
+      h("p", { class: "claim struck", text: result.claim }),
+      h("h3", { class: "block-title", text: "لماذا؟ — نصّ المصدر" }),
+      result.tafsirExcerpt ? h("blockquote", { class: "excerpt", dir: "rtl" }, result.tafsirExcerpt, h("cite", {}, `${result.tafsirSource} · ${refLabel(result.focus.s, result.focus.a)}`)) : h("p", { class: "notice", text: FAIL_MESSAGE }),
+      h("h3", { class: "block-title", text: "الصحيح — الآية كما نزلت" }),
+      ...result.fixVerses.map((v) => verseBlock(v))));
+  }
+
+  if (result.match) {
+    const m = result.match;
+    const before = m.text.slice(m.ctxFrom, m.from);
+    const mid = m.text.slice(m.from, m.to);
+    const after = m.text.slice(m.to, m.ctxTo);
+    card.append(h("section", { class: "block" },
+      h("h3", { class: "block-title", text: `الموضع في تفسير ${m.name} · ${refLabel(m.s, m.a)}` }),
+      h("p", { class: "passage", dir: "rtl", lang: "ar" }, m.ctxFrom > 0 ? "… " : "", before, h("mark", {}, mid), after, m.ctxTo < m.text.length ? " …" : "")));
+  } else if (result.tafsirExcerpt && result.verdict !== "wrong") {
+    card.append(h("section", { class: "block" },
+      h("h3", { class: "block-title", text: result.verdict === "unknown" ? "ما في مصادرنا لهذه الآية" : "من التفسير" }),
+      h("blockquote", { class: "excerpt", dir: "rtl" }, result.tafsirExcerpt, h("cite", {}, `${result.tafsirSource}${result.focus ? ` · ${refLabel(result.focus.s, result.focus.a)}` : ""}`))));
+  } else if (result.tafsirFailed) {
+    card.append(h("p", { class: "notice", role: "alert", text: FAIL_MESSAGE }));
+  }
+
+  const focus = result.focus || result.verses?.[0];
+  if (focus) tafsirTabs(card, focus, { auto: false });
+
+  const actions = h("div", { class: "actions" });
+  const last = toLastVerdict(result);
+  if (last.verses.length) {
+    actions.append(
+      h("button", { type: "button", class: "btn primary", "data-act": "to-card", onclick: () => { setLastVerdict(last); api.go("card"); } }, "افتح كبطاقة"),
+      h("button", { type: "button", class: "btn", "data-act": "to-xbot", onclick: () => { setLastVerdict({ ...last, input: result.input }); api.go("xbot"); } }, "تغريدة رد")
+    );
+    if (focus) {
+      actions.append(h("button", { type: "button", class: "btn ghost", onclick: () => copyText(`${location.origin}${location.pathname}#/mizan?ref=${focus.s}:${focus.a}`) }, "نسخ الرابط"));
+    }
+  }
+  card.append(actions);
+  host.append(card);
+  card.animate?.([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(0.22,1,0.36,1)" });
+}
+export { ayahText, surahName, refRange };
