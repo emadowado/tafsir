@@ -178,6 +178,33 @@ async function run(browser, vp) {
     await hero("textarea").fill("");
     await hero('[data-act="verify"]').click();
     check("empty -> inline hint", await page.locator("#ws-mizan .result-host .notice").first().isVisible());
+    const typed = async (text) => {
+      await hero("textarea").fill(text);
+      await hero('[data-act="verify"]').click();
+      await page.waitForFunction(() => document.querySelector("#ws-mizan .result-host")?.getAttribute("aria-busy") === "false" && document.querySelector("#ws-mizan .tone-head"));
+      await settle(300);
+      return page.evaluate(() => {
+        const card = document.querySelector("#ws-mizan .result");
+        return {
+          tone: card?.dataset.tone,
+          label: card?.querySelector(".tone-head")?.textContent || "",
+          chips: card?.querySelector(".status-row")?.textContent || "",
+          struck: card?.querySelector(".claim.struck")?.textContent || "",
+          missing: card?.querySelector(".missing")?.textContent || "",
+          sub: card?.querySelector(".subtag")?.textContent || "",
+          cite: card?.querySelector(".cite-full")?.textContent || "",
+          verses: [...card.querySelectorAll(".verse blockquote")].map((n) => n.textContent).join(" | ")
+        };
+      });
+    };
+    let g = await typed("قُلْ هُوَ ٱللَّهُ ٱلصَّمَدُ\nأي الله سوف يموت");
+    check("guard merged ayah + death is RED", g.tone === "wrong" && g.chips.includes("نص الآية: محرّف") && g.chips.includes("التفسير: خاطئ") && /يموت/.test(g.struck) && g.verses.split("|").length >= 2 && /حَد/.test(g.verses) && /مَد/.test(g.verses), JSON.stringify(g));
+    g = await typed("قُلْ هُوَ ٱللَّهُ أَحَدٌ\nأي الله سوف يموت");
+    check("guard exact ayah + death is RED", g.tone === "wrong" && g.chips.includes("نص الآية: صحيح") && g.chips.includes("التفسير: خاطئ") && /يموت/.test(g.struck), JSON.stringify(g));
+    g = await typed("قُلْ هُوَ ٱللَّهُ أَحَدٌ\nأي الله واحد لا شريك له");
+    check("guard exact ayah + tawhid is GREEN", g.tone === "ok" && g.label.includes("تفسير صحيح") && g.chips.includes("نص الآية: صحيح") && g.chips.includes("التفسير: صحيح") && g.sub.includes("مختصر") && /سورة/.test(g.cite), JSON.stringify(g));
+    g = await typed("لَا تَقْرَبُوا الصَّلَاةَ");
+    check("guard truncated salah is AMBER", g.tone === "incomplete" && g.chips.includes("نص الآية: مقتطع") && g.missing.includes("الجزء الناقص"), JSON.stringify(g));
     await hero("textarea").fill(`${quran.surahs[111][0]} ${quran.surahs[111][1]}`);
     await hero('[data-act="verify"]').click();
     await page.waitForSelector("#ws-mizan .ttab");
@@ -420,6 +447,21 @@ async function run(browser, vp) {
       await carv.locator('[data-act="car-play"]').click();
     }
     check("wakeLock.request called", (await p3.evaluate(() => window.__wake)) >= 1);
+    check("reciters include the sheikhs", (await carv.locator("[data-reciter]").count()) >= 6);
+    check("tafsir selector has the six books", (await carv.locator("[data-act=car-tafsir] option").count()) >= 6);
+    check("phase indicator present", (await carv.locator(".car-phase").count()) === 1);
+    check("wake-word toggle present", (await carv.locator("[data-act=car-wake]").count()) === 1);
+    await carv.locator("[data-act=car-command-input]").fill("وديني لتفسير سورة البقرة");
+    await carv.locator("[data-act=car-command]").click();
+    await p3.waitForFunction(() => /البقرة/.test(document.querySelector('[data-view="car"] .car-ref')?.textContent || ""), null, { timeout: 15000 });
+    check("command goes to البقرة", true);
+    await carv.locator('[data-act="car-play"]').click();
+    await carv.locator("[data-act=car-command-input]").fill("غيّر الشيخ للعفاسي");
+    await carv.locator("[data-act=car-command]").click();
+    check("command switches to العفاسي", (await carv.locator('[data-reciter="alafasy"]').getAttribute("aria-checked")) === "true");
+    await carv.locator("[data-act=car-command-input]").fill("خل التفسير السعدي");
+    await carv.locator("[data-act=car-command]").click();
+    check("command switches to السعدي", (await carv.locator("[data-act=car-tafsir]").inputValue()) === "ar-tafseer-al-saddi");
     await p3.screenshot({ path: path.join(OUT, `${vp.name}-car.png`) });
     await p3.close();
     const p4 = await ctx.newPage();

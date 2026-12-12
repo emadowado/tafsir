@@ -1,11 +1,12 @@
 import { normalise, ALLOWED, CITATIONS } from "../../scripts/new-common.mjs";
+import { locate } from "./index-core.js";
 import { Q, loadQuran, findQuote, hintVerseIndex, variants, surahByName, text as ayahText, count, name as surahName } from "./data.js";
 import { getRaw, getTafsir, makeExcerpt } from "./tafsir.js";
 import { latinDigits, VERDICTS, toAr } from "./util.js";
 
 const MAX_CHARS = 5000;
 const MARKS = /[\u064B-\u065F\u0670\u06D6-\u06ED]/;
-const STOP = new Set(["قال", "تعالي", "وقال", "في", "سوره", "ايه", "الايه", "قوله", "تفسير", "سبحانه", "والله", "اعلم", "ان", "ثم", "هذه", "الايه"]);
+const STOP = new Set(["قال", "تعالي", "وقال", "في", "سوره", "ايه", "الايه", "قوله", "تفسير", "سبحانه", "والله", "اعلم", "ان", "ثم", "هذه", "الايه", "الله", "من", "علي", "الي", "عن", "اي", "يعني", "هو", "هي", "سوف", "قد", "ما", "هذا", "التي", "الذي", "ذلك", "تلك", "كان", "او", "كل"]);
 const SRC_WORDS = new Set(["السعدي", "الطبري", "البغوي", "القرطبي", "الميسر", "ابن", "كثير"]);
 const ARABIC_INDIC = "٠١٢٣٤٥٦٧٨٩";
 const isDigits = (s) => /^[\u0660-\u0669\u06F0-\u06F9]+$/.test(s);
@@ -313,6 +314,127 @@ function falseAssertion(claimNorms, corpus) {
   });
 }
 
+const CLAIM_MARK = /^(?:أي|يعني|معناها|تفسيرها|المقصود)\s+/u;
+const MEANING = [
+  ["احد", "الاحد", "واحد", "الواحد", "واحدا", "متفرد", "المتفرد", "تفر"],
+  ["شريك", "شرك", "يشارك", "يشاركه", "الشرك", "مثيل", "نظير", "كفو", "كفوا"],
+  ["ولد", "الولد", "والد", "الوالد", "يلد", "يولد"]
+];
+const DANGER = new Set(["يموت", "سيموت", "تموت", "يموتون", "يضعف", "يحتاج", "ينام", "ينامون", "يولد"]);
+const FLIP_FOCUS = new Set(["يجب", "يجوز", "حرام", "محرم", "محرمه", "يحل", "يحرمه"]);
+const NEG = new Set(["لا", "ليس", "لن", "لم", "غير"]);
+
+export function splitAyahClaim(raw) {
+  const text = String(raw || "").replace(/\r/g, "").trim();
+  if (!text) return { ayah: "", claim: "" };
+  const lines = text.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+  if (lines.length >= 2) {
+    const ayah = [];
+    const claim = [];
+    let mode = false;
+    for (const line of lines) {
+      if (!mode && CLAIM_MARK.test(line)) mode = true;
+      if (mode) claim.push(line.replace(CLAIM_MARK, ""));
+      else ayah.push(line);
+    }
+    if (ayah.length && claim.length) return { ayah: ayah.join(" "), claim: claim.join(" ") };
+  }
+  const mark = text.match(/^([\s\S]+?)\s+(?:أي|يعني|معناها|تفسيرها|المقصود)\s+([\s\S]+)$/u);
+  if (mark) return { ayah: mark[1].trim(), claim: mark[2].trim() };
+  const dash = text.match(/^([\s\S]+?)\s+[—–]\s+([\s\S]+)$/u);
+  if (dash) return { ayah: dash[1].trim(), claim: dash[2].trim() };
+  return { ayah: text, claim: "" };
+}
+
+function stemHit(a, b) {
+  if (a === b) return true;
+  if (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a))) return true;
+  return false;
+}
+
+function meaningGroup(token) {
+  const f = token.replace(/ة/g, "ه");
+  return MEANING.find((g) => g.some((x) => stemHit(f, x))) || [f];
+}
+
+function negatedAt(norms, i) {
+  return norms.slice(Math.max(0, i - 2), i).some((t) => NEG.has(t) || t === "ولا" || t === "فلا" || t.endsWith("لا"));
+}
+
+export function groundClaim(claimNorms, corpus) {
+  const norms = claimNorms.map((t) => (typeof t === "string" ? t : t.n)).filter(Boolean);
+  const corpusNorms = wordNorms(corpus).map((w) => w.n);
+  const aliens = [];
+  const flips = [];
+  const danger = [];
+  const grounded = [];
+  norms.forEach((n, i) => {
+    if (n.length < 4 || STOP.has(n) || COMMON.has(n) || NEG.has(n)) return;
+    const pol = negatedAt(norms, i) ? "neg" : "pos";
+    if (DANGER.has(n) && pol === "pos") {
+      const phrase = norms.slice(Math.max(0, i - 1), i + 1).join(" ");
+      if (!corpusNorms.join(" ").includes(phrase)) { danger.push(n); return; }
+    }
+    const group = meaningGroup(n);
+    const hits = [];
+    corpusNorms.forEach((c, k) => {
+      if (group.some((g) => stemHit(c, g))) hits.push(negatedAt(corpusNorms, k) ? "neg" : "pos");
+    });
+    if (!hits.length) { aliens.push(n); return; }
+    if ((DANGER.has(n) || FLIP_FOCUS.has(n)) && !hits.includes(pol)) flips.push(n);
+    else grounded.push(n);
+  });
+  const status = danger.length || flips.length || aliens.length ? "wrong" : (grounded.length >= 1 ? "ok" : "none");
+  return { status, aliens, flips, danger, grounded };
+}
+
+function verseSlice(L, vi) {
+  return { s: L.vS[vi], a: L.vA[vi], text: L.raw.slice(L.vStart[vi], L.vStart[vi + 1]).join(" ") };
+}
+
+export function alignQuote(rawWords, L, map) {
+  const input = rawWords.map((w) => w.n);
+  if (input.length < 3) return null;
+  const located = locate(L, map, input, null);
+  if (!located) return null;
+  const coverage = located.cover / input.length;
+  let w0 = located.i0;
+  let w1 = located.i1;
+  let g0 = located.g0;
+  let g1 = located.g1;
+  if (coverage >= 0.6) {
+    const lead = located.i0;
+    const trail = input.length - 1 - located.i1;
+    w0 = 0;
+    w1 = input.length - 1;
+    const sFirst = L.surahOfWord[g0];
+    g0 -= lead;
+    g1 += trail;
+    while (g0 < 0 || L.surahOfWord[g0] !== sFirst) g0 += 1;
+    while (g1 >= L.norm.length || L.surahOfWord[g1] !== sFirst) g1 -= 1;
+  }
+  const target = [];
+  for (let g = g0; g <= g1; g += 1) target.push({ raw: L.raw[g], norm: L.norm[g], vars: variants(L.raw[g]) });
+  const user = rawWords.slice(w0, w1 + 1);
+  const ops = wordDiff(user, target);
+  const letterError = ops.some((op) => op.t !== "eq");
+  const vi0 = L.verseOf[g0];
+  const vi1 = L.verseOf[g1];
+  const have = new Set();
+  for (let vi = vi0; vi <= vi1; vi += 1) have.add(vi);
+  if (letterError) {
+    for (const op of ops) {
+      if (op.t !== "sub" && op.t !== "del") continue;
+      for (const vi of [vi0 - 1, vi1 + 1]) {
+        if (vi < 0 || vi >= L.vS.length) continue;
+        if (L.norm.slice(L.vStart[vi], L.vStart[vi + 1]).includes(op.user.n)) have.add(vi);
+      }
+    }
+  }
+  const verses = [...have].sort((a, b) => a - b).map((vi) => verseSlice(L, vi));
+  return { ops, letterError, window: [w0, w1], g0, g1, verses, ties: located.ties || 1 };
+}
+
 function citationOf(slug, s, a) {
   const meta = CITATIONS[slug];
   if (!meta || !s) return "";
@@ -331,7 +453,8 @@ function finish(result) {
   if (result.tafsirStatus) result.tafsirChip = CHIP_TAFSIR[result.tafsirStatus];
   const red = result.ayahStatus === "distorted" || result.tafsirStatus === "wrong";
   const amber = !red && (result.ayahStatus === "truncated" || result.tafsirStatus === "incomplete");
-  const green = !red && !amber && (result.tafsirStatus === "ok" || result.ayahStatus === "ok");
+  const hasClaim = Boolean((result.claim || "").trim());
+  const green = !red && !amber && (result.tafsirStatus === "ok" || (result.ayahStatus === "ok" && !hasClaim));
   if (red) {
     result.verdict = "wrong";
     result.tone = "wrong";
@@ -383,46 +506,68 @@ export async function verify(input, opts = {}) {
   const norm = normalise(raw);
   const misc = matchMisconception(norm, cur.misc);
 
+  const parts = splitAyahClaim(raw);
+  const explicitClaim = Boolean(parts.claim);
+  const searchTokens = explicitClaim ? tokenise(parts.ayah) : tokens;
   let quote = null;
-  const located = tokens.length >= 3 ? await findQuote(tokens.map((t) => t.n), hint ? hintVerseIndex(hint.s, hint.a) : null) : null;
-  if (located) {
-    const coverage = located.cover / tokens.length;
-    let w0 = located.i0;
-    let w1 = located.i1;
-    let g0 = located.g0;
-    let g1 = located.g1;
-    if (coverage >= 0.6) {
-      const lead = located.i0;
-      const trail = tokens.length - 1 - located.i1;
-      w0 = 0;
-      w1 = tokens.length - 1;
-      const sFirst = L.surahOfWord[g0];
-      g0 = g0 - lead;
-      g1 = g1 + trail;
-      while (g0 < 0 || L.surahOfWord[g0] !== sFirst) g0 += 1;
-      while (g1 >= L.norm.length || L.surahOfWord[g1] !== sFirst) g1 -= 1;
+  const hintAt = hint ? hintVerseIndex(hint.s, hint.a) : null;
+  {
+    const located = searchTokens.length >= 3 ? await findQuote(searchTokens.map((t) => t.n), hintAt) : null;
+    if (located) {
+      const coverage = located.cover / searchTokens.length;
+      let w0 = located.i0;
+      let w1 = located.i1;
+      let g0 = located.g0;
+      let g1 = located.g1;
+      if (coverage >= 0.6) {
+        const lead = located.i0;
+        const trail = searchTokens.length - 1 - located.i1;
+        w0 = 0;
+        w1 = searchTokens.length - 1;
+        const sFirst = L.surahOfWord[g0];
+        g0 = g0 - lead;
+        g1 = g1 + trail;
+        while (g0 < 0 || L.surahOfWord[g0] !== sFirst) g0 += 1;
+        while (g1 >= L.norm.length || L.surahOfWord[g1] !== sFirst) g1 -= 1;
+      }
+      const target = [];
+      for (let g = g0; g <= g1; g += 1) target.push({ raw: L.raw[g], norm: L.norm[g], vars: variants(L.raw[g]) });
+      const user = searchTokens.slice(w0, w1 + 1);
+      const ops = wordDiff(user, target);
+      const letterError = ops.some((op) => op.t !== "eq");
+      let tashkeel = false;
+      let rasm = false;
+      for (const op of ops) {
+        if (op.t !== "eq") continue;
+        if (op.word.vars.indexOf(op.user.n) > 0) rasm = true;
+        const cleaned = op.user.raw.replace(/[^\u0621-\u065F\u0670-\u06ED]/g, "");
+        if (MARKS.test(cleaned) && cleaned.normalize("NFC") !== op.word.raw.normalize("NFC")) tashkeel = true;
+      }
+      const base = versesOfRange(L, g0, g1);
+      const stitched = letterError ? stitchFromOps(L, g0, g1, ops) : base;
+      quote = { ops, letterError, tashkeel: tashkeel && result.source === "text", rasm, window: explicitClaim ? null : [w0, w1], verses: stitched.length > base.length ? stitched : base, ties: located.ties, g0, g1, fix: stitched.length > base.length ? stitched : null };
     }
-    const target = [];
-    for (let g = g0; g <= g1; g += 1) target.push({ raw: L.raw[g], norm: L.norm[g], vars: variants(L.raw[g]) });
-    const user = tokens.slice(w0, w1 + 1);
-    const ops = wordDiff(user, target);
-    const letterError = ops.some((op) => op.t !== "eq");
-    let tashkeel = false;
-    let rasm = false;
+  }
+  function stitchFromOps(layout, g0, g1, ops) {
+    const vi0 = layout.verseOf[g0];
+    const vi1 = layout.verseOf[g1];
+    const have = new Set();
+    for (let vi = vi0; vi <= vi1; vi += 1) have.add(vi);
     for (const op of ops) {
-      if (op.t !== "eq") continue;
-      if (op.word.vars.indexOf(op.user.n) > 0) rasm = true;
-      const cleaned = op.user.raw.replace(/[^\u0621-\u065F\u0670-\u06ED]/g, "");
-      if (MARKS.test(cleaned) && cleaned.normalize("NFC") !== op.word.raw.normalize("NFC")) tashkeel = true;
+      if ((op.t !== "sub" && op.t !== "del") || !op.user) continue;
+      for (const vi of [vi0 - 1, vi1 + 1]) {
+        if (vi < 0 || vi >= layout.vS.length) continue;
+        if (layout.norm.slice(layout.vStart[vi], layout.vStart[vi + 1]).includes(op.user.n)) have.add(vi);
+      }
     }
-    quote = { ops, letterError, tashkeel: tashkeel && result.source === "text", rasm, window: [w0, w1], verses: versesOfRange(L, g0, g1), ties: located.ties, g0, g1 };
+    return [...have].sort((a, b) => a - b).map((vi) => ({ s: layout.vS[vi], a: layout.vA[vi], text: ayahText(layout.vS[vi], layout.vA[vi]) }));
   }
   result.quote = quote;
   result.hint = hint;
 
-  const claimTokens = claimFrom(tokens, quote ? quote.window : null, hint);
-  result.claim = claimTokens.length >= 3 ? tokens.length && claimTokens.map((t) => t.raw).join(" ") : "";
-  const claimNorm = claimTokens.map((t) => t.n);
+  const claimTokens = explicitClaim ? tokenise(parts.claim) : claimFrom(tokens, quote && quote.window ? quote.window : null, hint);
+  result.claim = explicitClaim ? parts.claim : (claimTokens.length >= 3 ? claimTokens.map((t) => t.raw).join(" ") : "");
+  const claimNorm = (explicitClaim ? tokenise(parts.claim) : claimTokens).map((t) => t.n);
 
   const baseVerses = quote ? quote.verses : hint ? [{ s: hint.s, a: hint.a, text: ayahText(hint.s, hint.a) }] : [];
   result.verses = baseVerses.slice(0, 6);
@@ -443,11 +588,13 @@ export async function verify(input, opts = {}) {
   if (quote && quote.letterError) {
     result.ayahStatus = "distorted";
     result.note = "في نص الآية كلمة لا تطابق المصحف";
-    await attachExcerpt(result, baseVerses[0]);
-    return finish(result);
+    if (quote.fix?.length) {
+      result.fixVerses = quote.fix;
+      result.verses = quote.fix.slice(0, 6);
+    }
   }
 
-  let missingClause = quote ? clauseAfter(L, quote.g0, quote.g1) : "";
+  let missingClause = quote && !quote.letterError ? clauseAfter(L, quote.g0, quote.g1) : "";
   if (!missingClause && misc?.kind === "truncate") {
     const covered = new Set((quote?.verses || []).map((v) => `${v.s}:${v.a}`));
     const rest = misc.refs.filter((r) => !covered.has(r));
@@ -461,9 +608,10 @@ export async function verify(input, opts = {}) {
     result.ayahStatus = "truncated";
     result.missing = `أُسقط قيدٌ يتمّ المعنى: ${missingClause}`;
     result.note = "اقتُطعت الآية قبل القيد الذي يتمّ معناها";
-  } else if (quote) result.ayahStatus = "ok";
+  } else if (quote && !quote.letterError) result.ayahStatus = "ok";
 
   let matched = null;
+  const corpora = [];
   if (claimNorm.length >= 3 && baseVerses.length && misc?.kind !== "truncate") {
     const jobs = [];
     for (const v of baseVerses.slice(0, 3)) {
@@ -473,6 +621,7 @@ export async function verify(input, opts = {}) {
     result.tafsirFailed = settled.every((s) => s.status === "rejected");
     for (const entry of settled) {
       if (entry.status !== "fulfilled" || !entry.value.t.text) continue;
+      corpora.push(entry.value.t.text);
       const judged = judgeClaim(claimNorm, entry.value.t.text);
       if (judged && (!matched || judged.ratio > matched.judged.ratio)) matched = { ...entry.value, judged };
     }
@@ -505,8 +654,27 @@ export async function verify(input, opts = {}) {
     result.note = "لم نجد هذا القول في مصادرنا، وهذا لا يعني أنه خطأ؛ راجع أهل العلم.";
   } else if (baseVerses.length && !result.tafsirExcerpt) await attachExcerpt(result, baseVerses[0]);
 
-  const corpus = `${result.tafsirExcerpt || ""} ${(result.verses || []).map((v) => v.text).join(" ")}`;
-  if (result.tafsirStatus !== "ok" && claimNorm.length >= 2 && (result.ayahStatus || result.focus) && falseAssertion(claimNorm, corpus)) {
+  const corpus = `${corpora.join("\n")}\n${result.tafsirExcerpt || ""}\n${(result.verses || []).map((v) => v.text).join(" ")}`;
+  if (baseVerses.length && result.claim && claimNorm.some((n) => n.length >= 4 && !STOP.has(n) && !NEG.has(n))) {
+    const grounding = groundClaim(claimNorm, corpus);
+    const hard = grounding.danger.length || grounding.flips.length || falseAssertion(claimNorm, corpus);
+    if (hard || (grounding.aliens.length && result.tafsirStatus !== "incomplete")) {
+      result.tafsirStatus = "wrong";
+      result.concise = false;
+      result.citation = "";
+      result.match = null;
+      result.note = "في القول ما لا أصل له في التفاسير المعتمدة لهذه الآية، أو ما يخالفها";
+      if (baseVerses[0]) await attachExcerpt(result, baseVerses[0]);
+    } else if (!result.tafsirStatus && grounding.status === "ok" && result.ayahStatus !== "distorted") {
+      result.tafsirStatus = "ok";
+      result.concise = true;
+      const slug = result.tafsirSlug || "ar-tafsir-muyassar";
+      const focus = result.focus || baseVerses[0];
+      if (focus) result.citation = citationOf(slug, focus.s, focus.a);
+      result.note = "مختصر يوافق أصل المعنى ولم يُسقط قيدًا";
+      if (!result.tafsirExcerpt && focus) await attachExcerpt(result, focus);
+    }
+  } else if (result.tafsirStatus !== "ok" && claimNorm.length >= 2 && (result.ayahStatus || result.focus) && falseAssertion(claimNorm, corpus)) {
     result.tafsirStatus = "wrong";
     result.note = "الخلاصة تخالف ما في المصدر";
     if (!result.tafsirExcerpt && baseVerses[0]) await attachExcerpt(result, baseVerses[0]);

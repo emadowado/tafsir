@@ -8,7 +8,11 @@ export const SOURCES = Object.entries(ALLOWED).map(([slug, name]) => ({ slug, na
 export const RECITERS = {
   alafasy: { name: "العفاسي", folder: "Alafasy_128kbps" },
   sudais: { name: "السديس", folder: "Abdurrahmaan_As-Sudais_192kbps" },
-  husary: { name: "الحصري", folder: "Husary_128kbps" }
+  husary: { name: "الحصري", folder: "Husary_128kbps" },
+  minshawi: { name: "المنشاوي", folder: "Minshawy_Murattal_128kbps" },
+  abdulbasit: { name: "عبدالباسط", folder: "Abdul_Basit_Murattal_192kbps" },
+  maher: { name: "المعيقلي", folder: "MaherAlMuaiqly128kbps" },
+  yasser: { name: "الدوسري", folder: "Yasser_Ad-Dussary_128kbps" }
 };
 const pad3 = (n) => String(n).padStart(3, "0");
 export const audioUrl = (reciter, s, a) => `https://everyayah.com/data/${RECITERS[reciter].folder}/${pad3(s)}${pad3(a)}.mp3`;
