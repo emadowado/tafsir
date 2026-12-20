@@ -2,7 +2,7 @@ import { ALLOWED, CITATIONS } from "../../scripts/new-common.mjs";
 import { getTafsir, makeExcerpt } from "./tafsir.js";
 import { finish } from "./engine.js";
 
-export const TAFSIR_AI_ENDPOINT = "https://oxwfnfdxkeaiadmhomwn.supabase.co/functions/v1/tafsir-ai";
+export const TAFSIR_AI_ENDPOINT = "https://vgtfydjgxmevzujhqngb.supabase.co/functions/v1/tafsir-ai";
 const TIMEOUT_MS = 9000;
 const FALLBACK = { ok: false, fallback: true };
 let aiConfigured = null;
