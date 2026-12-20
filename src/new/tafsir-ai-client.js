@@ -7,15 +7,6 @@ const TIMEOUT_MS = 9000;
 const FALLBACK = { ok: false, fallback: true };
 let aiConfigured = null;
 
-const SOURCE_LABEL = {
-  "ar-tafsir-muyassar": "التفسير الميسر",
-  "ar-tafseer-al-saddi": "تفسير السعدي",
-  "ar-tafsir-ibn-kathir": "تفسير ابن كثير",
-  "ar-tafsir-al-tabari": "تفسير الطبري",
-  "ar-tafsir-al-baghawi": "تفسير البغوي",
-  "ar-tafseer-al-qurtubi": "تفسير القرطبي"
-};
-
 const TAFSIR_STATUS = { valid: "ok", ok: "ok", incomplete: "incomplete", wrong: "wrong" };
 
 function fallback() {
@@ -93,7 +84,7 @@ export async function askCarQaWithAI({ question, ayahRef, uthmaniText, allowlist
     uthmaniText,
     allowlistedTafsirs
   });
-  if (data.ok && data.result && data.result.spokenAnswer) {
+  if (data.ok && data.result && data.result.spokenAnswer && !/لا توجد تفاسير معتمدة|allowlistedTafsirs|لم يتم إرفاق/.test(String(data.result.spokenAnswer))) {
     return {
       ok: true,
       ai: true,
@@ -114,7 +105,8 @@ export async function collectAllowlistedTafsirs(verses) {
       const t = await getTafsir(slug, verse.s, verse.a);
       if (!t.text) return null;
       return {
-        source: SOURCE_LABEL[slug] || ALLOWED[slug],
+        slug,
+        name: ALLOWED[slug],
         scholar: CITATIONS[slug]?.scholar || "",
         text: makeExcerpt(t.text, 1200).text
       };
@@ -185,7 +177,7 @@ export async function enhanceWithAi(result) {
       ayahStatus: mapAyahStatus(result.ayahStatus),
       allowlistedTafsirs
     });
-    if (!ai.ok) {
+    if (!ai.ok || /allowlistedTafsirs|لم يتم إرفاق/.test(String(ai.result?.explanation || ""))) {
       result.ai = false;
       result.aiBadge = "تحقق محلي";
       return result;
