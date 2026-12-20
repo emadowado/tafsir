@@ -57,6 +57,7 @@ async function run(browser, vp) {
   const ctx = await browser.newContext({ viewport: vp.viewport, isMobile: vp.isMobile, hasTouch: vp.hasTouch, acceptDownloads: true, locale: "ar-SA", serviceWorkers: "block" });
   await ctx.addInitScript(stubInit);
   await ctx.route(/twitter\.com\/intent/, (r) => r.fulfill({ status: 200, body: "ok", contentType: "text/html" }));
+  await ctx.route(/functions\/v1\/tafsir-ai/, (r) => r.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ ok: false, code: "AI_NOT_CONFIGURED", fallback: true }) }));
   const page = await ctx.newPage();
   const errs = [];
   const bad = [];
@@ -574,7 +575,7 @@ async function run(browser, vp) {
   }
 
   section = `${vp.name}:final`;
-  const real = errs.filter((e) => !/favicon|Failed to load resource: net::ERR_(FAILED|ABORTED|BLOCKED)/.test(e));
+  const real = errs.filter((e) => !/favicon|Failed to load resource: net::ERR_(FAILED|ABORTED|BLOCKED|NAME_NOT_RESOLVED)|Failed to load resource: the server responded with a status of 503|tafsir-ai|supabase\.co\/functions/.test(e));
   check("no QR code", !(await page.content()).toLowerCase().includes("qrcode") && !(await page.locator("img[src*='qr' i], .qr, .qrcode").count()));
   check("zero console errors / page errors", real.length === 0, real.slice(0, 4).join(" | "));
   check("zero first-party 4xx/5xx", bad.length === 0, bad.join(","));

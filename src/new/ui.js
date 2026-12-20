@@ -93,6 +93,7 @@ export function renderResult(host, result, api) {
   if (chips.length) card.append(h("div", { class: "status-row", "aria-label": "حالة النص والتفسير" }, ...chips.map(statusChip)));
   if (result.concise) card.append(h("p", { class: "subtag", text: "مختصر وموافق للتفسير" }));
   if (result.note) card.append(h("p", { class: "result-note", text: result.note }));
+  if (result.aiBadge) card.append(h("p", { class: "ai-badge", "data-ai": result.ai ? "1" : "0", text: result.aiBadge }));
   if (result.trimmed) card.append(h("p", { class: "caption", text: "تم اقتصاص النص عند ٥٠٠٠ حرف." }));
   if (result.missing) card.append(h("p", { class: "missing", role: "note" }, h("b", {}, "الجزء الناقص: "), result.missing.replace(/^أُسقط قيدٌ يتمّ المعنى:\s*/, "")));
 

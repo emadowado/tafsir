@@ -3,6 +3,7 @@ import { verify, toLastVerdict } from "./engine.js";
 import { loadQuran, refLabel } from "./data.js";
 import { renderCard } from "./cards.js";
 import { renderResult } from "./ui.js";
+import { enhanceWithAi } from "./tafsir-ai-client.js";
 
 export function replyText(r) {
   const cut = (s, n) => (s.length > n ? `${s.slice(0, s.lastIndexOf(" ", n) > 10 ? s.lastIndexOf(" ", n) : n)} …` : s);
@@ -56,8 +57,9 @@ export function mount(root, api) {
     await loadQuran();
     const text = tweet.value;
     if (!text.trim()) { stage.replaceChildren(h("p", { class: "notice", text: "ألصق نص التغريدة أولًا." })); return; }
-    stage.replaceChildren(h("p", { class: "caption", text: "جارٍ التحقق…" }));
-    const result = await verify(text, { source: "text" });
+    stage.replaceChildren(h("p", { class: "caption", text: "جاري التحقق…" }));
+    const local = await verify(text, { source: "text" });
+    const result = await enhanceWithAi(local);
     const reply = replyText(result);
     const last = toLastVerdict(result);
     if (last.verses.length) setLastVerdict({ ...last, input: text });

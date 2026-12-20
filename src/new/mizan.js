@@ -5,11 +5,12 @@ import { getRaw } from "./tafsir.js";
 import { sentencesOf, normalise } from "../../scripts/new-common.mjs";
 import { renderResult } from "./ui.js";
 import { ocrImage } from "./ocr.js";
+import { enhanceWithAi } from "./tafsir-ai-client.js";
 
 export function mount(root, api) {
   const modes = h("div", { class: "seg", "data-role": "modes" });
   const area = h("textarea", { class: "input big", rows: 5, dir: "rtl", lang: "ar", placeholder: "الصق آية أو تفسيرًا تريد التحقّق منه…", "aria-label": "النص المراد التحقق منه", maxlength: 6000 });
-  const hint = h("p", { class: "caption", text: "يعمل التحقق في متصفحك على المصحف الموثّق. لا يُرسَل نصّك إلى أي خادم." });
+  const hint = h("p", { class: "caption", text: "يُطابق نص الآية أولًا مع المصحف الموثّق، ثم يُراجع الادّعاء على التفاسير الستة المعتمدة." });
   const chips = h("div", { class: "chips", "aria-label": "أمثلة جاهزة" });
   const run = h("button", { type: "button", class: "btn primary", "data-act": "verify" }, "تحقّق");
   const out = h("div", { class: "result-host", "aria-live": "polite" });
@@ -47,9 +48,13 @@ export function mount(root, api) {
   async function go() {
     run.disabled = true;
     out.setAttribute("aria-busy", "true");
-    out.replaceChildren(h("p", { class: "caption", text: "جارٍ التحقق…" }));
+    out.replaceChildren(h("p", { class: "caption", text: "جاري التحقق…" }));
     try {
-      const result = await verify(area.value, { source });
+      const local = await verify(area.value, { source });
+      if (!local.empty && String(local.claim || "").trim()) {
+        out.replaceChildren(h("p", { class: "caption ai-wait", text: "جاري التحقق…" }));
+      }
+      const result = await enhanceWithAi(local);
       renderResult(out, result, api);
       if (result.verdict && !result.empty) {
         const { toLastVerdict } = await import("./engine.js");

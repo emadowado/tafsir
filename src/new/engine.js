@@ -441,7 +441,7 @@ function citationOf(slug, s, a) {
   return `${meta.book} · ${meta.scholar} · سورة ${surahName(s)} · ${toAr(a)}`;
 }
 
-function finish(result) {
+export function finish(result) {
   if (result.tafsirStatus !== "ok") result.concise = false;
   if (result.tafsirStatus !== "ok") result.citation = "";
   if (result.ayahStatus === "distorted" && result.tafsirStatus !== "wrong") {

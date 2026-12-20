@@ -5,6 +5,7 @@ import { sentencesOf, normalise } from "../../scripts/new-common.mjs";
 import { parseCarCommand } from "./car-voice.js";
 import { loadCurated } from "./engine.js";
 import { searchTopics } from "./dalil.js";
+import { askCarQaWithAI, collectAllowlistedTafsirs } from "./tafsir-ai-client.js";
 
 export function shortTafsir(text) {
   const clean = text.replace(/\s+/g, " ").trim();
@@ -336,7 +337,7 @@ export function mount(root, api) {
       if (resume) start();
       return;
     }
-    if (cmd.type === "dalil" || cmd.type === "none") {
+    if (cmd.type === "dalil") {
       const q = cmd.q || text;
       try {
         const cur = await loadCurated();
@@ -357,7 +358,37 @@ export function mount(root, api) {
           return;
         }
       } catch {}
-      if (cmd.type === "dalil") showText(replyEl, "ما وجدت استدلالًا معتمدًا لهذا الطلب.");
+      showText(replyEl, "ما وجدت استدلالًا معتمدًا لهذا الطلب.");
+      return;
+    }
+    if (cmd.type === "none") {
+      const question = String(text || "").trim();
+      if (!question) return;
+      showText(replyEl, "جاري التحقق…");
+      try {
+        await loadQuran();
+        const uthmaniText = ayahText(S.s, S.idx);
+        const allowlistedTafsirs = await collectAllowlistedTafsirs([{ s: S.s, a: S.idx, text: uthmaniText }]);
+        const ai = await askCarQaWithAI({
+          question,
+          ayahRef: `${S.s}:${S.idx}`,
+          uthmaniText,
+          allowlistedTafsirs
+        });
+        if (ai.ok && ai.result.spokenAnswer) {
+          const spoken = ai.result.citedSource ? `${ai.result.spokenAnswer} المصدر: ${ai.result.citedSource}` : ai.result.spokenAnswer;
+          showText(replyEl, spoken);
+          await speak(spoken, S.token);
+          return;
+        }
+        const t = await getTafsir(S.tafsir, S.s, S.idx);
+        const short = t.text ? shortTafsir(t.text) : "";
+        const fallback = short || `تعذّر الجواب الآن. ${refLabel(S.s, S.idx)}`;
+        showText(replyEl, fallback);
+        if (short) await speak(short, S.token);
+      } catch {
+        say("تعذّر جلب التفسير الآن — حاول لاحقًا");
+      }
     }
   }
   let recog = null;
