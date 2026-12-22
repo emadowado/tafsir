@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { build } from "esbuild";
-import { ALLOWED } from "./new-common.mjs";
 
 const ROOT = process.cwd();
 const SITE = "https://emadowado.github.io/tafsir/";
@@ -22,7 +21,6 @@ const PILLS = [["mizan", "الميزان"], ["shazam", "مَن القارئ؟"],
 const arrow = '<svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function html() {
-  const names = Object.values(ALLOWED);
   return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -94,7 +92,6 @@ function html() {
       <div class="wrap">
         <h2 id="method-title" class="h2 reveal">كيف نضمن الدقة</h2>
         <p class="lead reveal">نص الآية من مصحف موثّق (٦٬٢٣٦ آية). والتفسير نقلٌ حرفي من ستة تفاسير معتمدة فقط، ولا نولّد تفسيرًا ولا نُصدر فتوى.</p>
-        <ul class="sources reveal" aria-label="مصادر التفسير">${names.map((n) => `<li>${n}</li>`).join("")}</ul>
       </div>
     </section>
   </div>
@@ -112,7 +109,6 @@ function html() {
 <footer class="foot">
   <div class="wrap">
     <p>هذه الأدوات للفهم والتحقّق وليست فتوى.</p>
-    <p class="caption">مصادر البيانات: نص المصحف (api.alquran.cloud، نسخة موثّقة بالبصمة) · التفسير (cdn.jsdelivr.net، مستودع spa5k/tafsir_api — ستة تفاسير معتمدة فقط) · التلاوة (everyayah.com). لا مفاتيح ولا تتبّع في هذه الصفحة.</p>
   </div>
 </footer>
 <script type="module" src="${BASE}/assets/new.js"></script>
