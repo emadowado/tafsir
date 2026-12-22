@@ -144,6 +144,24 @@ export function mount(root, api) {
   }
   const refresh = () => render();
   state.listeners.add(() => { if (cfg.mode === "last") render(); });
-  return { show() { if (cfg.mode === "last" && !state.lastVerdict) { cfg.mode = "manual"; } render(); }, refresh, setManual(s, a) { cfg.mode = "manual"; cfg.s = s; cfg.a = a; } , render };
+  return {
+    show() { if (cfg.mode === "last" && !state.lastVerdict) { cfg.mode = "manual"; } render(); },
+    refresh,
+    setManual(s, a) { cfg.mode = "manual"; cfg.s = s; cfg.a = a; },
+    async openRef(ref) {
+      await loadQuran();
+      const [s, a] = String(ref || "").split(":").map(Number);
+      if (!s || !a || s > 114 || a > count(s)) return;
+      if (!sSel.options.length) sSel.append(...Q.names.map((n, i) => h("option", { value: i + 1 }, `${i + 1}. ${n}`)));
+      cfg.mode = "manual";
+      cfg.s = s;
+      cfg.a = a;
+      cfg.start = 0;
+      sSel.value = String(s);
+      fillAyahs();
+      render();
+    },
+    render
+  };
 }
 export { BANNER };

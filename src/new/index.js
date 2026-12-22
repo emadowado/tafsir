@@ -4,11 +4,12 @@ import { mount as mountDalil } from "./dalil.js";
 
 const VIEWS = {
   mizan: { n: 1, title: "الميزان", sub: "تحقّق من آية أو تفسير قبل أن تنقله." },
-  card: { n: 2, title: "بطاقة المشاركة", sub: "حوّل النتيجة إلى صورة جاهزة للنشر." },
-  xbot: { n: 3, title: "بوت إكس", sub: "معاينة الرد الذي سيظهر تحت التغريدة." },
-  dalil: { n: 4, title: "الاستدلال الصحيح", sub: "آيات وتفاسير معتمدة، بلا تخمين." },
-  car: { n: 5, title: "وضع السيارة", sub: "تلاوة ثم تفسير مسموع، بلا لمس." },
-  quiz: { n: 6, title: "مسابقة الورد", sub: "خمسة أسئلة من نص المصحف وتفسيره." }
+  shazam: { n: 2, title: "شازام القرآن", sub: "استمع للتلاوة، ونعرض الآية من المصحف الموثّق." },
+  card: { n: 3, title: "بطاقة المشاركة", sub: "حوّل النتيجة إلى صورة جاهزة للنشر." },
+  xbot: { n: 4, title: "بوت إكس", sub: "معاينة الرد الذي سيظهر تحت التغريدة." },
+  dalil: { n: 5, title: "الاستدلال الصحيح", sub: "آيات وتفاسير معتمدة، بلا تخمين." },
+  car: { n: 6, title: "وضع السيارة", sub: "تلاوة ثم تفسير مسموع، بلا لمس." },
+  quiz: { n: 7, title: "مسابقة الورد", sub: "خمسة أسئلة من نص المصحف وتفسيره." }
 };
 const LOADERS = {
   card: () => import("./cardview.js"),
@@ -16,7 +17,8 @@ const LOADERS = {
   car: () => import("./car.js"),
   quiz: () => import("./quiz.js"),
   mizan: () => import("./mizan.js"),
-  dalil: () => import("./dalil.js")
+  dalil: () => import("./dalil.js"),
+  shazam: () => import("./shazam.js")
 };
 
 const root = document.documentElement;
@@ -30,8 +32,9 @@ const containers = new Map();
 let current = "home";
 let flagship = "mizan";
 
-export function go(route) {
-  const next = route === "home" ? "#/" : `#/${route}`;
+export function go(route, extra) {
+  let next = route === "home" ? "#/" : `#/${route}`;
+  if (extra?.ref) next += `?ref=${extra.ref}`;
   if (location.hash === next) route$();
   else location.hash = next;
 }
@@ -103,7 +106,7 @@ async function route$() {
   const { route, params } = parse();
   const prev = current;
   if (route === prev && !(route !== "home" && !containers.get(route)?.isConnected)) {
-    if (route === "mizan" && params.get("ref")) (await ensure("mizan")).openRef?.(params.get("ref"));
+    if ((route === "mizan" || route === "card") && params.get("ref")) (await ensure(route)).openRef?.(params.get("ref"));
     return;
   }
   const forward = route !== "home";
@@ -131,6 +134,7 @@ async function route$() {
     scrollTo(0, 0);
   };
   if (prev === "car" && route !== "car") instances.get("car")?.leave?.();
+  if (prev === "shazam" && route !== "shazam") instances.get("shazam")?.leave?.();
   root.dataset.nav = forward ? "forward" : "back";
   if (route !== "home") { const tile = $(`.tile[data-route="${route}"] .tile-title`); if (tile && prev === "home") { tile.style.viewTransitionName = "feat-title"; tileNamed = tile; titleEl.style.viewTransitionName = ""; } }
   if (route === "home" && prev !== "home") { const tile = $(`.tile[data-route="${prev}"] .tile-title`); if (tile) { /* back morph target */ } }
@@ -143,7 +147,7 @@ async function route$() {
   }
   if (route !== "home") {
     inst.show?.();
-    if (route === "mizan" && params.get("ref")) inst.openRef?.(params.get("ref"));
+    if ((route === "mizan" || route === "card") && params.get("ref")) inst.openRef?.(params.get("ref"));
     titleEl.focus({ preventScroll: true });
   }
 }

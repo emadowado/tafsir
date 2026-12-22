@@ -76,6 +76,34 @@ export async function verifyWithAI({ userInput, claimText, ayahRef, uthmaniText,
   return fallback();
 }
 
+export async function identifyShazam({ audioBase64, mimeType, transcript } = {}) {
+  const body = { mode: "shazam" };
+  if (audioBase64) {
+    body.audioBase64 = audioBase64;
+    body.mimeType = mimeType || "audio/webm";
+  }
+  if (transcript) body.transcript = String(transcript).trim();
+  if (!body.audioBase64 && !body.transcript) return fallback();
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const res = await fetch(TAFSIR_AI_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: ctl.signal
+    });
+    if (res.status === 503 || res.status === 429 || res.status === 502 || !res.ok) return fallback();
+    const data = await res.json();
+    if (data && data.ok && data.result) return data;
+    return fallback();
+  } catch {
+    return fallback();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function askCarQaWithAI({ question, ayahRef, uthmaniText, allowlistedTafsirs }) {
   const data = await postAi({
     mode: "car_qa",
