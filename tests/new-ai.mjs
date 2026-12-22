@@ -44,6 +44,27 @@ const stubInit = () => {
   CanvasRenderingContext2D.prototype.fillText = function (t, ...r) { window.__fill.push(String(t)); return orig.call(this, t, ...r); };
 };
 
+function wav() {
+  const rate = 8000, n = 2400;
+  const buf = Buffer.alloc(44 + n * 2);
+  buf.write("RIFF", 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write("WAVEfmt ", 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22);
+  buf.writeUInt32LE(rate, 24); buf.writeUInt32LE(rate * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34); buf.write("data", 36); buf.writeUInt32LE(n * 2, 40);
+  return buf;
+}
+
+function shazamResult(reciter) {
+  return {
+    matched: true,
+    surah: 50,
+    ayah: 16,
+    endAyah: 16,
+    confidence: "high",
+    heardWords: "ونحن أقرب إليه من حبل الوريد",
+    alternatives: [],
+    reciter
+  };
+}
+
 const carInit = () => {
   window.__ev = [];
   window.__spoken = [];
@@ -97,6 +118,12 @@ async function run(browser, vp) {
         status: 200,
         body: { ok: true, ai: true, result: { spokenAnswer: "الصمد هو السيد الذي يُقصد في الحوائج.", citedSource: "التفسير الميسر" } }
       });
+    }
+    if (payload.mode === "shazam") {
+      const reciter = payload.audioBase64
+        ? { name: "الشيخ مشاري راشد العفاسي", confidence: "high", alternatives: [] }
+        : { name: null, confidence: "unknown", alternatives: [] };
+      return aiFulfill(route, { status: 200, body: { ok: true, ai: true, result: shazamResult(reciter) } });
     }
     const claim = String(payload.claimText || payload.userInput || "");
     let result = {
@@ -225,6 +252,67 @@ async function run(browser, vp) {
   const spokenAi = await carPage.evaluate(() => window.__spoken.join(" | "));
   check("AI 200 car QA speaks cited answer", /الصمد هو السيد/.test(spokenAi) && /الميسر/.test(spokenAi), spokenAi.slice(0, 120));
   await carPage.close();
+
+  section = `${vp.name}:ai-shazam-reciter`;
+  const readReciter = async () => page.evaluate(() => {
+    const box = document.querySelector('[data-view="shazam"] .shazam-reciter');
+    return {
+      kind: box?.dataset.reciter || "",
+      name: box?.dataset.reciterName || "",
+      text: box?.innerText || "",
+      verse: document.querySelector('[data-view="shazam"] .shazam-card .verse blockquote')?.textContent || ""
+    };
+  });
+  await go("#/shazam");
+  await page.waitForSelector('[data-view="shazam"] .shazam-orb');
+  check("shazam route keeps working with new name", (await page.locator("#view-title").innerText()).includes("مَن القارئ؟") && (await page.title()).includes("مَن القارئ؟"));
+  await page.locator('[data-view="shazam"] input[type=file]').setInputFiles({ name: "clip.wav", mimeType: "audio/wav", buffer: wav() });
+  await page.waitForSelector('[data-view="shazam"] .shazam-card .verse blockquote', { timeout: 20000 });
+  let rec = await readReciter();
+  check("AI shazam high reciter badge", rec.kind === "high" && rec.text.includes("بصوت: الشيخ مشاري راشد العفاسي") && rec.verse.length > 10, JSON.stringify(rec));
+  await page.screenshot({ path: path.join(OUT, `${vp.name}-shazam-reciter-high.png`) });
+
+  await mockAi((route) => {
+    let payload = {};
+    try { payload = route.request().postDataJSON() || {}; } catch {}
+    if (payload.mode === "shazam") {
+      return aiFulfill(route, {
+        status: 200,
+        body: { ok: true, ai: true, result: shazamResult({ name: "الشيخ مشاري راشد العفاسي", confidence: "medium", alternatives: ["الشيخ ماهر المعيقلي"] }) }
+      });
+    }
+    return aiFulfill(route, { status: 200, body: { ok: true, result: { verdict: "valid" } } });
+  });
+  await go("#/shazam");
+  await page.locator('[data-view="shazam"] input[type=file]').setInputFiles({ name: "clip.wav", mimeType: "audio/wav", buffer: wav() });
+  await page.waitForSelector('[data-view="shazam"] .shazam-card .verse blockquote', { timeout: 20000 });
+  rec = await readReciter();
+  check("AI shazam medium reciter is honest", rec.kind === "likely" && rec.text.includes("يُحتمل بصوت: الشيخ مشاري راشد العفاسي") && rec.text.includes("أو: الشيخ ماهر المعيقلي"), JSON.stringify(rec));
+  await page.screenshot({ path: path.join(OUT, `${vp.name}-shazam-reciter-medium.png`) });
+
+  await mockAi((route) => {
+    let payload = {};
+    try { payload = route.request().postDataJSON() || {}; } catch {}
+    if (payload.mode === "shazam") {
+      return aiFulfill(route, {
+        status: 200,
+        body: { ok: true, ai: true, result: shazamResult({ name: null, confidence: "unknown", alternatives: [] }) }
+      });
+    }
+    return aiFulfill(route, { status: 200, body: { ok: true, result: { verdict: "valid" } } });
+  });
+  await go("#/shazam");
+  await page.locator('[data-view="shazam"] input[type=file]').setInputFiles({ name: "clip.wav", mimeType: "audio/wav", buffer: wav() });
+  await page.waitForSelector('[data-view="shazam"] .shazam-card .verse blockquote', { timeout: 20000 });
+  rec = await readReciter();
+  check("AI shazam unknown audio reciter stays unnamed", rec.kind === "unknown" && rec.text.includes("القارئ: غير محدد بدقة من هذا المقطع") && !/العفاسي|المعيقلي/.test(rec.text), JSON.stringify(rec));
+  await page.screenshot({ path: path.join(OUT, `${vp.name}-shazam-reciter-unknown.png`) });
+
+  await page.locator('[data-view="shazam"] .shazam-heard').fill("ونحن أقرب إليه من حبل الوريد");
+  await page.locator('[data-view="shazam"] [data-act="heard"]').click();
+  await page.waitForSelector('[data-view="shazam"] .shazam-card .verse blockquote', { timeout: 20000 });
+  rec = await readReciter();
+  check("AI shazam text fallback omits reciter note", rec.kind === "" && rec.text === "", JSON.stringify(rec));
 
   section = `${vp.name}:ai-503`;
   await mockAi((route) => aiFulfill(route, { status: 503, body: { ok: false, code: "AI_NOT_CONFIGURED", fallback: true } }));

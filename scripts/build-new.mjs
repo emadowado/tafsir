@@ -18,7 +18,7 @@ const FONTS = [
   ["@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-500-normal.woff2", "ibm-plex-sans-arabic-latin-500-normal.woff2"]
 ];
 
-const PILLS = [["mizan", "الميزان"], ["shazam", "شازام القرآن"], ["card", "بطاقة المشاركة"], ["xbot", "بوت إكس"], ["dalil", "الاستدلال الصحيح"], ["car", "وضع السيارة"], ["quiz", "مسابقة الورد"]];
+const PILLS = [["mizan", "الميزان"], ["shazam", "مَن القارئ؟"], ["card", "بطاقة المشاركة"], ["xbot", "بوت إكس"], ["dalil", "الاستدلال الصحيح"], ["car", "وضع السيارة"], ["quiz", "مسابقة الورد"]];
 const arrow = '<svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function html() {
@@ -74,7 +74,7 @@ function html() {
         </div>
         <a class="quick-shazam reveal" data-route="shazam" href="#/shazam">
           <span class="quick-orb" aria-hidden="true"></span>
-          <span class="quick-copy"><strong>شازام القرآن</strong><span class="caption">اضغط للاستماع للتلاوة، ثم نعرض الآية من المصحف الموثّق.</span></span>
+          <span class="quick-copy"><strong>مَن القارئ؟</strong><span class="caption">سمّعني التلاوة… أطلع لك السورة والآية وتفسيرها ومين القارئ.</span></span>
         </a>
       </div>
     </section>
@@ -82,7 +82,7 @@ function html() {
       <div class="wrap">
         <h2 id="bento-title" class="h2 reveal">أدوات تكمّل الميزان</h2>
         <div class="bento">
-          <a class="tile t-shazam reveal" data-route="shazam" href="#/shazam"><span class="tile-n">٢</span><h3 class="tile-title">شازام القرآن</h3><p class="tile-sub">استمع للتلاوة أو ارفع مقطعًا، ونعرض الآية والتفسير المعتمد بلا توليد.</p><div class="mini shazam-mini" aria-hidden="true"><span class="quick-orb"></span></div>${arrow}</a>
+          <a class="tile t-shazam reveal" data-route="shazam" href="#/shazam"><span class="tile-n">٢</span><h3 class="tile-title">مَن القارئ؟</h3><p class="tile-sub">استمع للتلاوة أو ارفع مقطعًا، ونعرض الآية والتفسير ومين القارئ بلا توليد.</p><div class="mini shazam-mini" aria-hidden="true"><span class="quick-orb"></span></div>${arrow}</a>
           <a class="tile t-card reveal" data-route="card" href="#/card"><span class="tile-n">٣</span><h3 class="tile-title">بطاقة المشاركة الجاهزة</h3><p class="tile-sub">صورة PNG أنيقة بنص المصحف والتفسير، بمقاسات إكس والستوري والواتساب.</p><div class="mini mini-canvas" id="mini-card" aria-hidden="true"></div>${arrow}</a>
           <a class="tile t-x reveal" data-route="xbot" href="#/xbot"><span class="tile-n">٤</span><h3 class="tile-title">بوت إكس</h3><p class="tile-sub">معاينة الرد على التغريدة، ونصّه، ورابط النشر.</p><div class="mini" id="mini-tweet" aria-hidden="true"></div>${arrow}</a>
           <a class="tile t-car reveal" data-route="car" href="#/car"><span class="tile-n">٦</span><h3 class="tile-title">وضع السيارة</h3><p class="tile-sub">تلاوة بصوت قارئ ثم تفسير مسموع، بأزرار كبيرة.</p><div class="mini play" aria-hidden="true"><svg viewBox="0 0 64 64" width="72" height="72"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="2"/><path d="M26 20l18 12-18 12z" fill="currentColor"/></svg></div>${arrow}</a>

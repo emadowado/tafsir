@@ -112,6 +112,63 @@ function validRange(s, a, end) {
   return last >= a && last <= count(s);
 }
 
+const RECITER_CONF = new Set(["high", "medium", "low", "unknown"]);
+
+export function parseReciter(raw) {
+  if (!raw || typeof raw !== "object") return { name: null, confidence: "unknown", alternatives: [] };
+  const name = typeof raw.name === "string" ? raw.name.trim().slice(0, 80) : "";
+  const alternatives = Array.isArray(raw.alternatives)
+    ? raw.alternatives.map((item) => (typeof item === "string" ? item.trim().slice(0, 80) : "")).filter(Boolean).filter((item, i, all) => item !== name && all.indexOf(item) === i).slice(0, 4)
+    : [];
+  if (!name) return { name: null, confidence: "unknown", alternatives: [] };
+  const confidence = RECITER_CONF.has(raw.confidence) ? raw.confidence : "medium";
+  return { name, confidence: confidence === "unknown" ? "medium" : confidence, alternatives };
+}
+
+export function reciterPresentation(reciter, fromAudio) {
+  const parsed = parseReciter(reciter);
+  if (parsed.name && parsed.confidence === "high") {
+    return { kind: "high", label: `بصوت: ${parsed.name}`, alternatives: [] };
+  }
+  if (parsed.name) {
+    return { kind: "likely", label: `يُحتمل بصوت: ${parsed.name}`, alternatives: parsed.alternatives };
+  }
+  if (fromAudio) return { kind: "unknown", label: "القارئ: غير محدد بدقة من هذا المقطع", alternatives: [] };
+  return { kind: "none", label: "", alternatives: [] };
+}
+
+function reciterIcon() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "shazam-reciter-icon");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "16");
+  svg.setAttribute("height", "16");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = '<path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 1 1-6 0v-5a3 3 0 0 1 3-3Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5M9 20.5h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
+  return svg;
+}
+
+function reciterBadge(result) {
+  const view = reciterPresentation(result?.reciter, Boolean(result?.fromAudio));
+  if (view.kind === "none") return null;
+  const wrap = h("div", {
+    class: "shazam-reciter",
+    "data-reciter": view.kind,
+    "data-reciter-name": result?.reciter?.name || ""
+  });
+  if (view.kind === "unknown") {
+    wrap.append(h("p", { class: "shazam-reciter-unknown", text: view.label }));
+    return wrap;
+  }
+  wrap.append(h("p", { class: `shazam-reciter-pill${view.kind === "likely" ? " is-likely" : ""}` }, reciterIcon(), h("span", { class: "shazam-reciter-name", text: view.label })));
+  if (view.alternatives.length) {
+    const alts = h("div", { class: "shazam-reciter-alts", "aria-label": "قرّاء محتملون آخرون" });
+    for (const alt of view.alternatives) alts.append(h("span", { class: "shazam-reciter-alt", text: `أو: ${alt}` }));
+    wrap.append(alts);
+  }
+  return wrap;
+}
+
 function versesFor(s, a, end) {
   const last = end && end >= a ? end : a;
   const verses = [];
@@ -395,6 +452,7 @@ export function mount(root, api) {
     if (my !== S.token) return;
     const remote = await identifyShazam(payload);
     if (my !== S.token) return;
+    const fromAudio = Boolean(payload.audioBase64);
     let result = remote?.ok ? remote.result : null;
     if (result?.matched && validRange(Number(result.surah), Number(result.ayah), Number(result.endAyah || result.ayah))) {
       result = {
@@ -403,10 +461,16 @@ export function mount(root, api) {
         ayah: Number(result.ayah),
         endAyah: Number(result.endAyah || result.ayah),
         confidence: result.confidence || "medium",
-        alternatives: Array.isArray(result.alternatives) ? result.alternatives : []
+        alternatives: Array.isArray(result.alternatives) ? result.alternatives : [],
+        reciter: parseReciter(result.reciter),
+        fromAudio
       };
     } else if (payload.transcript) {
       result = matchHeardLocal(Q.layout, payload.transcript);
+      if (result?.matched) {
+        result.reciter = parseReciter(null);
+        result.fromAudio = fromAudio;
+      }
     } else if (result && result.matched === false) {
       result = { matched: false, reason: result.reason || "لم نتعرّف على التلاوة." };
     } else {
@@ -498,6 +562,8 @@ export function mount(root, api) {
     const card = h("article", { class: "result shazam-card", "data-surah": String(s), "data-ayah": String(a), "data-end": String(end) });
     if (end !== a) card.append(h("p", { class: "chip ref" }, refRange(s, a, end)));
     card.append(...verses.map((v) => verseBlock(v, { label: verses.length > 1 ? `آية ${toAr(v.a)}` : null })));
+    const reciter = reciterBadge(result);
+    if (reciter) card.append(reciter);
     const alts = (result.alternatives || [])
       .map((alt) => ({ surah: Number(alt.surah), ayah: Number(alt.ayah), endAyah: Number(alt.endAyah || alt.ayah) }))
       .filter((alt) => validRange(alt.surah, alt.ayah, alt.endAyah) && !(alt.surah === s && alt.ayah === a));
@@ -512,7 +578,7 @@ export function mount(root, api) {
           type: "button",
           class: "chip btn-chip",
           "data-act": "alt",
-          onclick: () => renderMatch({ matched: true, surah: alt.surah, ayah: alt.ayah, endAyah: alt.endAyah, confidence: "high", alternatives: [] })
+          onclick: () => renderMatch({ ...result, matched: true, surah: alt.surah, ayah: alt.ayah, endAyah: alt.endAyah, confidence: "high", alternatives: [] })
         }, `هل تقصد: سورة ${surahName(alt.surah)}: آية ${toAr(alt.ayah)}؟`));
       }
       if (chips.childNodes.length) card.append(chips);
