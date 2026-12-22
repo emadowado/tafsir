@@ -4,7 +4,7 @@ import { buildLayout, buildTrigrams } from "../src/new/index-core.js";
 import { normalise } from "../scripts/new-common.mjs";
 import { splitAyahClaim, alignQuote, groundClaim } from "../src/new/engine.js";
 import { parseCarCommand } from "../src/new/car-voice.js";
-import { matchHeardLocal } from "../src/new/shazam.js";
+import { matchHeardLocal, parseReciter, reciterPresentation } from "../src/new/shazam.js";
 
 const quran = JSON.parse(fs.readFileSync("content/quran-uthmani.json", "utf8"));
 const L = buildLayout(quran.surahs);
@@ -68,5 +68,14 @@ assert.equal(two.surah, 50);
 assert.equal(two.ayah, 16);
 const short = matchHeardLocal(L, "الوريد");
 assert.equal(short.matched, false);
+
+assert.deepEqual(parseReciter(null), { name: null, confidence: "unknown", alternatives: [] });
+assert.equal(parseReciter({ name: "  الشيخ مشاري راشد العفاسي  ", confidence: "high", alternatives: ["الشيخ ماهر المعيقلي", "الشيخ مشاري راشد العفاسي"] }).name, "الشيخ مشاري راشد العفاسي");
+assert.deepEqual(parseReciter({ name: "  الشيخ مشاري راشد العفاسي  ", confidence: "high", alternatives: ["الشيخ ماهر المعيقلي", "الشيخ مشاري راشد العفاسي"] }).alternatives, ["الشيخ ماهر المعيقلي"]);
+assert.equal(reciterPresentation({ name: "الشيخ مشاري راشد العفاسي", confidence: "high" }, true).label, "بصوت: الشيخ مشاري راشد العفاسي");
+assert.equal(reciterPresentation({ name: "الشيخ مشاري راشد العفاسي", confidence: "medium", alternatives: ["الشيخ ماهر المعيقلي"] }, true).label, "يُحتمل بصوت: الشيخ مشاري راشد العفاسي");
+assert.equal(reciterPresentation({ name: null, confidence: "unknown" }, true).label, "القارئ: غير محدد بدقة من هذا المقطع");
+assert.equal(reciterPresentation({ name: null, confidence: "unknown" }, false).kind, "none");
+assert.equal(reciterPresentation({ name: "الشيخ ماهر المعيقلي", confidence: "unknown" }, false).label, "يُحتمل بصوت: الشيخ ماهر المعيقلي");
 
 console.log("mizan-guard: ok");
