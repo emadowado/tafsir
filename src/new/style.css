@@ -122,13 +122,10 @@ button{cursor:pointer}
 .mini-opt{padding:6px 14px;border-radius:var(--r-pill);background:var(--surface);border:1px solid var(--line);font-family:var(--font-quran);font-size:22px;line-height:1.8}
 #mini-quiz>.quran{font-size:26px;margin-block-end:8px}
 
-.sources{display:flex;flex-wrap:wrap;gap:8px;margin-block-start:24px}
-.sources li{padding:8px 18px;border-radius:var(--r-pill);background:var(--surface-2);font-weight:500;font-size:15px}
 .method .lead{max-width:720px;margin-block-start:16px}
 
-.foot{border-block-start:1px solid var(--line);padding-block:32px 48px;font-size:14px;color:var(--ink-2)}
+.foot{border-block-start:1px solid var(--line);padding-block:28px 36px;font-size:14px;color:var(--ink-2)}
 .foot a{display:inline-flex;align-items:center;min-height:44px}
-.foot .caption{margin-block-start:8px;max-width:760px}
 
 .view-wrap{padding-block:clamp(20px,4vw,48px) 96px}
 .view-head{margin-block-end:28px}
@@ -383,7 +380,6 @@ html[data-nav="back"]::view-transition-new(root){animation-name:vt-in-back}
   .seg-thumb{transition:none}
 }
 body.is-car .foot{color:#C9CCD1;border-color:#23252A}
-body.is-car .foot .caption{color:#8A8F98}
 
 .shazam{--shazam-gold:#C6A15B;--shazam-gold-2:#E8D5A3;display:flex;flex-direction:column;align-items:center;gap:18px;padding:clamp(8px,2vw,20px) 0 12px}
 .shazam-status{font-size:18px;font-weight:600;color:var(--ink);text-align:center}
