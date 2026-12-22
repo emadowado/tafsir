@@ -1,0 +1,10 @@
+.venv/
+audio/
+__pycache__/
+*.pyc
+models/nemo_en_titanet_small.onnx
+models/3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx
+models/wespeaker_en_voxceleb_CAM++_LM.onnx
+models/wespeaker_en_voxceleb_resnet293_LM.onnx
+recitations.json
+listing.html
