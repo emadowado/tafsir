@@ -92,12 +92,20 @@ button{cursor:pointer}
 .reveal{opacity:0;transform:translateY(24px);filter:blur(6px);transition:opacity .7s var(--ease-out) var(--d,0ms),transform .7s var(--ease-out) var(--d,0ms),filter .7s var(--ease-out) var(--d,0ms)}
 .reveal.in{opacity:1;transform:none;filter:none}
 
+.quick-shazam{display:flex;align-items:center;gap:16px;width:min(100%,640px);margin-block-start:8px;padding:14px 18px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--line);text-decoration:none;text-align:start;min-height:72px;transition:transform .2s var(--ease-apple),border-color .2s var(--ease-apple)}
+.quick-shazam:hover{transform:translateY(-1px);border-color:var(--shazam-gold,#C6A15B)}
+.quick-copy{display:flex;flex-direction:column;gap:2px}
+.quick-copy strong{font-size:18px;font-weight:600}
+.quick-orb{flex:none;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F3E2B3,#C6A15B 46%,#7A5A22);box-shadow:0 0 0 6px rgba(198,161,91,.16),0 10px 28px rgba(198,161,91,.28)}
 .bento-sec,.method{padding-block:clamp(48px,8vw,112px)}
 .bento-sec .h2{margin-block-end:32px}
 .bento{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
 .tile{position:relative;display:flex;flex-direction:column;gap:8px;padding:clamp(20px,3vw,32px);min-height:320px;border-radius:var(--r-card);background:var(--tile);border:1px solid var(--tile-line);text-decoration:none;overflow:hidden;transition:transform .2s var(--ease-apple),border-color .2s var(--ease-apple),opacity .7s var(--ease-out) var(--d,0ms),filter .7s var(--ease-out) var(--d,0ms)}
 .tile:hover{transform:translateY(-2px);border-color:var(--line-solid)}
+.t-shazam{grid-column:span 12;min-height:220px;background:#08090A;color:#F7F8F8;--ink-2:#C9CCD1;--muted:#8A8F98;--accent:#C6A15B;--accent-soft:rgba(198,161,91,.16);border:1px solid #23252A}
 .t-card{grid-column:span 7}.t-x{grid-column:span 5;min-height:380px}.t-car{grid-column:span 6}.t-quiz{grid-column:span 6}
+.shazam-mini{display:grid;place-items:center;min-height:88px}
+.t-shazam .quick-orb{width:72px;height:72px}
 .tile-n{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:600;font-size:15px}
 .tile-title{font-size:24px;line-height:1.35;font-weight:600}
 .tile-sub{font-size:15px;line-height:1.7;color:var(--ink-2);max-width:42ch}
@@ -351,14 +359,14 @@ html[data-nav="back"]::view-transition-new(root){animation-name:vt-in-back}
 
 @media (max-width:1023px){
   .bento{grid-template-columns:repeat(2,1fr)}
-  .t-card{grid-column:span 2}.t-x,.t-car,.t-quiz{grid-column:span 1}
+  .t-shazam,.t-card{grid-column:span 2}.t-x,.t-car,.t-quiz{grid-column:span 1}
   .x-grid{grid-template-columns:1fr}
 }
 @media (max-width:640px){
   body{font-size:16px}
   .lead{font-size:18px}
   .bento{grid-template-columns:1fr}
-  .t-card,.t-x,.t-car,.t-quiz{grid-column:span 1;min-height:280px}
+  .t-shazam,.t-card,.t-x,.t-car,.t-quiz{grid-column:span 1;min-height:280px}
   .workspace{border-radius:24px}
   .seg-btn{padding:0 12px;font-size:14px}
   .car-controls{grid-template-columns:1fr 1.2fr 1fr}
@@ -376,3 +384,37 @@ html[data-nav="back"]::view-transition-new(root){animation-name:vt-in-back}
 }
 body.is-car .foot{color:#C9CCD1;border-color:#23252A}
 body.is-car .foot .caption{color:#8A8F98}
+
+.shazam{--shazam-gold:#C6A15B;--shazam-gold-2:#E8D5A3;display:flex;flex-direction:column;align-items:center;gap:18px;padding:clamp(8px,2vw,20px) 0 12px}
+.shazam-status{font-size:18px;font-weight:600;color:var(--ink);text-align:center}
+.shazam-orb-wrap{position:relative;width:min(78vw,320px);height:min(78vw,320px);display:grid;place-items:center}
+.shazam-wave{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.shazam-ring{position:absolute;inset:18px;border-radius:50%;background:conic-gradient(var(--shazam-gold) calc(var(--p,0)*360deg),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));opacity:.95}
+.shazam-orb{position:relative;z-index:1;width:168px;height:168px;border:0;border-radius:50%;background:radial-gradient(circle at 34% 28%,#F6E7BE 0%,#D4B36A 38%,#8A6828 100%);color:#1A1408;box-shadow:0 0 0 10px rgba(198,161,91,.12),0 18px 50px rgba(198,161,91,.28);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;transition:transform .18s var(--ease-out),box-shadow .25s var(--ease-apple)}
+.shazam-orb:hover{transform:scale(1.02)}
+.shazam-orb:active{transform:scale(.98)}
+.shazam-orb:disabled{cursor:default}
+.shazam-orb-core{width:18px;height:18px;border-radius:50%;background:#1A1408;box-shadow:0 0 0 8px rgba(26,20,8,.12)}
+.shazam-orb-label{font-size:14px;font-weight:700;line-height:1.45;max-width:11ch;text-align:center}
+.shazam.is-listening .shazam-orb{animation:shazam-pulse 1.6s var(--ease-apple) infinite}
+.shazam.is-listening .shazam-orb-label{opacity:0;height:0;overflow:hidden}
+@keyframes shazam-pulse{0%,100%{box-shadow:0 0 0 10px rgba(198,161,91,.14),0 18px 50px rgba(198,161,91,.28)}50%{box-shadow:0 0 0 18px rgba(198,161,91,.08),0 22px 60px rgba(198,161,91,.4)}}
+.shazam-live-actions,.shazam-fallbacks,.shazam-result{width:min(100%,640px)}
+.shazam-live-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.shazam-fallbacks{display:flex;flex-direction:column;gap:12px}
+.shazam-upload-row{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.shazam-upload{display:inline-flex;align-items:center;justify-content:center;min-width:180px}
+.shazam-heard-row{margin:0}
+.shazam-mic-note{width:min(100%,640px)}
+.shazam-card{width:100%;margin-block-start:4px}
+.shazam-alts{margin-block-start:4px}
+.shazam-handoff{padding-block-end:4px}
+:root[data-theme="dark"] .shazam-orb{box-shadow:0 0 0 10px rgba(198,161,91,.16),0 18px 54px rgba(198,161,91,.34)}
+@media (max-width:640px){
+  .shazam-orb{width:148px;height:148px}
+  .quick-shazam{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .shazam.is-listening .shazam-orb{animation:none}
+  .quick-shazam:hover,.shazam-orb:hover,.shazam-orb:active{transform:none}
+}

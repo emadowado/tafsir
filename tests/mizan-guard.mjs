@@ -4,6 +4,7 @@ import { buildLayout, buildTrigrams } from "../src/new/index-core.js";
 import { normalise } from "../scripts/new-common.mjs";
 import { splitAyahClaim, alignQuote, groundClaim } from "../src/new/engine.js";
 import { parseCarCommand } from "../src/new/car-voice.js";
+import { matchHeardLocal } from "../src/new/shazam.js";
 
 const quran = JSON.parse(fs.readFileSync("content/quran-uthmani.json", "utf8"));
 const L = buildLayout(quran.surahs);
@@ -55,5 +56,17 @@ assert.equal(parseCarCommand("خل التفسير السعدي").id, "ar-tafseer
 assert.equal(parseCarCommand("وقف").type, "pause");
 assert.equal(parseCarCommand("آية الكرسي").ayah, 255);
 assert.equal(parseCarCommand("ابي آية استدلال عن بر الوالدين").type, "dalil");
+
+const heard = matchHeardLocal(L, "ونحن أقرب إليه من حبل الوريد");
+assert.equal(heard.matched, true);
+assert.equal(heard.surah, 50);
+assert.equal(heard.ayah, 16);
+assert.equal(heard.endAyah, 16);
+const two = matchHeardLocal(L, "حبل الوريد");
+assert.equal(two.matched, true);
+assert.equal(two.surah, 50);
+assert.equal(two.ayah, 16);
+const short = matchHeardLocal(L, "الوريد");
+assert.equal(short.matched, false);
 
 console.log("mizan-guard: ok");
