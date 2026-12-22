@@ -107,6 +107,10 @@ async function run(browser, vp) {
   check("no horizontal scroll", info.hscroll <= 0, String(info.hscroll));
   if (vp.name === "mobile") check("nav pills scroll horizontally", info.pills);
   check("7 nav pills", info.pillCount === 7);
+  check("home nav names the reciter tool", (await page.locator('.pill[data-route="shazam"]').innerText()).includes("مَن القارئ؟"));
+  check("home quick card uses new name", (await page.locator(".quick-shazam strong").innerText()).includes("مَن القارئ؟"));
+  check("home tile uses new name", (await page.locator('.tile[data-route="shazam"] .tile-title').innerText()).includes("مَن القارئ؟"));
+  check("home no longer shows old shazam name", !(await page.locator("body").innerText()).includes("شازام القرآن"));
   const backLink = await page.locator("a.home-link, a[href='../']").count();
   const backText = await page.locator("body").innerText();
   check("no back-to-main link", backLink === 0 && !backText.includes("الموقع الرئيسي") && !backText.includes("الرجوع للموقع الرئيسي"), `links=${backLink}`);
@@ -541,8 +545,11 @@ async function run(browser, vp) {
     await page.waitForSelector("#page-home[hidden]", { state: "attached" });
     await settle(500);
     check("shazam orb + fallbacks", await page.locator('[data-view="shazam"] .shazam-orb').isVisible() && await page.locator('[data-view="shazam"] .shazam-upload').isVisible() && await page.locator('[data-view="shazam"] .shazam-heard').isVisible());
-    check("shazam title", (await page.title()).includes("شازام القرآن"));
+    check("shazam title", (await page.title()).includes("مَن القارئ؟"));
+    check("shazam hero heading renamed", (await page.locator("#view-title").innerText()).includes("مَن القارئ؟"));
     check("shazam hero mentions reciter", (await page.locator("#view-sub").innerText()).includes("مين القارئ"));
+    check("nav pill uses new name", (await page.locator('.pill[data-route="shazam"]').innerText()).includes("مَن القارئ؟"));
+    check("old shazam name is gone from UI", !(await page.locator("body").innerText()).includes("شازام القرآن"));
     check("shazam hides home", await page.locator("#page-home").isHidden());
     await page.screenshot({ path: path.join(OUT, `${vp.name}-shazam.png`) });
     await page.locator('[data-view="shazam"] .shazam-heard').fill("ونحن أقرب إليه من حبل الوريد");
