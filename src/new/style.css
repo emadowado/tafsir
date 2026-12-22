@@ -71,8 +71,6 @@ button{cursor:pointer}
 #theme .moon{display:none}
 :root[data-theme="dark"] #theme .sun{display:none}
 :root[data-theme="dark"] #theme .moon{display:block}
-.home-link{min-height:44px;display:inline-flex;align-items:center;padding-inline:10px;font-size:13px;color:var(--muted);text-decoration:none;white-space:nowrap}
-.home-link:hover{color:var(--ink)}
 
 .hero{position:relative;padding:clamp(40px,7vw,88px) 0 clamp(32px,5vw,64px);background:radial-gradient(60% 50% at 50% 0%,var(--accent-soft),transparent 70%)}
 .hero::before{content:"";position:absolute;inset-inline:0;inset-block-start:0;height:1px;background:var(--line)}
@@ -361,7 +359,6 @@ html[data-nav="back"]::view-transition-new(root){animation-name:vt-in-back}
   .lead{font-size:18px}
   .bento{grid-template-columns:1fr}
   .t-card,.t-x,.t-car,.t-quiz{grid-column:span 1;min-height:280px}
-  .home-link{display:none}
   .workspace{border-radius:24px}
   .seg-btn{padding:0 12px;font-size:14px}
   .car-controls{grid-template-columns:1fr 1.2fr 1fr}

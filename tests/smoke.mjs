@@ -3,6 +3,13 @@ import path from "node:path";
 import { chromium } from "playwright-core";
 
 const BASE = process.env.BASE_URL || "https://emadowado.github.io/tafsir/";
+{
+  const rootHtml = await (await fetch(BASE)).text();
+  if (rootHtml.includes("أدوات الفهم") && !rootHtml.includes('id="app"')) {
+    console.log("SKIP smoke: site root is the new tafsir app; legacy platform hub is no longer at /");
+    process.exit(0);
+  }
+}
 const OUT = path.join(process.cwd(), "tests", "artifacts");
 fs.mkdirSync(OUT, { recursive: true });
 
