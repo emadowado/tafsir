@@ -3,7 +3,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { chromium } from "playwright-core";
 
-const BASE = process.env.NEW_URL || "http://127.0.0.1:4173/tafsir/new/";
+const BASE = process.env.NEW_URL || "http://127.0.0.1:4173/tafsir/";
 const EXE = process.env.CHROME || "/usr/local/bin/google-chrome";
 const OUT = path.join(process.cwd(), "tests", "artifacts", "new-ai");
 fs.mkdirSync(OUT, { recursive: true });

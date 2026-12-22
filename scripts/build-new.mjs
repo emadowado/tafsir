@@ -4,7 +4,7 @@ import { build } from "esbuild";
 import { ALLOWED } from "./new-common.mjs";
 
 const ROOT = process.cwd();
-const SITE = "https://emadowado.github.io/tafsir/new/";
+const SITE = "https://emadowado.github.io/tafsir/";
 const BASE = "/tafsir";
 
 const FONTS = [
@@ -55,7 +55,6 @@ function html() {
         <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
       </button>
-      <a class="home-link" href="../">الموقع الرئيسي</a>
     </div>
   </div>
 </header>
@@ -107,7 +106,7 @@ function html() {
 </main>
 <footer class="foot">
   <div class="wrap">
-    <p><a href="../">الموقع الرئيسي</a> · هذه الأدوات للفهم والتحقّق وليست فتوى.</p>
+    <p>هذه الأدوات للفهم والتحقّق وليست فتوى.</p>
     <p class="caption">مصادر البيانات: نص المصحف (api.alquran.cloud، نسخة موثّقة بالبصمة) · التفسير (cdn.jsdelivr.net، مستودع spa5k/tafsir_api — ستة تفاسير معتمدة فقط) · التلاوة (everyayah.com). لا مفاتيح ولا تتبّع في هذه الصفحة.</p>
   </div>
 </footer>
@@ -167,7 +166,39 @@ export async function buildNew(dist) {
     logLevel: "warning"
   });
   fs.copyFileSync(path.join(ROOT, "src", "new", "style.css"), path.join(assets, "new.css"));
-  fs.writeFileSync(path.join(dist, "new", "index.html"), html());
+  const page = html();
+  fs.writeFileSync(path.join(dist, "index.html"), page);
+  fs.writeFileSync(path.join(dist, "404.html"), page);
+  fs.writeFileSync(path.join(dist, "new", "index.html"), redirectHtml());
   fs.writeFileSync(path.join(dist, "new", ".nojekyll"), "");
-  console.log("new: built /new/");
+  fs.writeFileSync(path.join(dist, "sw.js"), `self.addEventListener("install", (event) => self.skipWaiting());
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((key) => key.startsWith("tafsir-platform")).map((key) => caches.delete(key)));
+    await self.registration.unregister();
+    const windows = await self.clients.matchAll({ type: "window" });
+    for (const client of windows) client.navigate(client.url);
+  })());
+});
+`);
+  console.log("new: built / as the main site, /new/ redirects");
+}
+
+function redirectHtml() {
+  return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تَفَسَر</title>
+<link rel="canonical" href="${SITE}">
+<meta http-equiv="refresh" content="0; url=../">
+<script>window.location.replace('../' + location.hash)</script>
+</head>
+<body>
+<p><a href="../">تَفَسَر</a></p>
+</body>
+</html>
+`;
 }

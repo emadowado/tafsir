@@ -4,9 +4,9 @@ import zlib from "node:zlib";
 import sharp from "sharp";
 import { chromium } from "playwright-core";
 
-const BASE = process.env.NEW_URL || "http://127.0.0.1:4173/tafsir/new/";
+const BASE = process.env.NEW_URL || "http://127.0.0.1:4173/tafsir/";
 const ORIGIN = new URL(BASE).origin;
-const ROOTURL = new URL("../", BASE).href;
+const NEWURL = new URL("new/", BASE).href;
 const EXE = process.env.CHROME || "/usr/local/bin/google-chrome";
 const OUT = path.join(process.cwd(), "tests", "artifacts", "new");
 fs.mkdirSync(OUT, { recursive: true });
@@ -107,6 +107,9 @@ async function run(browser, vp) {
   check("no horizontal scroll", info.hscroll <= 0, String(info.hscroll));
   if (vp.name === "mobile") check("nav pills scroll horizontally", info.pills);
   check("6 nav pills", info.pillCount === 6);
+  const backLink = await page.locator("a.home-link, a[href='../']").count();
+  const backText = await page.locator("body").innerText();
+  check("no back-to-main link", backLink === 0 && !backText.includes("الموقع الرئيسي") && !backText.includes("الرجوع للموقع الرئيسي"), `links=${backLink}`);
   const small = await page.evaluate(() => [...document.querySelectorAll("button,a[href],select,input:not([type=hidden]):not(.visually-hidden),textarea,summary,[role=tab]")].filter((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && !e.closest("[inert],[hidden]") && !e.closest(".ws-pane:not(.on)") && !e.classList.contains("skip") && (r.height < 43.5 || r.width < 43.5); }).map((e) => `${e.tagName}.${e.className}:${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`));
   check("all tap targets >=44px", small.length === 0, small.slice(0, 6).join(" | "));
   await page.screenshot({ path: path.join(OUT, `${vp.name}-home-light.png`) });
@@ -585,12 +588,25 @@ async function run(browser, vp) {
 const browser = await chromium.launch({ executablePath: EXE, args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });
 for (const vp of VPS) await run(browser, vp);
 await browser.close();
-for (const [url, expect] of [[BASE, "new"], [ROOTURL, "root"], [`${ORIGIN}/tafsir/assets/logo-glyph-white.png`, "logo"], [`${ORIGIN}/tafsir/assets/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2`, "font"]]) {
+for (const [url, expect] of [[BASE, "root"], [NEWURL, "new-redirect"], [`${ORIGIN}/tafsir/assets/logo-glyph-white.png`, "logo"], [`${ORIGIN}/tafsir/assets/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2`, "font"]]) {
   section = "http";
   const res = await fetch(url);
   check(`GET ${expect} ${url} == 200`, res.status === 200, String(res.status));
 }
-const rootHtml = await (await fetch(ROOTURL)).text();
-check("root page still platform (not /new/)", !rootHtml.includes("أدوات الفهم"));
+const rootHtml = await (await fetch(BASE)).text();
+check("root page is the new site", rootHtml.includes("أدوات الفهم") && rootHtml.includes("/tafsir/assets/new.js"));
+check("root has no back-to-main link", !rootHtml.includes("الموقع الرئيسي") && !rootHtml.includes("الرجوع للموقع الرئيسي") && !rootHtml.includes("home-link"));
+const newHtml = await (await fetch(NEWURL)).text();
+check("/new/ is an instant redirect", newHtml.includes('http-equiv="refresh"') && newHtml.includes('url=../') && newHtml.includes("window.location.replace('../' + location.hash)"));
+{
+  section = "redirect";
+  const browser2 = await chromium.launch({ executablePath: EXE, args: ["--no-sandbox"] });
+  const page = await browser2.newPage();
+  await page.goto(`${NEWURL}#/mizan`, { waitUntil: "domcontentloaded" });
+  await page.waitForURL((url) => url.pathname.replace(/\/$/, "") === "/tafsir" && url.hash === "#/mizan", { timeout: 8000 }).catch(() => {});
+  const landed = page.url();
+  check("/new/#/mizan redirects to /#/mizan", /\/tafsir\/?#\/mizan$/.test(landed) || landed.includes("/tafsir/#/mizan"), landed);
+  await browser2.close();
+}
 console.log(fails.length ? `\n${fails.length} FAILED` : "\nALL PASSED");
 process.exit(fails.length ? 1 : 0);
