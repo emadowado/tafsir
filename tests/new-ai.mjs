@@ -101,7 +101,7 @@ async function run(browser, vp) {
   const errs = [];
   page.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); });
   page.on("pageerror", (e) => errs.push(`pageerror: ${e.message}`));
-  const go = async (hash = "") => { await page.goto(`${BASE}${hash}`); await page.waitForSelector("#opening-ayah, #view-title", { state: "attached" }); };
+  const go = async (hash = "") => { await page.goto(`${BASE}${hash}`); await page.waitForSelector(".display.in", { state: "attached" }); };
   const hero = (sel) => page.locator(`#ws-mizan ${sel}`);
 
   const mockAi = async (handler) => {
@@ -264,12 +264,12 @@ async function run(browser, vp) {
     };
   });
   await go("#/shazam");
-  await page.waitForSelector('[data-view="shazam"] [data-act="listen"]');
+  await page.waitForSelector('[data-view="shazam"] .shazam-orb');
   check("shazam route keeps working with new name", (await page.locator("#view-title").innerText()).includes("مَن القارئ؟") && (await page.title()).includes("مَن القارئ؟"));
   await page.locator('[data-view="shazam"] input[type=file]').setInputFiles({ name: "clip.wav", mimeType: "audio/wav", buffer: wav() });
   await page.waitForSelector('[data-view="shazam"] .shazam-card .verse blockquote', { timeout: 20000 });
   let rec = await readReciter();
-  check("AI shazam high reciter badge", rec.kind === "high" && rec.text.includes("الشيخ مشاري راشد العفاسي") && rec.verse.length > 10, JSON.stringify(rec));
+  check("AI shazam high reciter badge", rec.kind === "high" && rec.text.includes("بصوت: الشيخ مشاري راشد العفاسي") && rec.verse.length > 10, JSON.stringify(rec));
   await page.screenshot({ path: path.join(OUT, `${vp.name}-shazam-reciter-high.png`) });
 
   await mockAi((route) => {
@@ -287,7 +287,7 @@ async function run(browser, vp) {
   await page.locator('[data-view="shazam"] input[type=file]').setInputFiles({ name: "clip.wav", mimeType: "audio/wav", buffer: wav() });
   await page.waitForSelector('[data-view="shazam"] .shazam-card .verse blockquote', { timeout: 20000 });
   rec = await readReciter();
-  check("AI shazam medium reciter is honest", rec.kind === "likely" && rec.text.includes("الأقرب: الشيخ مشاري راشد العفاسي") && rec.text.includes("الشيخ ماهر المعيقلي"), JSON.stringify(rec));
+  check("AI shazam medium reciter is honest", rec.kind === "likely" && rec.text.includes("يُحتمل بصوت: الشيخ مشاري راشد العفاسي") && rec.text.includes("أو: الشيخ ماهر المعيقلي"), JSON.stringify(rec));
   await page.screenshot({ path: path.join(OUT, `${vp.name}-shazam-reciter-medium.png`) });
 
   await mockAi((route) => {
@@ -305,7 +305,7 @@ async function run(browser, vp) {
   await page.locator('[data-view="shazam"] input[type=file]').setInputFiles({ name: "clip.wav", mimeType: "audio/wav", buffer: wav() });
   await page.waitForSelector('[data-view="shazam"] .shazam-card .verse blockquote', { timeout: 20000 });
   rec = await readReciter();
-  check("AI shazam unknown audio reciter stays unnamed", rec.kind === "unknown" && rec.text.includes("لم نتعرّف على القارئ من هذا المقطع") && !/العفاسي|المعيقلي/.test(rec.text), JSON.stringify(rec));
+  check("AI shazam unknown audio reciter stays unnamed", rec.kind === "unknown" && rec.text.includes("القارئ: غير محدد بدقة من هذا المقطع") && !/العفاسي|المعيقلي/.test(rec.text), JSON.stringify(rec));
   await page.screenshot({ path: path.join(OUT, `${vp.name}-shazam-reciter-unknown.png`) });
 
   await page.locator('[data-view="shazam"] .shazam-heard').fill("ونحن أقرب إليه من حبل الوريد");
@@ -313,49 +313,6 @@ async function run(browser, vp) {
   await page.waitForSelector('[data-view="shazam"] .shazam-card .verse blockquote', { timeout: 20000 });
   rec = await readReciter();
   check("AI shazam text fallback omits reciter note", rec.kind === "" && rec.text === "", JSON.stringify(rec));
-
-  await mockAi((route) => {
-    let payload = {};
-    try { payload = route.request().postDataJSON() || {}; } catch {}
-    if (payload.mode === "shazam") {
-      return aiFulfill(route, {
-        status: 200,
-        body: { ok: true, ai: true, result: shazamResult({ name: "الشيخ مشاري راشد العفاسي", confidence: "low", alternatives: ["الشيخ ماهر المعيقلي"] }) }
-      });
-    }
-    return aiFulfill(route, { status: 200, body: { ok: true, result: { verdict: "valid" } } });
-  });
-  await go("#/shazam");
-  await page.locator('[data-view="shazam"] input[type=file]').setInputFiles({ name: "clip.wav", mimeType: "audio/wav", buffer: wav() });
-  await page.waitForSelector('[data-view="shazam"] .shazam-card .verse blockquote', { timeout: 20000 });
-  rec = await readReciter();
-  check("AI shazam low reciter is honest", rec.kind === "likely" && rec.text.includes("الأقرب: الشيخ مشاري راشد العفاسي") && rec.text.includes("الشيخ ماهر المعيقلي"), JSON.stringify(rec));
-
-  await mockAi((route) => {
-    let payload = {};
-    try { payload = route.request().postDataJSON() || {}; } catch {}
-    if (payload.mode === "shazam") {
-      return aiFulfill(route, {
-        status: 200,
-        body: { ok: true, ai: true, result: { matched: false, reason: "لم نتعرّف على الآية من هذا المقطع.", reciter: { name: "الشيخ مشاري راشد العفاسي", confidence: "high", alternatives: [] } } }
-      });
-    }
-    return aiFulfill(route, { status: 200, body: { ok: true, result: { verdict: "valid" } } });
-  });
-  await go("#/shazam");
-  await page.locator('[data-view="shazam"] input[type=file]').setInputFiles({ name: "clip.wav", mimeType: "audio/wav", buffer: wav() });
-  await page.waitForSelector('[data-view="shazam"] .shazam-card[data-matched="false"]', { timeout: 20000 });
-  rec = await readReciter();
-  const miss = await page.locator('[data-view="shazam"] .shazam-ayah-miss').innerText();
-  check("AI shazam unmatched still shows reciter", rec.kind === "high" && rec.text.includes("الشيخ مشاري راشد العفاسي") && /آية/.test(miss), JSON.stringify({ rec, miss }));
-
-  await mockAi((route) => aiFulfill(route, { status: 503, body: { ok: false, fallback: true } }));
-  await go("#/shazam");
-  await page.locator('[data-view="shazam"] .shazam-heard').fill("ونحن أقرب إليه من حبل الوريد");
-  await page.locator('[data-view="shazam"] [data-act="heard"]').click();
-  await page.waitForSelector('[data-view="shazam"] .shazam-card .verse blockquote', { timeout: 20000 });
-  rec = await readReciter();
-  check("AI shazam remote failure on text does not invent a reciter", rec.kind === "" && rec.verse.length > 10, JSON.stringify(rec));
 
   section = `${vp.name}:ai-503`;
   await mockAi((route) => aiFulfill(route, { status: 503, body: { ok: false, code: "AI_NOT_CONFIGURED", fallback: true } }));

@@ -85,7 +85,7 @@ export async function identifyShazam({ audioBase64, mimeType, transcript } = {})
   if (transcript) body.transcript = String(transcript).trim();
   if (!body.audioBase64 && !body.transcript) return fallback();
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 75000);
+  const timer = setTimeout(() => ctl.abort(), 25000);
   try {
     const res = await fetch(TAFSIR_AI_ENDPOINT, {
       method: "POST",

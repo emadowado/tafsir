@@ -190,7 +190,7 @@ export function mount(root, api) {
     if (cur >= qs.length) { summary(); return; }
     const q = qs[cur];
     const panel = h("section", { class: "qcard", "data-qtype": q.type, "data-qindex": cur });
-    panel.append(dots(), h("p", { class: "caption", text: `${q.prompt}` }), h("div", { class: q.quranQuestion ? "jadwal quiz-matn" : "" }, h("p", { class: `q-text ${q.quranQuestion ? "quran" : ""}`, dir: "rtl", lang: "ar", text: q.question })));
+    panel.append(dots(), h("p", { class: "caption", text: `${q.prompt}` }), h("p", { class: `q-text ${q.quranQuestion ? "quran" : ""}`, dir: "rtl", lang: "ar", text: q.question }));
     const list = h("div", { class: "options", role: "group", "aria-label": "الخيارات" });
     const fb = h("div", { class: "feedback", "aria-live": "polite" });
     q.options.forEach((opt, i) => {
@@ -201,11 +201,10 @@ export function mount(root, api) {
         answered[cur] = ok;
         if (ok) score += 1;
         [...list.children].forEach((b, k) => { b.disabled = true; b.classList.toggle("is-correct", k === q.correct); b.classList.toggle("is-wrong", k === i && !ok); });
-        const fbMatn = h("div", { class: "jadwal" }, h("blockquote", { class: "quran", dir: "rtl", lang: "ar", text: ayahText(sNum, q.a) }), h("p", { class: "caption", text: refLabel(sNum, q.a) }));
-        const fbMargin = h("aside", { class: "spread-hashiya" }, q.excerpt ? h("blockquote", { class: "excerpt", dir: "rtl" }, `قال ${q.source}: ${q.excerpt}`, h("cite", {}, q.source)) : null);
         fb.replaceChildren(
           h("p", { class: `verdict-line ${ok ? "ok" : "bad"}`, text: ok ? "✓ إجابة صحيحة" : "✕ إجابة غير صحيحة" }),
-          h("div", { class: "spread" }, h("div", { class: "spread-matn" }, fbMatn), fbMargin),
+          q.excerpt ? h("blockquote", { class: "excerpt", dir: "rtl" }, `قال ${q.source}: ${q.excerpt}`, h("cite", {}, refLabel(sNum, q.a))) : h("p", { class: "caption", text: refLabel(sNum, q.a) }),
+          h("blockquote", { class: "quran", dir: "rtl", lang: "ar", text: ayahText(sNum, q.a) }),
           h("button", { type: "button", class: "btn primary", "data-act": "quiz-next", onclick: () => { cur += 1; showQuestion(1); } }, cur + 1 >= qs.length ? "النتيجة" : "السؤال التالي"));
         stage.querySelector(".dots")?.replaceWith(dots());
         fb.querySelector("button")?.focus();

@@ -33,11 +33,9 @@ export function mount(root, api) {
     h("p", { class: "caption", text: "المتصفحات لا تفرّغ الملفات صوتيًا مباشرة: شغّل المقطع بصوت عالٍ ثم اضغط «ابدأ الاستماع» ليلتقط الميكروفون الصوت." }),
     mediaInput, mediaHost, h("div", { class: "row" }, listenBtn, micBtn), speechNote);
 
-  const sheet = h("div", { class: "mizan-sheet" }, modes, area, body);
-  const examples = h("div", { class: "mizan-examples" }, h("p", { class: "examples-label", text: "أمثلة" }), chips);
-  textPane.append();
+  textPane.append(chips);
   body.append(textPane, imgPane, audioPane);
-  root.append(sheet, examples, h("div", { class: "row between mizan-run" }, hint, run), out);
+  root.append(modes, body, area, h("div", { class: "row between" }, hint, run), out);
 
   const seg = segmented(modes, [["text", "نص"], ["image", "صورة"], ["media", "صوت / فيديو"]], "text", (m) => {
     textPane.hidden = m !== "text";
