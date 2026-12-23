@@ -35,7 +35,7 @@ function html() {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تَفَسَر · أدوات الفهم</title>
 <meta name="description" content="تحقّق من الآية والتفسير، وتعرّف على التلاوة، وشارك بطاقة موثّقة، واستمع في السيارة، وراجع وردك — من مصادر التفسير المعتمدة فقط.">
-<meta name="theme-color" content="#FCFCFA">
+<meta name="theme-color" content="#0B3B2F">
 <link rel="canonical" href="${SITE}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="تَفَسَر · أدوات الفهم">
@@ -46,7 +46,7 @@ function html() {
 <link rel="apple-touch-icon" href="${BASE}/hifz/assets/apple-touch.png">
 <link rel="preload" href="${BASE}/assets/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${BASE}/assets/logo-glyph-white.png" as="image" crossorigin>
-<script>try{var t=localStorage.getItem("tafsir-new-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#101916":"#FCFCFA"}catch(e){document.documentElement.dataset.theme="light"}</script>
+<script>try{var t=localStorage.getItem("tafsir-new-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#1A5344":"#0B3B2F"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="stylesheet" href="${BASE}/assets/new.css">
 </head>
 <body>
@@ -56,6 +56,7 @@ function html() {
     <a class="brand" href="#/" aria-label="تَفَسَر — الرئيسية"><span class="logo" role="img" aria-label="تَفَسَر"></span></a>
     <nav class="nav-links" aria-label="الأدوات">${NAV.map(([r, t]) => `<a class="nav-link" data-route="${r}" href="#/${r}">${t}</a>`).join("")}</nav>
     <div class="nav-end">
+      <button type="button" id="index-open" class="index-btn" aria-expanded="false" aria-controls="site-index">الفهرس</button>
       <button type="button" id="theme" class="icon-btn" aria-pressed="false" aria-label="تبديل المظهر (فاتح / داكن)">
         <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
@@ -63,22 +64,42 @@ function html() {
     </div>
   </div>
 </header>
+<div id="site-index" class="site-index" hidden>
+  <div class="site-index-bar">
+    <span class="logo" role="img" aria-label="تَفَسَر"></span>
+    <button type="button" id="index-close" class="index-close">إغلاق</button>
+  </div>
+  <nav class="site-index-nav" aria-label="فهرس الموقع">
+    <a class="site-index-link" href="#/" data-route="home">الرئيسية</a>
+    ${NAV.map(([r, t]) => `<a class="site-index-link" data-route="${r}" href="#/${r}">${t}</a>`).join("")}
+  </nav>
+</div>
 <main id="main" tabindex="-1">
   <div id="page-home">
-    <section class="opening" id="opening" aria-labelledby="opening-ref">
+    <section class="opening cover" id="opening" aria-labelledby="opening-ref">
       <div class="wrap opening-grid">
         <div class="matn">
           <p class="opening-kicker" id="opening-ref"></p>
-          <blockquote class="opening-ayah quran" id="opening-ayah" dir="rtl" lang="ar"></blockquote>
+          <div class="jadwal" id="opening-frame">
+            <svg class="jadwal-svg" aria-hidden="true" focusable="false">
+              <rect class="jadwal-outer" pathLength="1"></rect>
+              <rect class="jadwal-inner" pathLength="1"></rect>
+            </svg>
+            <blockquote class="opening-ayah quran" id="opening-ayah" dir="rtl" lang="ar"></blockquote>
+          </div>
         </div>
         <aside class="hashiya" id="opening-hashiya" aria-live="polite">
           <p class="hashiya-label">الميسر</p>
           <div class="hashiya-text" id="opening-tafsir"></div>
         </aside>
       </div>
+      <a class="cover-down" href="#workspace">الميزان</a>
     </section>
+    <div class="paper" id="paper">
     <section class="workspace" id="workspace" aria-label="الميزان والاستدلال الصحيح">
       <div class="wrap">
+        <h2 id="ws-title" class="display">الميزان</h2>
+        <p class="lead" id="ws-lead">تحقّق من آية أو تفسير قبل أن تنقله.</p>
         <div class="ws-head"><div id="flagship-seg"></div></div>
         <div class="ws-stack">
           <div class="ws-pane" data-ws="mizan" id="ws-mizan"></div>
@@ -88,9 +109,9 @@ function html() {
     </section>
     <section class="toc-sec" aria-labelledby="toc-title">
       <div class="wrap">
-        <h2 id="toc-title" class="h2">فهرس الأدوات</h2>
+        <h2 id="toc-title" class="display">فهرس الأدوات</h2>
         <ol class="toc">
-          ${TOC.map(([r, t, d]) => `<li><a class="toc-item" data-route="${r}" href="#/${r}"><span class="toc-name">${t}</span><span class="toc-line">${d}</span></a></li>`).join("")}
+          ${TOC.map(([r, t, d], i) => `<li><a class="toc-item${i === 0 ? " toc-lead" : ""}" data-route="${r}" href="#/${r}"><span class="toc-name">${t}</span><span class="toc-leaders" aria-hidden="true"></span><span class="toc-line">${d}</span></a></li>`).join("")}
         </ol>
       </div>
     </section>
@@ -100,6 +121,7 @@ function html() {
         <p class="lead">نص الآية من مصحف موثّق. والتفسير نقل حرفي من التفاسير المعتمدة فقط، ولا نولّد تفسيرًا ولا نُصدر فتوى.</p>
       </div>
     </section>
+    </div>
   </div>
   <div id="page-view" hidden>
     <div class="wrap view-wrap">

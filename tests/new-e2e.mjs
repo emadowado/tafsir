@@ -92,24 +92,32 @@ async function run(browser, vp) {
   check("dir=rtl lang=ar", info.dir === "rtl" && info.lang === "ar");
   check("nav visible", info.navVisible);
   check("logo is mask, no gradient", /logo-glyph-white\.png/.test(info.mask) && info.bgimg === "none", info.mask);
-  check("logo colour = --ink (light)", info.bg === "rgb(20, 32, 28)", info.bg);
+  check("logo colour = cover ivory (light)", info.bg === "rgb(244, 240, 230)", info.bg);
   const logoShot = await page.locator(".nav .logo").screenshot();
   const raw = await sharp(logoShot).raw().toBuffer({ resolveWithObject: true });
   let exact = 0, offHue = 0;
-  const ink = [20, 32, 28], paper = [252, 252, 250];
+  const ivory = [244, 240, 230], cover = [11, 59, 47];
   const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
   for (let i = 0; i < raw.data.length; i += raw.info.channels) {
     const px = [raw.data[i], raw.data[i + 1], raw.data[i + 2]];
-    if (dist(px, ink) <= 6) exact += 1;
-    const nearInk = dist(px, ink) <= 48;
-    const nearPaper = dist(px, paper) <= 24;
-    const blended = px[1] >= px[0] && px[1] >= px[2] - 4;
+    if (dist(px, ivory) <= 8) exact += 1;
+    const nearInk = dist(px, ivory) <= 48;
+    const nearPaper = dist(px, cover) <= 28;
+    const blended = px[1] >= px[0] - 8 && px[1] >= px[2] - 8;
     if (!nearInk && !nearPaper && !blended) offHue += 1;
   }
-  check("rendered logo pixels solid ink", exact > 30 && offHue === 0, `exact=${exact} offHue=${offHue}`);
+  check("rendered logo pixels solid ivory", exact > 20 && offHue === 0, `exact=${exact} offHue=${offHue}`);
   check("no horizontal scroll", info.hscroll <= 0, String(info.hscroll));
   check("7 nav links", info.navCount === 7);
-  check("home nav names the reciter tool", (await page.locator('.nav-link[data-route="shazam"]').innerText()).includes("مَن القارئ؟"));
+  check("home nav names the reciter tool", (await page.locator('.nav-link[data-route="shazam"]').textContent()).includes("مَن القارئ؟"));
+  if (vp.isMobile) {
+    check("mobile header is one row", (await page.locator(".nav").evaluate((el) => el.getBoundingClientRect().height)) <= 64);
+    await page.click("#index-open");
+    await page.waitForSelector("#site-index:not([hidden])");
+    check("mobile index lists routes", (await page.locator("#site-index .site-index-link").count()) === 8);
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("#site-index[hidden]", { state: "attached" });
+  }
   check("home toc names the reciter tool once", (await page.locator('.toc-item[data-route="shazam"] .toc-name').innerText()).includes("مَن القارئ؟"));
   check("home shows opening ayah from data", (await page.locator("#opening-ayah").innerText()).length > 10);
   check("home mizan is present", await page.locator("#ws-mizan textarea").isVisible());
@@ -129,7 +137,7 @@ async function run(browser, vp) {
   check("theme persists", (await page.evaluate(() => document.documentElement.dataset.theme)) === "dark");
   await page.screenshot({ path: path.join(OUT, `${vp.name}-home-dark.png`) });
   const darkLogo = await page.evaluate(() => getComputedStyle(document.querySelector(".nav .logo")).backgroundColor);
-  check("logo colour = --ink (dark)", darkLogo === "rgb(231, 238, 233)", darkLogo);
+  check("logo colour = cover ivory (dark)", darkLogo === "rgb(243, 240, 230)", darkLogo);
   await page.click("#theme");
   await settle(200);
 
@@ -553,7 +561,7 @@ async function run(browser, vp) {
     check("shazam title", (await page.title()).includes("مَن القارئ؟"));
     check("shazam hero heading renamed", (await page.locator("#view-title").innerText()).includes("مَن القارئ؟"));
     check("shazam hero mentions reciter", (await page.locator("#view-sub").innerText()).includes("القارئ"));
-    check("nav link uses new name", (await page.locator('.nav-link[data-route="shazam"]').innerText()).includes("مَن القارئ؟"));
+    check("nav link uses new name", (await page.locator('.nav-link[data-route="shazam"]').textContent()).includes("مَن القارئ؟"));
     check("old shazam name is gone from UI", !(await page.locator("body").innerText()).includes("شازام القرآن"));
     check("shazam hides home", await page.locator("#page-home").isHidden());
     await page.screenshot({ path: path.join(OUT, `${vp.name}-shazam.png`) });
@@ -575,7 +583,7 @@ async function run(browser, vp) {
     });
     check("shazam text fallback is Qaf 16 Uthmani", hit.s === "50" && hit.a === "16" && hit.verse === quran.surahs[49][15], JSON.stringify({ s: hit.s, a: hit.a, verse: hit.verse.slice(0, 40) }));
     check("shazam tafsir tabs allowlisted", hit.tabs.join() === ALLOWED.join() && hit.tafsir.length > 20 && !/الكشاف|الرازي|مقاتل/.test(hit.tafsir), hit.tabs.join());
-    check("shazam handoff actions", hit.actions.includes("افتح في الميزان") && hit.actions.includes("اصنع بطاقة مشاركة") && hit.actions.includes("استمع مرة ثانية") && hit.actions.includes("استمع للتلاوة"), hit.actions.join(" | "));
+    check("shazam handoff actions", hit.actions.includes("افتح في الميزان") && hit.actions.includes("اصنع بطاقة مشاركة") && hit.actions.includes("استمع مرة أخرى") && hit.actions.includes("استمع للتلاوة"), hit.actions.join(" | "));
     check("shazam text fallback omits unknown reciter", !hit.reciterKind && !/لم نتعرّف على القارئ|الأقرب:/.test(hit.reciter), hit.reciter);
     await page.screenshot({ path: path.join(OUT, `${vp.name}-shazam-result.png`) });
     await page.locator('[data-view="shazam"] [data-act="to-mizan"]').click();

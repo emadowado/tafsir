@@ -67,6 +67,7 @@ const browser = await chromium.launch({
   await shazam.locator('[data-act="listen"]').click();
   await shazam.locator('[data-act="identify"]').waitFor();
   check("identify starts disabled", await shazam.locator('[data-act="identify"]').isDisabled());
+  check("listening hid upload and search", await shazam.locator(".shazam-fallbacks").isHidden());
   await page.waitForTimeout(6200);
   check("early identify enabled after about 6s", !(await shazam.locator('[data-act="identify"]').isDisabled()));
   const remain = await shazam.locator(".shazam-remain").innerText();
@@ -74,9 +75,11 @@ const browser = await chromium.launch({
   await shazam.locator('[data-act="identify"]').click();
   await page.waitForSelector('[data-view="shazam"] .shazam-card .verse blockquote', { timeout: 20000 });
   const high = await page.locator('[data-view="shazam"] .shazam-reciter').innerText();
-  check("early identify shows reciter first", high.includes("الشيخ مشاري راشد العفاسي"), high.slice(0, 80));
+  check("early identify shows reciter first", high.includes("القارئ") && high.includes("الشيخ مشاري راشد العفاسي"), high.slice(0, 80));
+  check("result replaced listening controls", await shazam.locator('[data-act="listen"]').isHidden() && await shazam.locator(".shazam-wave").isHidden());
 
   await page.goto(`${BASE}#/shazam`);
+  await page.reload();
   await shazam.locator('[data-act="listen"]').waitFor();
   await shazam.locator('[data-act="listen"]').click();
   await shazam.locator('[data-act="cancel"]').waitFor();
