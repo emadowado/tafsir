@@ -67,49 +67,52 @@ async function run(browser, vp) {
   page.on("request", (r) => reqs.push(r.url()));
   page.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(ORIGIN)) bad.push(`${r.status()} ${r.url()}`); });
   const T = (id) => !only || only.includes(id);
-  const go = async (hash = "") => { await page.goto(`${BASE}${hash}`); await page.waitForSelector(".display.in", { state: "attached" }); };
+  const go = async (hash = "") => { await page.goto(`${BASE}${hash}`); await page.waitForSelector("#opening-ayah, #view-title", { state: "attached" }); };
   const hero = (sel) => page.locator(`#ws-mizan ${sel}`);
   const settle = (ms = 400) => page.waitForTimeout(ms);
 
   section = `${vp.name}:load`;
   await go();
-  await page.waitForTimeout(1200);
+  await page.waitForFunction(() => (document.querySelector("#opening-ayah")?.textContent || "").length > 10, null, { timeout: 15000 });
+  await page.waitForTimeout(800);
   const info = await page.evaluate(() => {
     const nav = document.querySelector(".nav");
     const logo = document.querySelector(".nav .logo");
     const cs = getComputedStyle(logo);
     return {
       dir: document.documentElement.dir, lang: document.documentElement.lang,
-      navVisible: nav.getBoundingClientRect().height >= 50,
-      blur: getComputedStyle(nav).backdropFilter || getComputedStyle(nav).webkitBackdropFilter,
+      navVisible: nav.getBoundingClientRect().height >= 44,
       mask: cs.webkitMaskImage || cs.maskImage, bgimg: cs.backgroundImage, bg: cs.backgroundColor,
       ink: getComputedStyle(document.documentElement).getPropertyValue("--ink").trim(),
       hscroll: document.scrollingElement.scrollWidth - innerWidth,
-      pills: document.querySelector(".pills").scrollWidth > document.querySelector(".pills").clientWidth, pillCount: document.querySelectorAll(".pill").length,
+      navCount: document.querySelectorAll(".nav-link").length,
       title: document.title
     };
   });
   check("dir=rtl lang=ar", info.dir === "rtl" && info.lang === "ar");
-  check("nav visible 52px", info.navVisible);
-  check("backdrop-filter blur(20px)", /blur\(20px\)/.test(info.blur), info.blur);
+  check("nav visible", info.navVisible);
   check("logo is mask, no gradient", /logo-glyph-white\.png/.test(info.mask) && info.bgimg === "none", info.mask);
-  check("logo colour = --ink (light)", info.bg === "rgb(29, 29, 31)", info.bg);
+  check("logo colour = --ink (light)", info.bg === "rgb(20, 32, 28)", info.bg);
   const logoShot = await page.locator(".nav .logo").screenshot();
   const raw = await sharp(logoShot).raw().toBuffer({ resolveWithObject: true });
   let exact = 0, offHue = 0;
+  const ink = [20, 32, 28], paper = [252, 252, 250];
+  const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
   for (let i = 0; i < raw.data.length; i += raw.info.channels) {
-    const [r, g, b] = [raw.data[i], raw.data[i + 1], raw.data[i + 2]];
-    if (r === 29 && g === 29 && b === 31) exact += 1;
-    const gray = Math.max(r, g, b) - Math.min(r, g, b);
-    if (gray > 6) offHue += 1;
+    const px = [raw.data[i], raw.data[i + 1], raw.data[i + 2]];
+    if (dist(px, ink) <= 6) exact += 1;
+    const nearInk = dist(px, ink) <= 48;
+    const nearPaper = dist(px, paper) <= 24;
+    const blended = px[1] >= px[0] && px[1] >= px[2] - 4;
+    if (!nearInk && !nearPaper && !blended) offHue += 1;
   }
   check("rendered logo pixels solid ink", exact > 30 && offHue === 0, `exact=${exact} offHue=${offHue}`);
   check("no horizontal scroll", info.hscroll <= 0, String(info.hscroll));
-  if (vp.name === "mobile") check("nav pills scroll horizontally", info.pills);
-  check("7 nav pills", info.pillCount === 7);
-  check("home nav names the reciter tool", (await page.locator('.pill[data-route="shazam"]').innerText()).includes("مَن القارئ؟"));
-  check("home quick card uses new name", (await page.locator(".quick-shazam strong").innerText()).includes("مَن القارئ؟"));
-  check("home tile uses new name", (await page.locator('.tile[data-route="shazam"] .tile-title').innerText()).includes("مَن القارئ؟"));
+  check("7 nav links", info.navCount === 7);
+  check("home nav names the reciter tool", (await page.locator('.nav-link[data-route="shazam"]').innerText()).includes("مَن القارئ؟"));
+  check("home toc names the reciter tool once", (await page.locator('.toc-item[data-route="shazam"] .toc-name').innerText()).includes("مَن القارئ؟"));
+  check("home shows opening ayah from data", (await page.locator("#opening-ayah").innerText()).length > 10);
+  check("home mizan is present", await page.locator("#ws-mizan textarea").isVisible());
   check("home no longer shows old shazam name", !(await page.locator("body").innerText()).includes("شازام القرآن"));
   const backLink = await page.locator("a.home-link, a[href='../']").count();
   const backText = await page.locator("body").innerText();
@@ -120,13 +123,13 @@ async function run(browser, vp) {
   await page.click("#theme");
   await settle(300);
   const darkBg = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
-  check("theme toggle -> dark --bg", darkBg === "#08090A", darkBg);
+  check("theme toggle -> dark --bg", darkBg === "#101916", darkBg);
   await page.reload();
-  await page.waitForSelector(".display.in");
+  await page.waitForSelector("#opening-ayah");
   check("theme persists", (await page.evaluate(() => document.documentElement.dataset.theme)) === "dark");
   await page.screenshot({ path: path.join(OUT, `${vp.name}-home-dark.png`) });
   const darkLogo = await page.evaluate(() => getComputedStyle(document.querySelector(".nav .logo")).backgroundColor);
-  check("logo colour = --ink (dark)", darkLogo === "rgb(247, 248, 248)", darkLogo);
+  check("logo colour = --ink (dark)", darkLogo === "rgb(231, 238, 233)", darkLogo);
   await page.click("#theme");
   await settle(200);
 
@@ -238,7 +241,7 @@ async function run(browser, vp) {
     p2.on("pageerror", (e) => console.log("P2ERR", e.message));
     await p2.route(/cdn\.jsdelivr\.net|api\.alquran\.cloud\/v1\/ayah/, (r) => r.abort());
     await p2.goto(BASE);
-    await p2.waitForSelector(".display.in");
+    await p2.waitForSelector("#opening-ayah");
     await p2.locator("#ws-mizan textarea").fill(quran.surahs[111][1].replace(/^/, "") + " " + quran.surahs[111][2]);
     await p2.locator('#ws-mizan [data-act="verify"]').click();
     await p2.waitForSelector("#ws-mizan .result", { timeout: 15000 }).catch(async () => console.log("DBGHTML", await p2.locator("#ws-mizan").innerText()));
@@ -302,11 +305,11 @@ async function run(browser, vp) {
         const m = await sharp(file).metadata();
         check(`card ${size}/${theme} dims ${exp.join("x")}`, m.width === exp[0] && m.height === exp[1], `${m.width}x${m.height}`);
         const rawc = await sharp(file).raw().toBuffer({ resolveWithObject: true });
-        const bgc = theme === "light" ? [251, 251, 253] : [8, 9, 10];
+        const bgc = theme === "light" ? [252, 252, 250] : [16, 25, 22];
         let nonBg = 0;
         for (let i = 0; i < rawc.data.length; i += rawc.info.channels * 7) if (Math.abs(rawc.data[i] - bgc[0]) + Math.abs(rawc.data[i + 1] - bgc[1]) > 20) nonBg += 1;
         check(`card ${size}/${theme} non-blank`, nonBg > 500, String(nonBg));
-        const ink = theme === "light" ? [29, 29, 31] : [247, 248, 248];
+        const ink = theme === "light" ? [20, 32, 28] : [231, 238, 233];
         const L = meta.logo;
         const crop = await sharp(file).extract({ left: L.x, top: L.y, width: L.w, height: L.h }).raw().toBuffer({ resolveWithObject: true });
         let same = 0;
@@ -439,7 +442,7 @@ async function run(browser, vp) {
     await p3.waitForTimeout(500);
     check("no autoplay before click", (await p3.evaluate(() => window.__plays.length)) === 0);
     const carv = p3.locator('[data-view="car"]');
-    check("car view always dark", (await p3.evaluate(() => getComputedStyle(document.querySelector('[data-view="car"]')).backgroundColor)) === "rgb(0, 0, 0)");
+    check("car view always dark", (await p3.evaluate(() => getComputedStyle(document.querySelector('[data-view="car"]')).backgroundColor)) === "rgb(10, 16, 14)");
     const bigs = await p3.evaluate(() => [...document.querySelectorAll('[data-view="car"] .car-btn')].map((b) => b.getBoundingClientRect().height));
     check("car buttons >= 96px", bigs.every((x) => x >= 95), bigs.join(","));
     for (const [key, folder] of Object.entries(FOLDERS)) {
@@ -541,14 +544,16 @@ async function run(browser, vp) {
   section = `${vp.name}:shazam`;
   if (T("shazam")) {
     await go("#/shazam");
-    await page.waitForSelector('[data-view="shazam"]:not([hidden]) .shazam-orb');
+    await page.waitForSelector('[data-view="shazam"]:not([hidden]) [data-act="listen"]');
     await page.waitForSelector("#page-home[hidden]", { state: "attached" });
     await settle(500);
-    check("shazam orb + fallbacks", await page.locator('[data-view="shazam"] .shazam-orb').isVisible() && await page.locator('[data-view="shazam"] .shazam-upload').isVisible() && await page.locator('[data-view="shazam"] .shazam-heard').isVisible());
+    check("shazam listen + fallbacks", await page.locator('[data-view="shazam"] [data-act="listen"]').isVisible() && await page.locator('[data-view="shazam"] .shazam-upload').isVisible() && await page.locator('[data-view="shazam"] .shazam-heard').isVisible());
+    check("shazam idle line", await page.locator('[data-view="shazam"] .shazam-wave').isVisible());
+    check("shazam has no orb", (await page.locator('[data-view="shazam"] .shazam-orb, [data-view="shazam"] .shazam-ring').count()) === 0);
     check("shazam title", (await page.title()).includes("مَن القارئ؟"));
     check("shazam hero heading renamed", (await page.locator("#view-title").innerText()).includes("مَن القارئ؟"));
-    check("shazam hero mentions reciter", (await page.locator("#view-sub").innerText()).includes("مين القارئ"));
-    check("nav pill uses new name", (await page.locator('.pill[data-route="shazam"]').innerText()).includes("مَن القارئ؟"));
+    check("shazam hero mentions reciter", (await page.locator("#view-sub").innerText()).includes("القارئ"));
+    check("nav link uses new name", (await page.locator('.nav-link[data-route="shazam"]').innerText()).includes("مَن القارئ؟"));
     check("old shazam name is gone from UI", !(await page.locator("body").innerText()).includes("شازام القرآن"));
     check("shazam hides home", await page.locator("#page-home").isHidden());
     await page.screenshot({ path: path.join(OUT, `${vp.name}-shazam.png`) });
@@ -571,7 +576,7 @@ async function run(browser, vp) {
     check("shazam text fallback is Qaf 16 Uthmani", hit.s === "50" && hit.a === "16" && hit.verse === quran.surahs[49][15], JSON.stringify({ s: hit.s, a: hit.a, verse: hit.verse.slice(0, 40) }));
     check("shazam tafsir tabs allowlisted", hit.tabs.join() === ALLOWED.join() && hit.tafsir.length > 20 && !/الكشاف|الرازي|مقاتل/.test(hit.tafsir), hit.tabs.join());
     check("shazam handoff actions", hit.actions.includes("افتح في الميزان") && hit.actions.includes("اصنع بطاقة مشاركة") && hit.actions.includes("استمع مرة ثانية") && hit.actions.includes("استمع للتلاوة"), hit.actions.join(" | "));
-    check("shazam text fallback omits unknown reciter", !hit.reciterKind && !/غير محدد|بصوت:/.test(hit.reciter), hit.reciter);
+    check("shazam text fallback omits unknown reciter", !hit.reciterKind && !/لم نتعرّف على القارئ|الأقرب:/.test(hit.reciter), hit.reciter);
     await page.screenshot({ path: path.join(OUT, `${vp.name}-shazam-result.png`) });
     await page.locator('[data-view="shazam"] [data-act="to-mizan"]').click();
     await page.waitForSelector('[data-view="mizan"]:not([hidden])');
@@ -583,17 +588,17 @@ async function run(browser, vp) {
   section = `${vp.name}:motion-routing`;
   if (T("motion")) {
     await go();
-    await page.locator('.tile[data-route="quiz"]').click();
+    await page.locator('.toc-item[data-route="quiz"]').click();
     await page.waitForSelector('[data-view="quiz"]:not([hidden])');
-    check("tile -> view", true);
+    check("toc -> view", true);
     await page.locator("#back").click();
     await page.waitForSelector("#page-home:not([hidden])");
-    check("back button returns to grid", true);
-    await page.locator('.tile[data-route="card"]').click();
+    check("back button returns home", true);
+    await page.locator('.toc-item[data-route="card"]').click();
     await page.waitForSelector('[data-view="card"]:not([hidden])');
     await page.goBack();
     await page.waitForSelector("#page-home:not([hidden])");
-    check("browser Back returns to grid", true);
+    check("browser Back returns home", true);
     for (const route of ["car", "quiz", "xbot", "dalil", "card", "mizan", "shazam"]) {
       await go(`#/${route}`);
       await page.waitForSelector(`[data-view="${route}"]:not([hidden])`);
@@ -602,10 +607,10 @@ async function run(browser, vp) {
     const rctx = await browser.newContext({ viewport: vp.viewport, reducedMotion: "reduce", serviceWorkers: "block" });
     const rp = await rctx.newPage();
     await rp.goto(BASE);
-    await rp.waitForSelector(".display");
+    await rp.waitForSelector("#opening-ayah");
     await rp.waitForTimeout(500);
-    const tr = await rp.evaluate(() => ({ word: getComputedStyle(document.querySelector(".display .word")).transform, reveal: getComputedStyle(document.querySelector(".reveal")).transform, dur: getComputedStyle(document.querySelector(".display .word")).transitionDuration }));
-    check("reduced motion: no transforms", tr.word === "none" && tr.reveal === "none", JSON.stringify(tr));
+    const tr = await rp.evaluate(() => ({ ayah: getComputedStyle(document.querySelector("#opening-ayah")).opacity, anim: getComputedStyle(document.querySelector("#opening-ayah")).animationName }));
+    check("reduced motion: ayah stays visible", Number(tr.ayah) === 1, JSON.stringify(tr));
     await rctx.close();
   }
 
