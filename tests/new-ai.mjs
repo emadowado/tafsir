@@ -264,7 +264,7 @@ async function run(browser, vp) {
     };
   });
   await go("#/shazam");
-  await page.waitForSelector('[data-view="shazam"] .shazam-orb');
+  await page.waitForSelector('[data-view="shazam"] .shazam-mic');
   check("shazam route keeps working with new name", (await page.locator("#view-title").innerText()).includes("مَن القارئ؟") && (await page.title()).includes("مَن القارئ؟"));
   await page.locator('[data-view="shazam"] input[type=file]').setInputFiles({ name: "clip.wav", mimeType: "audio/wav", buffer: wav() });
   await page.waitForSelector('[data-view="shazam"] .shazam-card .verse blockquote', { timeout: 20000 });

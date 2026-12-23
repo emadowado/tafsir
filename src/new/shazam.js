@@ -5,8 +5,8 @@ import { identifyShazam } from "./tafsir-ai-client.js";
 import { getTafsir, makeExcerpt } from "./tafsir.js";
 import { ALLOWED, normalise } from "../../scripts/new-common.mjs";
 
-const MAX_MS = 7000;
-const READY_MS = 2000;
+const MAX_MS = 30000;
+const READY_MS = 6000;
 const MAX_UPLOAD = Math.round(2.5 * 1024 * 1024);
 const MIMES = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg"];
 const ACCEPT = ".mp3,.m4a,.wav,.ogg,.webm,audio/mpeg,audio/mp4,audio/wav,audio/ogg,audio/webm";
@@ -200,13 +200,8 @@ function startSpeech(onText) {
 export function mount(root, api) {
   const stage = h("div", { class: "shazam" });
   const status = h("p", { class: "shazam-status", "aria-live": "polite" }, "اضغط للاستماع للتلاوة");
-  const orbWrap = h("div", { class: "shazam-orb-wrap" });
-  const canvas = h("canvas", { class: "shazam-wave", width: 320, height: 320, "aria-hidden": "true" });
-  const ring = h("div", { class: "shazam-ring", "aria-hidden": "true" });
-  const orb = h("button", { type: "button", class: "shazam-orb", "data-act": "listen", "aria-label": "اضغط للاستماع للتلاوة" },
-    h("span", { class: "shazam-orb-core" }),
-    h("span", { class: "shazam-orb-label" }, "اضغط للاستماع للتلاوة"));
-  orbWrap.append(canvas, ring, orb);
+  const remain = h("p", { class: "caption shazam-remain", hidden: true });
+  const micBtn = h("button", { type: "button", class: "btn primary shazam-mic", "data-act": "listen" }, reciterIcon(), h("span", {}, "ابدأ التسجيل"));
 
   const liveActions = h("div", { class: "shazam-live-actions", hidden: true },
     h("button", { type: "button", class: "btn primary", "data-act": "identify", disabled: true }, "تعرّف الآن"),
@@ -224,7 +219,7 @@ export function mount(root, api) {
     h("form", { class: "search-row shazam-heard-row" }, heard, heardBtn));
   const out = h("div", { class: "shazam-result", "aria-live": "polite" });
 
-  stage.append(status, orbWrap, liveActions, micNote, fallbacks, out);
+  stage.append(status, remain, micBtn, liveActions, micNote, fallbacks, out);
   root.append(stage);
 
   const S = {
@@ -237,8 +232,6 @@ export function mount(root, api) {
     timer: 0,
     readyTimer: 0,
     raf: 0,
-    audioCtx: null,
-    analyser: null,
     speech: null,
     transcript: "",
     token: 0,
@@ -249,8 +242,8 @@ export function mount(root, api) {
   function setListening(on) {
     stage.classList.toggle("is-listening", on);
     liveActions.hidden = !on;
-    orb.disabled = on;
-    orb.setAttribute("aria-pressed", String(on));
+    micBtn.hidden = on;
+    remain.hidden = !on;
   }
 
   function stopTracks() {
@@ -261,15 +254,9 @@ export function mount(root, api) {
     try { S.speech?.stop(); } catch {}
     S.speech = null;
   }
-  function stopViz() {
+  function stopCountdown() {
     if (S.raf) cancelAnimationFrame(S.raf);
     S.raf = 0;
-    try { S.audioCtx?.close(); } catch {}
-    S.audioCtx = null;
-    S.analyser = null;
-    const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ring.style.setProperty("--p", "0");
   }
   function stopTimers() {
     clearTimeout(S.timer);
@@ -285,51 +272,15 @@ export function mount(root, api) {
     }
     S.recorder = null;
     stopTracks();
-    stopViz();
+    stopCountdown();
     setListening(false);
   }
 
-  function drawWave() {
-    const ctx = canvas.getContext("2d");
-    const w = canvas.width;
-    const hgt = canvas.height;
-    ctx.clearRect(0, 0, w, hgt);
-    const cx = w / 2;
-    const cy = hgt / 2;
-    const gold = getComputedStyle(stage).getPropertyValue("--shazam-gold").trim() || "#C6A15B";
-    if (S.analyser) {
-      const bins = new Uint8Array(S.analyser.frequencyBinCount);
-      S.analyser.getByteFrequencyData(bins);
-      const bars = 64;
-      const inner = 92;
-      ctx.lineCap = "round";
-      for (let i = 0; i < bars; i += 1) {
-        const v = bins[Math.floor((i / bars) * bins.length * 0.7)] / 255;
-        const len = 8 + v * 38;
-        const ang = (Math.PI * 2 * i) / bars - Math.PI / 2;
-        ctx.strokeStyle = gold;
-        ctx.globalAlpha = 0.28 + v * 0.72;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(ang) * inner, cy + Math.sin(ang) * inner);
-        ctx.lineTo(cx + Math.cos(ang) * (inner + len), cy + Math.sin(ang) * (inner + len));
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-      const glow = 18 + (bins[4] / 255) * 22;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 86, 0, Math.PI * 2);
-      ctx.strokeStyle = gold;
-      ctx.globalAlpha = 0.18 + (bins[8] / 255) * 0.35;
-      ctx.lineWidth = glow / 6;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-    if (S.mode === "listening") {
-      const p = Math.min(1, (performance.now() - S.started) / MAX_MS);
-      ring.style.setProperty("--p", String(p));
-      S.raf = requestAnimationFrame(drawWave);
-    }
+  function countdown() {
+    if (S.mode !== "listening") return;
+    const left = Math.max(0, Math.ceil((MAX_MS - (performance.now() - S.started)) / 1000));
+    if (left !== S.left) { S.left = left; remain.textContent = `متبقٍ ${toAr(left)} ثانية`; }
+    S.raf = requestAnimationFrame(countdown);
   }
 
   async function startListen() {
@@ -343,7 +294,7 @@ export function mount(root, api) {
       return;
     }
     try {
-      S.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
+      S.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: false });
     } catch {
       micNote.hidden = false;
       micNote.textContent = MIC_DENIED;
@@ -355,7 +306,7 @@ export function mount(root, api) {
     S.chunks = [];
     S.transcript = "";
     try {
-      S.recorder = S.mime ? new MediaRecorder(S.stream, { mimeType: S.mime }) : new MediaRecorder(S.stream);
+      S.recorder = new MediaRecorder(S.stream, S.mime ? { mimeType: S.mime, audioBitsPerSecond: 64000 } : { audioBitsPerSecond: 64000 });
       S.mime = S.recorder.mimeType || S.mime || "audio/webm";
     } catch {
       stopTracks();
@@ -366,17 +317,6 @@ export function mount(root, api) {
     }
     S.recorder.ondataavailable = (event) => { if (event.data && event.data.size) S.chunks.push(event.data); };
     S.recorder.start(200);
-    try {
-      S.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const src = S.audioCtx.createMediaStreamSource(S.stream);
-      S.analyser = S.audioCtx.createAnalyser();
-      S.analyser.fftSize = 256;
-      S.analyser.smoothingTimeConstant = 0.72;
-      src.connect(S.analyser);
-      if (S.audioCtx.state === "suspended") await S.audioCtx.resume();
-    } catch {
-      S.analyser = null;
-    }
     S.speech = startSpeech((text) => { S.transcript = text; });
     S.mode = "listening";
     S.started = performance.now();
@@ -385,8 +325,8 @@ export function mount(root, api) {
     setStatus("نستمع الآن…");
     S.readyTimer = setTimeout(() => { if (S.mode === "listening") identifyBtn.disabled = false; }, READY_MS);
     S.timer = setTimeout(() => { finishListen(); }, MAX_MS);
-    if (!reduced()) S.raf = requestAnimationFrame(drawWave);
-    else ring.style.setProperty("--p", "1");
+    S.left = -1;
+    countdown();
   }
 
   function cancelListen() {
@@ -410,7 +350,7 @@ export function mount(root, api) {
     setStatus("جارٍ التعرّف على التلاوة…");
     const done = () => {
       stopTracks();
-      stopViz();
+      stopCountdown();
       const blob = new Blob(S.chunks, { type: mime });
       S.chunks = [];
       S.recorder = null;
@@ -454,6 +394,7 @@ export function mount(root, api) {
     if (my !== S.token) return;
     const fromAudio = Boolean(payload.audioBase64);
     let result = remote?.ok ? remote.result : null;
+    const heardReciter = parseReciter(result?.reciter);
     if (result?.matched && validRange(Number(result.surah), Number(result.ayah), Number(result.endAyah || result.ayah))) {
       result = {
         matched: true,
@@ -468,7 +409,7 @@ export function mount(root, api) {
     } else if (payload.transcript) {
       result = matchHeardLocal(Q.layout, payload.transcript);
       if (result?.matched) {
-        result.reciter = parseReciter(null);
+        result.reciter = heardReciter;
         result.fromAudio = fromAudio;
       }
     } else if (result && result.matched === false) {
@@ -478,6 +419,7 @@ export function mount(root, api) {
     }
     if (my !== S.token) return;
     S.mode = "idle";
+    if (!result.matched && heardReciter.name) Object.assign(result, { reciter: heardReciter, fromAudio });
     renderMatch(result);
   }
 
@@ -545,7 +487,9 @@ export function mount(root, api) {
   function renderMatch(result) {
     out.replaceChildren();
     if (!result?.matched) {
-      setStatus("لم نتعرّف على التلاوة");
+      setStatus(result?.reciter?.name ? "عرفنا القارئ ولم نحدد الآية" : "لم نتعرّف على التلاوة");
+      const known = result?.reciter?.name ? reciterBadge(result) : null;
+      if (known) out.append(known);
       out.append(h("p", { class: "notice", role: "status", text: result?.reason || "لم نتعرّف على التلاوة. جرّب مرة أخرى أو اكتب كلمتين سمعتها." }));
       return;
     }
@@ -560,10 +504,10 @@ export function mount(root, api) {
     const verses = versesFor(s, a, end);
     setStatus("تم التعرّف على التلاوة");
     const card = h("article", { class: "result shazam-card", "data-surah": String(s), "data-ayah": String(a), "data-end": String(end) });
-    if (end !== a) card.append(h("p", { class: "chip ref" }, refRange(s, a, end)));
-    card.append(...verses.map((v) => verseBlock(v, { label: verses.length > 1 ? `آية ${toAr(v.a)}` : null })));
     const reciter = reciterBadge(result);
     if (reciter) card.append(reciter);
+    if (end !== a) card.append(h("p", { class: "chip ref" }, refRange(s, a, end)));
+    card.append(...verses.map((v) => verseBlock(v, { label: verses.length > 1 ? `آية ${toAr(v.a)}` : null })));
     const alts = (result.alternatives || [])
       .map((alt) => ({ surah: Number(alt.surah), ayah: Number(alt.ayah), endAyah: Number(alt.endAyah || alt.ayah) }))
       .filter((alt) => validRange(alt.surah, alt.ayah, alt.endAyah) && !(alt.surah === s && alt.ayah === a));
@@ -587,7 +531,7 @@ export function mount(root, api) {
     const actions = h("div", { class: "actions shazam-handoff" },
       h("button", { type: "button", class: "btn primary", "data-act": "to-mizan", onclick: () => api.go("mizan", { ref: `${s}:${a}` }) }, "افتح في الميزان"),
       h("button", { type: "button", class: "btn", "data-act": "to-card", onclick: async () => { setLastVerdict(await lastVerdictFor(verses)); api.go("card", { ref: `${s}:${a}` }); } }, "اصنع بطاقة مشاركة"),
-      h("button", { type: "button", class: "btn ghost", "data-act": "again", onclick: () => { resetResult(); setStatus("اضغط للاستماع للتلاوة"); orb.focus(); } }, "استمع مرة ثانية"),
+      h("button", { type: "button", class: "btn ghost", "data-act": "again", onclick: () => { resetResult(); setStatus("اضغط للاستماع للتلاوة"); micBtn.focus(); } }, "استمع مرة ثانية"),
       h("button", { type: "button", class: "btn ghost", "data-act": "recite", onclick: () => playRange(s, a, end) }, "استمع للتلاوة"));
     card.append(actions);
     out.append(card);
@@ -606,7 +550,7 @@ export function mount(root, api) {
     await identifyPayload({ transcript });
   }
 
-  orb.addEventListener("click", startListen);
+  micBtn.addEventListener("click", startListen);
   identifyBtn.addEventListener("click", finishListen);
   liveActions.querySelector("[data-act=cancel]").addEventListener("click", cancelListen);
   fallbacks.querySelector(".shazam-heard-row").addEventListener("submit", onHeard);
@@ -636,7 +580,7 @@ export function mount(root, api) {
   loadQuran().catch(() => {});
 
   return {
-    show() { if (S.mode === "idle" && !out.childNodes.length) setStatus("اضغط للاستماع للتلاوة"); },
+    show() { fetch("https://tafsir-reciter-id.onrender.com/health", { cache: "no-store" }).catch(() => {}); if (S.mode === "idle" && !out.childNodes.length) setStatus("اضغط للاستماع للتلاوة"); },
     leave() { cancelListen(); stopRecitation(); haltCapture(); S.mode = "idle"; }
   };
 }

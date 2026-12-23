@@ -541,10 +541,10 @@ async function run(browser, vp) {
   section = `${vp.name}:shazam`;
   if (T("shazam")) {
     await go("#/shazam");
-    await page.waitForSelector('[data-view="shazam"]:not([hidden]) .shazam-orb');
+    await page.waitForSelector('[data-view="shazam"]:not([hidden]) .shazam-mic');
     await page.waitForSelector("#page-home[hidden]", { state: "attached" });
     await settle(500);
-    check("shazam orb + fallbacks", await page.locator('[data-view="shazam"] .shazam-orb').isVisible() && await page.locator('[data-view="shazam"] .shazam-upload').isVisible() && await page.locator('[data-view="shazam"] .shazam-heard').isVisible());
+    check("shazam mic + fallbacks", await page.locator('[data-view="shazam"] .shazam-mic').isVisible() && await page.locator('[data-view="shazam"] .shazam-upload').isVisible() && await page.locator('[data-view="shazam"] .shazam-heard').isVisible());
     check("shazam title", (await page.title()).includes("مَن القارئ؟"));
     check("shazam hero heading renamed", (await page.locator("#view-title").innerText()).includes("مَن القارئ؟"));
     check("shazam hero mentions reciter", (await page.locator("#view-sub").innerText()).includes("مين القارئ"));
