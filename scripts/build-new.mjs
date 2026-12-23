@@ -17,7 +17,14 @@ const FONTS = [
   ["@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-500-normal.woff2", "ibm-plex-sans-arabic-latin-500-normal.woff2"]
 ];
 
-const PILLS = [["mizan", "الميزان"], ["shazam", "مَن القارئ؟"], ["card", "بطاقة المشاركة"], ["xbot", "بوت إكس"], ["dalil", "الاستدلال الصحيح"], ["car", "وضع السيارة"], ["quiz", "مسابقة الورد"]];
+const NAV = [["mizan", "الميزان"], ["dalil", "الاستدلال الصحيح"], ["shazam", "مَن القارئ؟"], ["card", "بطاقة المشاركة"], ["xbot", "بوت إكس"], ["car", "وضع السيارة"], ["quiz", "مسابقة الورد"]];
+const TOC = [
+  ["shazam", "مَن القارئ؟", "استمع إلى التلاوة لمعرفة السورة والآية والتفسير واسم القارئ."],
+  ["card", "بطاقة المشاركة", "حوّل النتيجة إلى صورة جاهزة للنشر."],
+  ["xbot", "بوت إكس", "عاين الرد الذي يظهر تحت التغريدة."],
+  ["car", "وضع السيارة", "تلاوة ثم تفسير مسموع بأزرار كبيرة."],
+  ["quiz", "مسابقة الورد", "خمسة أسئلة من نص المصحف وتفسيره."]
+];
 const arrow = '<svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function html() {
@@ -28,7 +35,7 @@ function html() {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تَفَسَر · أدوات الفهم</title>
 <meta name="description" content="تحقّق من الآية والتفسير، وتعرّف على التلاوة، وشارك بطاقة موثّقة، واستمع في السيارة، وراجع وردك — من مصادر التفسير المعتمدة فقط.">
-<meta name="theme-color" content="#FBFBFD">
+<meta name="theme-color" content="#0B3B2F">
 <link rel="canonical" href="${SITE}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="تَفَسَر · أدوات الفهم">
@@ -39,7 +46,7 @@ function html() {
 <link rel="apple-touch-icon" href="${BASE}/hifz/assets/apple-touch.png">
 <link rel="preload" href="${BASE}/assets/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${BASE}/assets/logo-glyph-white.png" as="image" crossorigin>
-<script>try{var t=localStorage.getItem("tafsir-new-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#08090A":"#FBFBFD"}catch(e){document.documentElement.dataset.theme="light"}</script>
+<script>try{var t=localStorage.getItem("tafsir-new-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#1A5344":"#0B3B2F"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="stylesheet" href="${BASE}/assets/new.css">
 </head>
 <body>
@@ -47,8 +54,9 @@ function html() {
 <header class="nav" id="nav">
   <div class="nav-in">
     <a class="brand" href="#/" aria-label="تَفَسَر — الرئيسية"><span class="logo" role="img" aria-label="تَفَسَر"></span></a>
-    <nav class="pills" aria-label="الأدوات">${PILLS.map(([r, t]) => `<a class="pill" data-route="${r}" href="#/${r}">${t}</a>`).join("")}</nav>
+    <nav class="nav-links" aria-label="الأدوات">${NAV.map(([r, t]) => `<a class="nav-link" data-route="${r}" href="#/${r}">${t}</a>`).join("")}</nav>
     <div class="nav-end">
+      <button type="button" id="index-open" class="index-btn" aria-expanded="false" aria-controls="site-index">الفهرس</button>
       <button type="button" id="theme" class="icon-btn" aria-pressed="false" aria-label="تبديل المظهر (فاتح / داكن)">
         <svg class="sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <svg class="moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
@@ -56,50 +64,70 @@ function html() {
     </div>
   </div>
 </header>
+<div id="site-index" class="site-index" hidden>
+  <div class="site-index-bar">
+    <span class="logo" role="img" aria-label="تَفَسَر"></span>
+    <button type="button" id="index-close" class="index-close">إغلاق</button>
+  </div>
+  <nav class="site-index-nav" aria-label="فهرس الموقع">
+    <a class="site-index-link" href="#/" data-route="home">الرئيسية</a>
+    ${NAV.map(([r, t]) => `<a class="site-index-link" data-route="${r}" href="#/${r}">${t}</a>`).join("")}
+  </nav>
+</div>
 <main id="main" tabindex="-1">
   <div id="page-home">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-in">
-        <span class="logo accent hero-logo" role="img" aria-label="تَفَسَر"></span>
-        <h1 id="hero-title" class="display">افهم الآية… قبل أن تنقلها.</h1>
-        <p class="lead reveal">تحقّق من نصّ الآية ومعناها في مصادر التفسير المعتمدة، ثم شاركها بطاقةً موثّقة — بلا تخمين ولا توليد.</p>
-        <div class="workspace panel reveal" id="workspace">
-          <div class="ws-head"><div id="flagship-seg"></div></div>
-          <div class="ws-stack">
-            <div class="ws-pane" data-ws="mizan" id="ws-mizan"></div>
-            <div class="ws-pane" data-ws="dalil" id="ws-dalil"></div>
+    <section class="opening cover" id="opening" aria-labelledby="opening-ref">
+      <div class="wrap opening-grid">
+        <div class="matn">
+          <p class="opening-kicker" id="opening-ref"></p>
+          <div class="jadwal" id="opening-frame">
+            <svg class="jadwal-svg" aria-hidden="true" focusable="false">
+              <rect class="jadwal-outer" pathLength="1"></rect>
+              <rect class="jadwal-inner" pathLength="1"></rect>
+            </svg>
+            <blockquote class="opening-ayah quran" id="opening-ayah" dir="rtl" lang="ar"></blockquote>
           </div>
         </div>
-        <a class="quick-shazam reveal" data-route="shazam" href="#/shazam">
-          <span class="quick-orb" aria-hidden="true"></span>
-          <span class="quick-copy"><strong>مَن القارئ؟</strong><span class="caption">سمّعني التلاوة… أطلع لك السورة والآية وتفسيرها ومين القارئ.</span></span>
-        </a>
+        <aside class="hashiya" id="opening-hashiya" aria-live="polite">
+          <p class="hashiya-label">الميسر</p>
+          <div class="hashiya-text" id="opening-tafsir"></div>
+        </aside>
+      </div>
+      <a class="cover-down" href="#workspace">الميزان</a>
+    </section>
+    <div class="paper" id="paper">
+    <section class="workspace" id="workspace" aria-label="الميزان والاستدلال الصحيح">
+      <div class="wrap">
+        <h2 id="ws-title" class="display">الميزان</h2>
+        <p class="lead" id="ws-lead">تحقّق من آية أو تفسير قبل أن تنقله.</p>
+        <div class="ws-head"><div id="flagship-seg"></div></div>
+        <div class="ws-stack">
+          <div class="ws-pane" data-ws="mizan" id="ws-mizan"></div>
+          <div class="ws-pane" data-ws="dalil" id="ws-dalil"></div>
+        </div>
       </div>
     </section>
-    <section class="bento-sec" aria-labelledby="bento-title">
+    <section class="toc-sec" aria-labelledby="toc-title">
       <div class="wrap">
-        <h2 id="bento-title" class="h2 reveal">أدوات تكمّل الميزان</h2>
-        <div class="bento">
-          <a class="tile t-shazam reveal" data-route="shazam" href="#/shazam"><span class="tile-n">٢</span><h3 class="tile-title">مَن القارئ؟</h3><p class="tile-sub">استمع للتلاوة أو ارفع مقطعًا، ونعرض الآية والتفسير ومين القارئ بلا توليد.</p><div class="mini shazam-mini" aria-hidden="true"><span class="quick-orb"></span></div>${arrow}</a>
-          <a class="tile t-card reveal" data-route="card" href="#/card"><span class="tile-n">٣</span><h3 class="tile-title">بطاقة المشاركة الجاهزة</h3><p class="tile-sub">صورة PNG أنيقة بنص المصحف والتفسير، بمقاسات إكس والستوري والواتساب.</p><div class="mini mini-canvas" id="mini-card" aria-hidden="true"></div>${arrow}</a>
-          <a class="tile t-x reveal" data-route="xbot" href="#/xbot"><span class="tile-n">٤</span><h3 class="tile-title">بوت إكس</h3><p class="tile-sub">معاينة الرد على التغريدة، ونصّه، ورابط النشر.</p><div class="mini" id="mini-tweet" aria-hidden="true"></div>${arrow}</a>
-          <a class="tile t-car reveal" data-route="car" href="#/car"><span class="tile-n">٦</span><h3 class="tile-title">وضع السيارة</h3><p class="tile-sub">تلاوة بصوت قارئ ثم تفسير مسموع، بأزرار كبيرة.</p><div class="mini play" aria-hidden="true"><svg viewBox="0 0 64 64" width="72" height="72"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="2"/><path d="M26 20l18 12-18 12z" fill="currentColor"/></svg></div>${arrow}</a>
-          <a class="tile t-quiz reveal" data-route="quiz" href="#/quiz"><span class="tile-n">٧</span><h3 class="tile-title">مسابقة الورد</h3><p class="tile-sub">خمسة أسئلة من وردك، وتصدير ستوري إنستغرام.</p><div class="mini" id="mini-quiz" aria-hidden="true"></div>${arrow}</a>
-        </div>
+        <h2 id="toc-title" class="display">فهرس الأدوات</h2>
+        <ol class="toc">
+          ${TOC.map(([r, t, d], i) => `<li><a class="toc-item${i === 0 ? " toc-lead" : ""}" data-route="${r}" href="#/${r}"><span class="toc-name">${t}</span><span class="toc-leaders" aria-hidden="true"></span><span class="toc-line">${d}</span></a></li>`).join("")}
+        </ol>
       </div>
     </section>
     <section class="method" aria-labelledby="method-title">
       <div class="wrap">
-        <h2 id="method-title" class="h2 reveal">كيف نضمن الدقة</h2>
-        <p class="lead reveal">نص الآية من مصحف موثّق (٦٬٢٣٦ آية). والتفسير نقلٌ حرفي من ستة تفاسير معتمدة فقط، ولا نولّد تفسيرًا ولا نُصدر فتوى.</p>
+        <h2 id="method-title" class="h2">كيف نضمن الدقة</h2>
+        <p class="lead">نص الآية من مصحف موثّق. والتفسير نقل حرفي من التفاسير المعتمدة فقط، ولا نولّد تفسيرًا ولا نُصدر فتوى.</p>
       </div>
     </section>
+    </div>
   </div>
   <div id="page-view" hidden>
     <div class="wrap view-wrap">
       <div class="view-head">
         <button type="button" id="back" class="back" aria-label="رجوع إلى الرئيسية">${arrow.replace('class="arrow"', 'class="chev"').replace("M15 5l-7 7 7 7", "M9 5l7 7-7 7")}<span>رجوع</span></button>
-        <div class="view-title-row"><span class="num" id="view-n" aria-hidden="true"></span><h2 id="view-title" tabindex="-1"></h2></div>
+        <h2 id="view-title" tabindex="-1"></h2>
         <p id="view-sub" class="lead"></p>
       </div>
       <div id="view-body"></div>

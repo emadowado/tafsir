@@ -2,7 +2,7 @@ import { h, copyText, setLastVerdict, toAr } from "./util.js";
 import { normalise } from "../../scripts/new-common.mjs";
 import { loadQuran, text as ayahText, refLabel, findQuote, Q } from "./data.js";
 import { loadCurated } from "./engine.js";
-import { tafsirTabs, verseBlock } from "./ui.js";
+import { spread, tafsirTabs, verseBlock } from "./ui.js";
 import { BANNER, LABELS } from "./cards.js";
 
 const FILLER = new Set(["حكم", "في", "ما", "هل", "عن", "من", "الى", "على", "ماهو", "هو", "هي", "ماذا", "كيف", "اريد", "ابغى", "ابغي", "ابي", "دليل", "ايه", "ايه", "ايات", "الايات", "ادله", "الادله", "تفسير", "موضوع", "وش", "ممكن", "استدلال", "لحكم", "لو", "سمحت", "يا", "خي", "ابغي", "بغيت", "ابي"]);
@@ -100,26 +100,28 @@ export function mount(root, api) {
       const [s, a] = v.ref.split(":").map(Number);
       const group = h("section", { class: "bundle", "data-ref": v.ref });
       group.append(h("p", { class: "scope-banner", role: "note", text: scopeText }));
-      group.append(verseBlock({ s, a, text: ayahText(s, a) }, { tag: strengthTag(v.strength) }));
+      const matn = h("div", {}, verseBlock({ s, a, text: ayahText(s, a) }, { tag: strengthTag(v.strength) }));
+      const margin = h("div", {});
       pushVerse(s, a, { strength: v.strength });
       const ex = excerpts.get(v.ref);
-      if (ex) group.append(h("blockquote", { class: "excerpt", dir: "rtl" }, ex.excerpt, h("cite", {}, `الميسر · ${refLabel(s, a)}`)));
+      if (ex) margin.append(h("blockquote", { class: "excerpt", dir: "rtl" }, ex.excerpt, h("cite", {}, "الميسر")));
       for (const w of v.with) {
         const [ws, wa] = w.ref.split(":").map(Number);
         group.append(h("p", { class: "scope-banner", role: "note", text: scopeText }));
-        group.append(h("div", { class: "with" }, verseBlock({ s: ws, a: wa, text: ayahText(ws, wa) }, { label: LABELS[w.label] })));
+        matn.append(h("div", { class: "with" }, verseBlock({ s: ws, a: wa, text: ayahText(ws, wa) }, { label: LABELS[w.label] })));
         pushVerse(ws, wa, { label: LABELS[w.label] });
         const wex = excerpts.get(w.ref);
-        if (wex) group.append(h("blockquote", { class: "excerpt", dir: "rtl" }, wex.excerpt, h("cite", {}, `الميسر · ${refLabel(ws, wa)}`)));
+        if (wex) margin.append(h("blockquote", { class: "excerpt", dir: "rtl" }, wex.excerpt, h("cite", {}, "الميسر")));
       }
       const more = h("button", { type: "button", class: "btn ghost sm", "aria-expanded": "false" }, "التفاسير الستة");
       const holder = h("div", { class: "more", hidden: true });
       more.addEventListener("click", () => {
-        if (!holder.childElementCount) tafsirTabs(holder, { s, a });
+        if (!holder.childElementCount) tafsirTabs(holder, { s, a }, { hideRef: true });
         holder.hidden = !holder.hidden;
         more.setAttribute("aria-expanded", String(!holder.hidden));
       });
-      group.append(more, holder);
+      margin.append(more, holder);
+      group.append(spread(matn, margin));
       card.append(group);
     });
     const actions = h("div", { class: "actions" },

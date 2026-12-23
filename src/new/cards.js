@@ -9,12 +9,12 @@ export const SIZES = {
   square: { w: 1080, h: 1080, label: "مربّع · ١٠٨٠×١٠٨٠" }
 };
 export const THEMES = {
-  light: { bg: "#FBFBFD", ink: "#1D1D1F", ink2: "#424245", muted: "#6E6E73", line: "#D2D2D7", surface: "#F5F5F7", accent: "#4B32D6", soft: "rgba(75,50,214,0.08)" },
-  dark: { bg: "#08090A", ink: "#F7F8F8", ink2: "#C9CCD1", muted: "#8A8F98", line: "#23252A", surface: "#16181A", accent: "#A99BFF", soft: "rgba(169,155,255,0.12)" }
+  light: { bg: "#FCFCFA", ink: "#14201C", ink2: "#3D4A45", muted: "#4A5852", line: "#C9D0CC", surface: "#F4F5F2", accent: "#0E4A3B", soft: "rgba(14,74,59,0.08)" },
+  dark: { bg: "#101916", ink: "#E7EEE9", ink2: "#C5D0C9", muted: "#9AABA3", line: "#2A3832", surface: "#16201C", accent: "#8FCBB0", soft: "rgba(143,203,176,0.12)" }
 };
 const VCOL = {
-  light: { ok: "#1F8A5B", wrong: "#C2362B", incomplete: "#B45309", "ayah-error": "#B45309", unknown: "#6E6E73", info: "#4B32D6" },
-  dark: { ok: "#4CC38A", wrong: "#FF7A6E", incomplete: "#F5A524", "ayah-error": "#F5A524", unknown: "#8A8F98", info: "#A99BFF" }
+  light: { ok: "#17744c", wrong: "#B3281D", incomplete: "#9A4507", "ayah-error": "#9A4507", unknown: "#4A5852", info: "#0E4A3B" },
+  dark: { ok: "#4CC38A", wrong: "#FF7A6E", incomplete: "#F5A524", "ayah-error": "#F5A524", unknown: "#9AABA3", info: "#8FCBB0" }
 };
 export const TONE_COLOR = {
   ok: { bar: "#065F46", border: "#059669", ink: "#FFFFFF" },
@@ -114,7 +114,7 @@ function setup(spec) {
   ctx.strokeStyle = toneCol ? toneCol.border : t.line;
   ctx.lineWidth = toneCol ? 10 : 2;
   ctx.globalAlpha = toneCol ? 1 : 0.7;
-  rrect(ctx, 8, 8, w - 16, h - 16, 28 * u);
+  rrect(ctx, 8, 8, w - 16, h - 16, 6 * u);
   ctx.stroke();
   ctx.globalAlpha = 1;
   ctx.direction = "rtl";
@@ -151,19 +151,14 @@ async function footer(env, spec) {
 function pill(ctx, t, u, x, y, kind, label, theme) {
   const color = VCOL[theme][kind];
   ctx.font = `600 ${28 * u}px ${FU}`;
-  const tw = ctx.measureText(label).width;
-  const ph = 52 * u;
-  const pw = tw + 90 * u;
-  ctx.fillStyle = `${color}22`;
-  rrect(ctx, x - pw, y, pw, ph, ph / 2);
-  ctx.fill();
+  const ph = 40 * u;
   ctx.strokeStyle = color;
-  ctx.lineWidth = 3 * u;
+  ctx.lineWidth = 2.4 * u;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  const ix = x - 26 * u - 8 * u;
+  const ix = x - 18 * u;
   const iy = y + ph / 2;
-  const s = 9 * u;
+  const s = 8 * u;
   ctx.beginPath();
   if (kind === "ok") { ctx.moveTo(ix - s, iy); ctx.lineTo(ix - s * 0.3, iy + s * 0.7); ctx.lineTo(ix + s, iy - s * 0.7); }
   else if (kind === "wrong") { ctx.moveTo(ix - s * 0.8, iy - s * 0.8); ctx.lineTo(ix + s * 0.8, iy + s * 0.8); ctx.moveTo(ix + s * 0.8, iy - s * 0.8); ctx.lineTo(ix - s * 0.8, iy + s * 0.8); }
@@ -173,7 +168,13 @@ function pill(ctx, t, u, x, y, kind, label, theme) {
   ctx.fillStyle = color;
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
-  ctx.fillText(label, x - 52 * u - 8 * u, y + ph / 2 + 1);
+  ctx.fillText(label, x - 40 * u, y + ph / 2 + 1);
+  ctx.strokeStyle = t.line;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x, y + ph);
+  ctx.lineTo(x - Math.min(280 * u, ctx.measureText(label).width + 56 * u), y + ph);
+  ctx.stroke();
   return ph;
 }
 
@@ -206,15 +207,18 @@ export async function renderCard(spec) {
   ctx.textBaseline = "alphabetic";
 
   if (toneCol) {
-    const hh = 64 * u;
+    const hh = 48 * u;
     ctx.fillStyle = toneCol.bar;
-    rrect(ctx, m, y, maxW, hh, 14 * u);
-    ctx.fill();
-    ctx.fillStyle = toneCol.ink;
     ctx.font = `700 ${30 * u}px ${FU}`;
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
-    ctx.fillText(spec.label || VERDICTS[kind] || "", w - m - 22 * u, y + hh / 2 + 1);
+    ctx.fillText(spec.label || VERDICTS[kind] || "", w - m, y + hh / 2 + 1);
+    ctx.strokeStyle = toneCol.bar;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(m, y + hh);
+    ctx.lineTo(w - m, y + hh);
+    ctx.stroke();
     y += hh + 16 * u;
     const chips = [spec.ayahChip, spec.tafsirChip].filter(Boolean);
     if (chips.length) {
@@ -223,16 +227,11 @@ export async function renderCard(spec) {
       let cx = w - m;
       for (const label of chips) {
         const tw = ctx.measureText(label).width;
-        const pw = tw + 28 * u;
-        const ph = 36 * u;
         const col = /صحيح/.test(label) ? TONE_COLOR.ok.bar : /ناقص|مقتطع/.test(label) ? "#92400E" : TONE_COLOR.wrong.bar;
-        ctx.fillStyle = `${col}22`;
-        rrect(ctx, cx - pw, y, pw, ph, ph / 2);
-        ctx.fill();
         ctx.fillStyle = col;
         ctx.textAlign = "right";
-        ctx.fillText(label, cx - 14 * u, y + ph / 2 + 1);
-        cx -= pw + 10 * u;
+        ctx.fillText(label, cx, y + 18 * u);
+        cx -= tw + 18 * u;
       }
       y += 36 * u + 12 * u;
     }
@@ -280,14 +279,17 @@ export async function renderCard(spec) {
   if (spec.missing && (toneCol?.bar === TONE_COLOR.incomplete.bar || kind === "incomplete" || spec.tone === "incomplete" || spec.tone === "wrong")) {
     ctx.font = `600 ${24 * u}px ${FU}`;
     missingLines = clampLines(ctx, wrap(ctx, `الجزء الناقص: ${spec.missing}`, maxW - 36 * u), 3, maxW - 36 * u).lines;
-    const mh = missingLines.length * 32 * u + 28 * u;
-    ctx.fillStyle = spec.theme === "dark" ? "#3B2A08" : "#FFFBEB";
-    rrect(ctx, m, y, maxW, mh, 12 * u);
-    ctx.fill();
+    const mh = missingLines.length * 32 * u + 20 * u;
+    ctx.strokeStyle = t.line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(m, y);
+    ctx.lineTo(w - m, y);
+    ctx.stroke();
     ctx.fillStyle = spec.theme === "dark" ? "#FDE68A" : "#92400E";
     ctx.textAlign = "right";
     ctx.textBaseline = "top";
-    missingLines.forEach((line, i) => ctx.fillText(line, w - m - 16 * u, y + 14 * u + i * 32 * u));
+    missingLines.forEach((line, i) => ctx.fillText(line, w - m, y + 10 * u + i * 32 * u));
     y += mh + 12 * u;
   }
 
@@ -331,14 +333,11 @@ export async function renderCard(spec) {
     cy += gap;
     if (v.scope) {
       ctx.fillStyle = "#9F1239";
-      rrect(ctx, m, cy, maxW, 42 * u, 10 * u);
-      ctx.fill();
-      ctx.fillStyle = "#FFFFFF";
       ctx.font = `700 ${22 * u}px ${FU}`;
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
-      const scopeLine = clampLines(ctx, wrap(ctx, v.scope, maxW - 28 * u), 1, maxW - 28 * u).lines[0] || v.scope;
-      ctx.fillText(scopeLine, w - m - 14 * u, cy + 21 * u);
+      const scopeLine = clampLines(ctx, wrap(ctx, v.scope, maxW), 1, maxW).lines[0] || v.scope;
+      ctx.fillText(scopeLine, w - m, cy + 21 * u);
       ctx.textBaseline = "top";
       cy += scopeH;
     }
@@ -394,14 +393,17 @@ export async function renderCard(spec) {
     let by = footTop - bannerH;
     for (const pack of bannerPack) {
       const alert = String(pack.text).startsWith("تنبيه");
-      ctx.fillStyle = alert ? "#9F1239" : t.soft;
-      rrect(ctx, m, by, maxW, pack.h, 14 * u);
-      ctx.fill();
+      ctx.strokeStyle = t.line;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(m, by);
+      ctx.lineTo(w - m, by);
+      ctx.stroke();
       ctx.font = `600 ${24 * u}px ${FU}`;
-      ctx.fillStyle = alert ? "#FFFFFF" : t.ink2;
+      ctx.fillStyle = alert ? "#9F1239" : t.ink2;
       ctx.textAlign = "right";
       ctx.textBaseline = "top";
-      pack.lines.forEach((line, i) => ctx.fillText(line, w - m - 20 * u, by + 14 * u + i * 34 * u));
+      pack.lines.forEach((line, i) => ctx.fillText(line, w - m, by + 14 * u + i * 34 * u));
       by += pack.h + 10 * u;
     }
   }
@@ -420,13 +422,9 @@ export async function renderQuiz(spec) {
   ctx.textBaseline = "middle";
   ctx.font = `600 ${28 * u}px ${FU}`;
   const head = `مسابقة الورد · سؤال ${toAr(spec.n)} من ${toAr(spec.total)}`;
-  const pw = ctx.measureText(head).width + 60;
-  ctx.fillStyle = t.soft;
-  rrect(ctx, w - m - pw, y, pw, 56, 28);
-  ctx.fill();
   ctx.fillStyle = t.accent;
   ctx.textAlign = "right";
-  ctx.fillText(head, w - m - 30, y + 29);
+  ctx.fillText(head, w - m, y + 29);
   y += 56 + 40;
 
   ctx.textBaseline = "top";
@@ -464,19 +462,16 @@ export async function renderQuiz(spec) {
     const bh = lines.length * fs * 1.6 + 44;
     const correct = spec.showAnswer && i === spec.correct;
     const col = VCOL[spec.theme].ok;
-    ctx.fillStyle = correct ? `${col}26` : t.surface;
-    rrect(ctx, m, y, maxW, bh, 22);
-    ctx.fill();
     ctx.strokeStyle = correct ? col : t.line;
-    ctx.lineWidth = correct ? 4 : 2;
-    rrect(ctx, m, y, maxW, bh, 22);
+    ctx.lineWidth = correct ? 3 : 1;
+    ctx.beginPath();
+    ctx.moveTo(m, y + bh);
+    ctx.lineTo(w - m, y + bh);
     ctx.stroke();
     ctx.fillStyle = correct ? col : t.accent;
-    ctx.beginPath();
-    ctx.arc(w - m - 50, y + bh / 2, 26, 0, Math.PI * 2);
-    ctx.globalAlpha = 0.16;
-    ctx.fill();
-    ctx.globalAlpha = 1;
+    ctx.strokeStyle = correct ? col : t.line;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(w - m - 68, y + bh / 2 - 18, 36, 36);
     ctx.font = `700 ${28}px ${FU}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";

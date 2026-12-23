@@ -1,4 +1,4 @@
-import { h, segmented, state, downloadBlob, canvasBlob, toast } from "./util.js";
+import { h, segmented, state, downloadBlob, canvasBlob, toast, toAr } from "./util.js";
 import { loadQuran, Q, text as ayahText, refLabel, name as surahName, count, SOURCES } from "./data.js";
 import { getTafsir, makeExcerpt } from "./tafsir.js";
 import { renderCard, SIZES, BANNER } from "./cards.js";
@@ -37,7 +37,7 @@ export function mount(root, api) {
     h("label", {}, h("span", { class: "caption", text: "التفسير" }), srcSel),
     h("label", {}, h("span", { class: "caption", text: "ابدأ من الجملة" }), startSel));
   const empty = h("div", { class: "notice", hidden: true }, "لا توجد نتيجة بعد. افتح بطاقة من الميزان أو الاستدلال، أو استخدم الوضع اليدوي.");
-  const preview = h("div", { class: "card-preview", "aria-live": "polite" });
+  const preview = h("div", { class: "card-preview jadwal", "aria-live": "polite" });
   const warn = h("p", { class: "notice", hidden: true, role: "status" });
   const actions = h("div", { class: "actions" });
 
@@ -55,13 +55,13 @@ export function mount(root, api) {
   segmented(lenEl, [["short", "قصير"], ["medium", "متوسط"]], cfg.len, (v) => { cfg.len = v; render(); }, "طول الاقتباس");
 
   loadQuran().then(() => {
-    sSel.append(...Q.names.map((n, i) => h("option", { value: i + 1 }, `${i + 1}. ${n}`)));
+    sSel.append(...Q.names.map((n, i) => h("option", { value: i + 1 }, `${toAr(i + 1)}. ${n}`)));
     sSel.value = String(cfg.s);
     fillAyahs();
     render();
   });
   function fillAyahs() {
-    aSel.replaceChildren(...Array.from({ length: count(cfg.s) }, (_, i) => h("option", { value: i + 1 }, String(i + 1))));
+    aSel.replaceChildren(...Array.from({ length: count(cfg.s) }, (_, i) => h("option", { value: i + 1 }, toAr(i + 1))));
     aSel.value = String(Math.min(cfg.a, count(cfg.s)));
     cfg.a = Number(aSel.value);
   }
@@ -81,7 +81,7 @@ export function mount(root, api) {
       let excerpt = null;
       if (t && t.text) {
         const sents = sentencesOf(t.text.replace(/\s+/g, " "));
-        startSel.replaceChildren(...sents.slice(0, 40).map((_, i) => h("option", { value: i }, `الجملة ${i + 1}`)));
+        startSel.replaceChildren(...sents.slice(0, 40).map((_, i) => h("option", { value: i }, `الجملة ${toAr(i + 1)}`)));
         startSel.value = String(Math.min(cfg.start, Math.max(0, sents.length - 1)));
         const ex = makeExcerpt(t.text, limit(), Number(startSel.value));
         excerpt = { source: name, text: ex.text, truncated: ex.truncated, ref: refLabel(cfg.s, cfg.a) };

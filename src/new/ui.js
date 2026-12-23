@@ -26,7 +26,7 @@ export function tafsirTabs(host, verse, opts = {}) {
       const nodes = [];
       if (t.grouped) nodes.push(h("p", { class: "caption", text: `تفسير الآيات (${toAr(t.from)}–${toAr(t.to)})` }));
       nodes.push(h("div", { class: `tafsir-text${slug === "ar-tafsir-muyassar" || slug === "ar-tafseer-al-saddi" ? "" : " quranic"}`, dir: "rtl", lang: "ar", text: t.text }));
-      nodes.push(h("p", { class: "caption", text: `المصدر: ${SOURCES.find((x) => x.slug === slug).name} · ${refLabel(verse.s, verse.a)}` }));
+      nodes.push(h("p", { class: "caption", text: opts.hideRef ? SOURCES.find((x) => x.slug === slug).name : `المصدر: ${SOURCES.find((x) => x.slug === slug).name} · ${refLabel(verse.s, verse.a)}` }));
       panel.replaceChildren(...nodes);
     } catch {
       if (current === slug) panel.replaceChildren(h("p", { class: "notice", role: "alert", text: FAIL_MESSAGE }));
@@ -47,7 +47,7 @@ export function tafsirTabs(host, verse, opts = {}) {
     buttons.set(src.slug, btn);
     list.append(btn);
   }
-  wrap.append(h("p", { class: "caption" }, `التفاسير المعتمدة · ${refLabel(verse.s, verse.a)}`), list, panel);
+  wrap.append(h("p", { class: "caption" }, opts.hideRef ? "التفاسير المعتمدة" : `التفاسير المعتمدة · ${refLabel(verse.s, verse.a)}`), list, panel);
   host.append(wrap);
   if (opts.auto !== false) open(SOURCES[0].slug);
   return wrap;
@@ -65,10 +65,17 @@ function diffNode(ops) {
 }
 
 export function verseBlock(v, extra = {}) {
-  return h("figure", { class: "verse" },
+  return h("figure", { class: "verse jadwal" },
     extra.label ? h("span", { class: "chip" }, extra.label) : null,
     h("blockquote", { class: "quran", dir: "rtl", lang: "ar", text: v.text }),
-    h("figcaption", {}, h("span", { class: "chip ref" }, refLabel(v.s, v.a)), extra.tag || null)
+    extra.hideRef ? (extra.tag ? h("figcaption", {}, extra.tag) : null) : h("figcaption", {}, h("span", { class: "chip ref" }, refLabel(v.s, v.a)), extra.tag || null)
+  );
+}
+
+export function spread(matn, hashiya) {
+  return h("div", { class: "spread" },
+    h("div", { class: "spread-matn" }, matn),
+    hashiya ? h("aside", { class: "spread-hashiya" }, hashiya) : null
   );
 }
 
@@ -98,16 +105,18 @@ export function renderResult(host, result, api) {
   if (result.missing) card.append(h("p", { class: "missing", role: "note" }, h("b", {}, "الجزء الناقص: "), result.missing.replace(/^أُسقط قيدٌ يتمّ المعنى:\s*/, "")));
 
   const verses = result.fixVerses?.length ? result.fixVerses : (result.quote?.verses || result.verses || []);
+  const matn = h("div", { class: "spread-matn-body" });
+  const margin = h("div", { class: "spread-hashiya-body" });
   if (tone === "wrong") {
     const sent = (result.submitted || result.claim || result.input || "").slice(0, 180);
     const correct = h("div", { class: "correct-prominent" });
-    if (result.tafsirExcerpt && result.tafsirStatus === "wrong") correct.append(h("blockquote", { class: "excerpt prominent", dir: "rtl" }, result.tafsirExcerpt, result.focus ? h("cite", {}, `${result.tafsirSource} · ${refLabel(result.focus.s, result.focus.a)}`) : null));
+    if (result.tafsirExcerpt && result.tafsirStatus === "wrong") margin.append(h("blockquote", { class: "excerpt prominent", dir: "rtl" }, result.tafsirExcerpt, result.focus ? h("cite", {}, result.tafsirSource) : null));
     correct.append(...verses.map((v) => verseBlock(v)));
     card.append(h("section", { class: "block compare" },
       h("h3", { class: "block-title", text: "المُرسَل" }),
       h("p", { class: "claim struck", text: sent }),
-      h("h3", { class: "block-title", text: "الصحيح" }),
-      correct));
+      h("h3", { class: "block-title", text: "الصحيح" })));
+    matn.append(correct);
     if (result.quote?.letterError) card.append(h("section", { class: "block" }, h("h3", { class: "block-title", text: "الآية في المصحف مقابل ما كتبتَ" }), diffNode(result.quote.ops)));
   } else if (result.quote) {
     const q = result.quote;
@@ -116,9 +125,9 @@ export function renderResult(host, result, api) {
     if (q.tashkeel || q.rasm) sec.append(h("p", { class: "caption soft", text: "الآية صحيحة مع اختلاف في الضبط/الرسم." }));
     if (q.ties > 1) sec.append(h("p", { class: "caption", text: "تتكرر هذه الآية في مواضع أخرى من المصحف." }));
     sec.append(h("button", { type: "button", class: "btn ghost sm", onclick: () => copyText(q.verses.map((v) => v.text).join(" ")) }, "نسخ الصحيح"));
-    card.append(sec);
+    matn.append(sec);
   } else if (result.verses?.length && !result.misconception) {
-    card.append(h("section", { class: "block" }, ...result.verses.map((v) => verseBlock(v))));
+    matn.append(h("section", { class: "block" }, ...result.verses.map((v) => verseBlock(v))));
   }
 
   if (result.claim && tone !== "wrong") {
@@ -130,20 +139,21 @@ export function renderResult(host, result, api) {
     const before = m.text.slice(m.ctxFrom, m.from);
     const mid = m.text.slice(m.from, m.to);
     const after = m.text.slice(m.to, m.ctxTo);
-    card.append(h("section", { class: "block" },
-      h("h3", { class: "block-title", text: `الموضع في تفسير ${m.name} · ${refLabel(m.s, m.a)}` }),
+    margin.append(h("section", { class: "block" },
+      h("h3", { class: "block-title", text: `الموضع في تفسير ${m.name}` }),
       h("p", { class: "passage", dir: "rtl", lang: "ar" }, m.ctxFrom > 0 ? "… " : "", before, h("mark", {}, mid), after, m.ctxTo < m.text.length ? " …" : "")));
   } else if (result.tafsirExcerpt && result.verdict !== "wrong") {
-    card.append(h("section", { class: "block" },
+    margin.append(h("section", { class: "block" },
       h("h3", { class: "block-title", text: result.verdict === "unknown" ? "ما في مصادرنا لهذه الآية" : "من التفسير" }),
-      h("blockquote", { class: "excerpt", dir: "rtl" }, result.tafsirExcerpt, h("cite", {}, `${result.tafsirSource}${result.focus ? ` · ${refLabel(result.focus.s, result.focus.a)}` : ""}`))));
+      h("blockquote", { class: "excerpt", dir: "rtl" }, result.tafsirExcerpt, h("cite", {}, result.tafsirSource || ""))));
   } else if (result.tafsirFailed) {
-    card.append(h("p", { class: "notice", role: "alert", text: FAIL_MESSAGE }));
+    margin.append(h("p", { class: "notice", role: "alert", text: FAIL_MESSAGE }));
   }
 
   const focus = result.focus || result.verses?.[0];
   if (result.citation && tone === "ok") card.append(h("footer", { class: "cite-full", text: result.citation }));
-  if (focus) tafsirTabs(card, focus, { auto: false });
+  if (focus) tafsirTabs(margin, focus, { auto: false, hideRef: true });
+  if (matn.childNodes.length || margin.childNodes.length) card.append(spread(matn, margin.childNodes.length ? margin : null));
 
   const actions = h("div", { class: "actions" });
   const last = toLastVerdict(result);
