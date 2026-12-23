@@ -7,10 +7,12 @@ import subprocess
 import logging
 import sys
 import tempfile
+import asyncio
 import threading
 import time
 
 import numpy as np
+from starlette.concurrency import run_in_threadpool
 import sherpa_onnx
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -21,7 +23,7 @@ MODEL_PATH = os.environ.get("MODEL_PATH", os.path.join(BASE, "models", "wespeake
 VAD_PATH = os.environ.get("VAD_PATH", os.path.join(BASE, "models", "silero_vad.onnx"))
 VOICEPRINTS_PATH = os.environ.get("VOICEPRINTS_PATH", os.path.join(BASE, "voiceprints.json"))
 PROTOTYPES_PATH = os.environ.get("PROTOTYPES_PATH", os.path.join(BASE, "prototypes.json"))
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 MODEL_NAME = os.path.basename(MODEL_PATH)
 
 MAX_BYTES = 15 * 1024 * 1024          # audio payload limit
@@ -36,8 +38,14 @@ SR = 16000
 W_PROTO = 1.5
 W_WINDOWS = 1.0
 WIN_SECONDS = 3.0
-WIN_HOP_SECONDS = 1.5
-MAX_WINDOWS = 40
+MAX_WINDOWS = 6                        # evenly spaced 3 s windows (v2.1: was hop 1.5 s, up to 19)
+
+# VAD fallback for noisy mic audio where Silero finds almost no speech.
+# Off by default: on held-out mic clips it added more wrong names than right ones.
+NOISE_FALLBACK = os.environ.get("NOISE_FALLBACK", "0") == "1"
+FALLBACK_VAD_THRESHOLD = 0.2
+FALLBACK_MIN_RMS = 0.004               # below this the clip is treated as silence
+FALLBACK_MIN_DYNAMICS_DB = 3.0         # stationary noise has almost flat frame energy
 
 # Confidence levels on (fused margin top1-top2, raw cosine of the winner).
 # Calibrated on enrollment/dev recordings held out by source recording, plus
@@ -113,9 +121,18 @@ def decode_audio(data: bytes) -> np.ndarray:
     return np.frombuffer(p.stdout, dtype=np.float32).copy()
 
 
-def speech_only(x: np.ndarray) -> np.ndarray:
+def speech_only(x: np.ndarray, threshold: float | None = None) -> np.ndarray:
     """Keep only speech segments (Silero VAD); drops silence, noise and music."""
-    vad = sherpa_onnx.VoiceActivityDetector(_vad_cfg, buffer_size_in_seconds=MAX_SECONDS + 30)
+    if threshold is None:
+        cfg = _vad_cfg
+    else:
+        cfg = sherpa_onnx.VadModelConfig()
+        cfg.silero_vad.model = VAD_PATH
+        cfg.silero_vad.threshold = threshold
+        cfg.silero_vad.min_silence_duration = 0.25
+        cfg.silero_vad.min_speech_duration = 0.25
+        cfg.sample_rate = SR
+    vad = sherpa_onnx.VoiceActivityDetector(cfg, buffer_size_in_seconds=MAX_SECONDS + 30)
     segs = []
 
     def drain():
@@ -180,28 +197,55 @@ def _fused(v: np.ndarray) -> np.ndarray:
 
 
 def window_embeddings(sp: np.ndarray) -> list:
-    W, H = int(WIN_SECONDS * SR), int(WIN_HOP_SECONDS * SR)
+    """Up to MAX_WINDOWS evenly spaced 3 s windows over the speech."""
+    W = int(WIN_SECONDS * SR)
     if len(sp) <= W:
         return []
-    starts = list(range(0, len(sp) - W + 1, H))
-    if (len(sp) - W) % H:
-        starts.append(len(sp) - W)
-    if len(starts) > MAX_WINDOWS:
-        pick = np.linspace(0, len(starts) - 1, MAX_WINDOWS).round().astype(int)
-        starts = [starts[i] for i in sorted(set(pick.tolist()))]
+    n = min(MAX_WINDOWS, max(2, int(round(len(sp) / W))))
+    starts = np.linspace(0, len(sp) - W, n).round().astype(int)
     with _lock:
         return [_embed(sp[s : s + W]) for s in starts]
 
 
 def score_speech(sp: np.ndarray):
-    """Fused score per reciter and raw similarities of the full speech clip."""
-    full = embed_clip(sp)
-    fused = _fused(full)
+    """Fused score per reciter and raw similarities of the whole speech clip.
+
+    v2.1: the whole-clip embedding is the mean of the window embeddings, so the
+    audio is embedded once instead of twice (about half the compute).
+    """
     wins = window_embeddings(sp)
-    if wins and W_WINDOWS:
+    if wins:
+        full = np.mean(wins, axis=0)
+        full = full / (np.linalg.norm(full) + 1e-9)
+    else:
+        full = embed_clip(sp)
+    fused = _fused(full)
+    if len(wins) > 1 and W_WINDOWS:
         fused = fused + W_WINDOWS * np.mean([_fused(w) for w in wins], axis=0)
     base, proto = _raw_scores(full)
     return fused, base, proto, len(wins)
+
+
+def frame_dynamics_db(x: np.ndarray) -> float:
+    n = int(0.03 * SR)
+    k = len(x) // n
+    if k < 4:
+        return 0.0
+    f = x[: k * n].reshape(k, n)
+    db = 20 * np.log10(np.sqrt((f ** 2).mean(axis=1)) + 1e-9)
+    return float(np.percentile(db, 95) - np.percentile(db, 10))
+
+
+def vad_fallback(x: np.ndarray):
+    """When Silero finds < 1.5 s of speech: retry with a lower threshold, else use
+    the whole clip if it is neither silence nor stationary noise. Returns (audio, how)."""
+    rms = float(np.sqrt(np.mean(x ** 2))) if len(x) else 0.0
+    if rms < FALLBACK_MIN_RMS or frame_dynamics_db(x) < FALLBACK_MIN_DYNAMICS_DB:
+        return None, "silence-or-noise"
+    y = speech_only(x, FALLBACK_VAD_THRESHOLD)
+    if len(y) / SR >= MIN_SPEECH_SECONDS:
+        return y, "vad-low-threshold"
+    return x, "whole-clip"
 
 
 def decide(fused: np.ndarray, base: np.ndarray, proto: np.ndarray, dur: float) -> dict:
@@ -247,20 +291,22 @@ def decide(fused: np.ndarray, base: np.ndarray, proto: np.ndarray, dur: float) -
     }, info
 
 
-def identify_bytes(data: bytes) -> dict:
+_compute_lock = threading.Lock()       # one identification at a time on the small CPU
+
+
+class ClientGone(Exception):
+    pass
+
+
+def identify_bytes(data: bytes, gone=None) -> dict:
+    """gone: optional threading.Event set when the client disconnected; queued work is then dropped."""
     t0 = time.time()
-    x = decode_audio(data)
-    audio_s = len(x) / SR
-    t1 = time.time()
-    x = speech_only(x)
-    dur = len(x) / SR
-    if dur < MIN_SPEECH_SECONDS:
-        res = unknown("not enough speech", dur)
-        info = {}
-    else:
-        fused, base, proto, nwin = score_speech(x)
-        res, info = decide(fused, base, proto, dur)
-        info["windows"] = nwin
+    with _compute_lock:
+        if gone is not None and gone.is_set():
+            log.info(json.dumps({"evt": "identify", "v": VERSION, "result": "dropped", "reason": "client disconnected", "bytes": len(data)}))
+            raise ClientGone()
+        tq = time.time()
+        res, info, audio_s, dur, t1 = _identify_locked(data)
     ms = int((time.time() - t0) * 1000)
     if "reciter" in res and res.get("speechSeconds") is not None:
         res["ms"] = ms
@@ -275,13 +321,41 @@ def identify_bytes(data: bytes) -> dict:
             "audioSeconds": round(audio_s, 2),
             "speechSeconds": round(dur, 2),
             "bytes": len(data),
-            "decodeMs": int((t1 - t0) * 1000),
+            "queueMs": int((tq - t0) * 1000),
+            "decodeMs": int((t1 - tq) * 1000),
             "ms": ms,
             **info,
         }, ensure_ascii=False))
     except Exception:
         pass
     return res
+
+
+def _identify_locked(data: bytes):
+    tq = time.time()
+    x = decode_audio(data)
+    audio_s = len(x) / SR
+    t1 = time.time()
+    raw_x = x
+    x = speech_only(x)
+    dur = len(x) / SR
+    fallback = None
+    if dur < MIN_SPEECH_SECONDS:
+        y, how = vad_fallback(raw_x) if NOISE_FALLBACK else (None, "off")
+        if y is None:
+            return unknown("not enough speech", dur), {"fallback": how}, audio_s, dur, t1
+        x, fallback = y, how
+        dur = len(x) / SR
+    fused, base, proto, nwin = score_speech(x)
+    res, info = decide(fused, base, proto, dur)
+    info["windows"] = nwin
+    if fallback:
+        # Fallback results are never shown as high/medium.
+        info["fallback"] = fallback
+        rec = res.get("reciter", {})
+        if rec.get("confidence") in ("high", "medium"):
+            rec["confidence"] = "low"
+    return res, info, audio_s, dur, t1
 
 
 @app.get("/health")
@@ -331,8 +405,22 @@ async def identify(request: Request):
     if len(data) > MAX_BYTES:
         return JSONResponse({"ok": False, "error": "audio too large (max 15 MB)"}, status_code=413)
     try:
-        from starlette.concurrency import run_in_threadpool
-        return await run_in_threadpool(identify_bytes, data)
+        gone = threading.Event()
+
+        def _run():
+            return identify_bytes(data, gone)
+
+        task = asyncio.ensure_future(run_in_threadpool(_run))
+        while True:
+            done, _ = await asyncio.wait({task}, timeout=0.5)
+            if done:
+                break
+            if await request.is_disconnected():
+                gone.set()
+        try:
+            return task.result()
+        except ClientGone:
+            return JSONResponse({"ok": False, "error": "client disconnected"}, status_code=499)
     except subprocess.TimeoutExpired:
         return JSONResponse({"ok": False, "error": "audio decoding timed out"}, status_code=422)
     except ValueError as e:
