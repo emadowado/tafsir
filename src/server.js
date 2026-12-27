@@ -57,14 +57,12 @@ app.get("/", (_req, res) => {
   });
 });
 
-app.get("/health", async (_req, res) => {
-  const hasYtDlp = ytDlpAvailable || (await checkYtDlpAvailable());
-  ytDlpAvailable = hasYtDlp;
+app.get("/health", (_req, res) => {
   res.status(200).json({
     ok: true,
     service: "tafsir-tiktok-bot",
     version: VERSION,
-    ytDlpAvailable: hasYtDlp,
+    ytDlpAvailable,
     configured: {
       TIKTOK_CLIENT_SECRET: Boolean(process.env.TIKTOK_CLIENT_SECRET),
       TIKTOK_ACCESS_TOKEN: Boolean(process.env.TIKTOK_ACCESS_TOKEN),

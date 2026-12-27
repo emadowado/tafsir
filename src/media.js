@@ -35,11 +35,17 @@ let ytDlpCache = null;
 export async function checkYtDlpAvailable() {
   if (ytDlpCache === true) return true;
   try {
-    await execFileAsync("yt-dlp", ["--version"], { timeout: 15000 });
+    await execFileAsync("yt-dlp", ["--version"], { timeout: 30000 });
     ytDlpCache = true;
     return true;
   } catch {
-    return false;
+    try {
+      await fs.access("/usr/local/bin/yt-dlp");
+      ytDlpCache = true;
+      return true;
+    } catch {
+      return false;
+    }
   }
 }
 
