@@ -1,0 +1,16 @@
+{
+  "name": "tafsir-ig-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Official Instagram Reels DM & Comments Bot for تفسّر (Tafsir)",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
