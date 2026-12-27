@@ -17,6 +17,70 @@ export function pickMime() {
   return MIMES.find((type) => MediaRecorder.isTypeSupported(type)) || "";
 }
 
+export function encodeWav16k(chunks, inputRate) {
+  const TARGET_RATE = 16000;
+  let total = 0;
+  for (const c of chunks) total += c.length;
+  if (!total) return new Blob([], { type: "audio/wav" });
+  const merged = new Float32Array(total);
+  let off = 0;
+  for (const c of chunks) { merged.set(c, off); off += c.length; }
+
+  // Downsample to 16 kHz mono with simple box-average anti-aliasing + linear interp
+  const ratio = (inputRate || TARGET_RATE) / TARGET_RATE;
+  const outLen = Math.max(1, Math.floor(total / ratio));
+  const pcm = new Float32Array(outLen);
+  if (Math.abs(ratio - 1) < 0.001) {
+    pcm.set(merged.subarray(0, outLen));
+  } else {
+    for (let i = 0; i < outLen; i += 1) {
+      const start = Math.floor(i * ratio);
+      const end = Math.min(total, Math.max(start + 1, Math.floor((i + 1) * ratio)));
+      let sum = 0;
+      for (let j = start; j < end; j += 1) sum += merged[j];
+      pcm[i] = sum / (end - start);
+    }
+  }
+
+  // Remove DC offset and gently normalize quiet phone-mic audio (max +28 dB)
+  let mean = 0;
+  for (let i = 0; i < outLen; i += 1) mean += pcm[i];
+  mean /= outLen;
+  let sumSq = 0;
+  for (let i = 0; i < outLen; i += 1) {
+    const v = pcm[i] - mean;
+    pcm[i] = v;
+    sumSq += v * v;
+  }
+  const rms = Math.sqrt(sumSq / outLen);
+  const gain = rms > 0.0004 ? Math.min(25, 0.14 / rms) : 1;
+
+  // Encode 16-bit PCM WAV
+  const buf = new ArrayBuffer(44 + outLen * 2);
+  const view = new DataView(buf);
+  const str = (pos, s) => { for (let i = 0; i < s.length; i += 1) view.setUint8(pos + i, s.charCodeAt(i)); };
+  str(0, "RIFF");
+  view.setUint32(4, 36 + outLen * 2, true);
+  str(8, "WAVE");
+  str(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, TARGET_RATE, true);
+  view.setUint32(28, TARGET_RATE * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  str(36, "data");
+  view.setUint32(40, outLen * 2, true);
+  let p = 44;
+  for (let i = 0; i < outLen; i += 1) {
+    const s = Math.max(-0.98, Math.min(0.98, pcm[i] * gain));
+    view.setInt16(p, s < 0 ? Math.round(s * 32768) : Math.round(s * 32767), true);
+    p += 2;
+  }
+  return new Blob([buf], { type: "audio/wav" });
+}
+
 export function blobToBase64(blob) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -226,6 +290,13 @@ export function mount(root, api) {
     mode: "idle",
     stream: null,
     recorder: null,
+    audioCtx: null,
+    sourceNode: null,
+    procNode: null,
+    pcmChunks: [],
+    pcmRate: 16000,
+    liveRms: 0,
+    peakRms: 0,
     chunks: [],
     mime: "",
     started: 0,
@@ -264,9 +335,18 @@ export function mount(root, api) {
     S.timer = 0;
     S.readyTimer = 0;
   }
+  function stopAudioGraph() {
+    try { S.procNode?.disconnect(); } catch {}
+    try { S.sourceNode?.disconnect(); } catch {}
+    if (S.audioCtx) { try { S.audioCtx.close(); } catch {} }
+    S.procNode = null;
+    S.sourceNode = null;
+    S.audioCtx = null;
+  }
   function haltCapture() {
     stopTimers();
     stopSpeech();
+    stopAudioGraph();
     if (S.recorder && S.recorder.state !== "inactive") {
       try { S.recorder.stop(); } catch {}
     }
@@ -287,14 +367,22 @@ export function mount(root, api) {
     if (S.mode === "listening" || S.mode === "busy") return;
     resetResult();
     micNote.hidden = true;
-    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+    const AudioCtx = typeof window !== "undefined" ? (window.AudioContext || window.webkitAudioContext) : null;
+    if (!navigator.mediaDevices?.getUserMedia || (!AudioCtx && typeof MediaRecorder === "undefined")) {
       micNote.hidden = false;
       micNote.textContent = "التسجيل غير متاح في هذا المتصفح. ارفع مقطعًا صوتيًا أو اكتب كلمتين سمعتها.";
       heard.focus();
       return;
     }
     try {
-      S.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: false });
+      try {
+        S.stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true, channelCount: 1 },
+          video: false
+        });
+      } catch {
+        S.stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      }
     } catch {
       micNote.hidden = false;
       micNote.textContent = MIC_DENIED;
@@ -302,22 +390,71 @@ export function mount(root, api) {
       heard.focus();
       return;
     }
-    S.mime = pickMime();
     S.chunks = [];
+    S.pcmChunks = [];
+    S.liveRms = 0;
+    S.peakRms = 0;
     S.transcript = "";
-    try {
-      S.recorder = new MediaRecorder(S.stream, S.mime ? { mimeType: S.mime, audioBitsPerSecond: 64000 } : { audioBitsPerSecond: 64000 });
-      S.mime = S.recorder.mimeType || S.mime || "audio/webm";
-    } catch {
-      stopTracks();
-      micNote.hidden = false;
-      micNote.textContent = "تعذّر بدء التسجيل. ارفع مقطعًا أو اكتب الكلمتين.";
-      heard.focus();
-      return;
+
+    // Primary capture: Web Audio PCM -> 16 kHz mono WAV (identical across iOS Safari, Android Chrome, Desktop;
+    // avoids MediaRecorder audio/mp4 fragmentation bugs and SpeechRecognition mic-hijacking).
+    let usedWebAudio = false;
+    if (AudioCtx) {
+      try {
+        const ctx = new AudioCtx();
+        if (ctx.state === "suspended") await ctx.resume();
+        const src = ctx.createMediaStreamSource(S.stream);
+        const proc = ctx.createScriptProcessor(4096, 1, 1);
+        const silentGain = ctx.createGain();
+        silentGain.gain.value = 0;
+        S.pcmRate = ctx.sampleRate || 48000;
+        proc.onaudioprocess = (ev) => {
+          if (S.mode !== "listening") return;
+          const ch = ev.inputBuffer.getChannelData(0);
+          const copy = new Float32Array(ch.length);
+          copy.set(ch);
+          S.pcmChunks.push(copy);
+          let sq = 0;
+          for (let i = 0; i < ch.length; i += 1) sq += ch[i] * ch[i];
+          const rms = Math.sqrt(sq / ch.length);
+          S.liveRms = rms;
+          if (rms > S.peakRms) S.peakRms = rms;
+          const elapsed = performance.now() - S.started;
+          if (elapsed > 3000) {
+            if (S.peakRms < 0.002) setStatus("الصوت منخفض جدًا — قرّب الجوال من مصدر التلاوة…");
+            else if (rms >= 0.008) setStatus("نستمع الآن — الصوت واضح…");
+            else setStatus("نستمع الآن…");
+          }
+        };
+        src.connect(proc);
+        proc.connect(silentGain);
+        silentGain.connect(ctx.destination);
+        S.audioCtx = ctx;
+        S.sourceNode = src;
+        S.procNode = proc;
+        S.mime = "audio/wav";
+        usedWebAudio = true;
+      } catch {
+        stopAudioGraph();
+      }
     }
-    S.recorder.ondataavailable = (event) => { if (event.data && event.data.size) S.chunks.push(event.data); };
-    S.recorder.start(200);
-    S.speech = startSpeech((text) => { S.transcript = text; });
+
+    if (!usedWebAudio) {
+      S.mime = pickMime();
+      try {
+        S.recorder = new MediaRecorder(S.stream, S.mime ? { mimeType: S.mime, audioBitsPerSecond: 64000 } : { audioBitsPerSecond: 64000 });
+        S.mime = S.recorder.mimeType || S.mime || "audio/webm";
+        S.recorder.ondataavailable = (event) => { if (event.data && event.data.size) S.chunks.push(event.data); };
+        S.recorder.start();
+      } catch {
+        stopTracks();
+        micNote.hidden = false;
+        micNote.textContent = "تعذّر بدء التسجيل. ارفع مقطعًا أو اكتب الكلمتين.";
+        heard.focus();
+        return;
+      }
+    }
+
     S.mode = "listening";
     S.started = performance.now();
     setListening(true);
@@ -334,19 +471,42 @@ export function mount(root, api) {
     haltCapture();
     S.mode = "idle";
     S.chunks = [];
+    S.pcmChunks = [];
     setStatus("اضغط للاستماع للتلاوة");
   }
 
   function finishListen() {
-    if (S.mode !== "listening" || !S.recorder) return;
-    const rec = S.recorder;
-    const mime = S.mime;
+    if (S.mode !== "listening") return;
     const transcript = S.transcript;
     S.mode = "busy";
     stopTimers();
     stopSpeech();
     setListening(false);
     identifyBtn.disabled = true;
+
+    if (S.audioCtx) {
+      const pcm = S.pcmChunks;
+      const rate = S.pcmRate;
+      const peak = S.peakRms;
+      S.pcmChunks = [];
+      stopAudioGraph();
+      stopTracks();
+      stopCountdown();
+      if (!pcm.length || peak < 0.0005) {
+        S.mode = "idle";
+        setStatus("لم يلتقط الميكروفون أي صوت.");
+        out.replaceChildren(h("p", { class: "notice", role: "alert", text: "لم يلتقط الميكروفون أي صوت. تأكد من عدم كتم الصوت أو قرّب الجوال من التلاوة ثم أعد المحاولة." }));
+        return;
+      }
+      setStatus("جارٍ التعرّف على التلاوة…");
+      const blob = encodeWav16k(pcm, rate);
+      identifyBlob(blob, "audio/wav", transcript);
+      return;
+    }
+
+    if (!S.recorder) { S.mode = "idle"; return; }
+    const rec = S.recorder;
+    const mime = S.mime;
     setStatus("جارٍ التعرّف على التلاوة…");
     const done = () => {
       stopTracks();
