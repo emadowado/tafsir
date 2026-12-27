@@ -33,14 +33,14 @@ export function isTikTokUrl(url) {
 let ytDlpCache = null;
 
 export async function checkYtDlpAvailable() {
-  if (ytDlpCache !== null) return ytDlpCache;
+  if (ytDlpCache === true) return true;
   try {
-    await execFileAsync("yt-dlp", ["--version"], { timeout: 5000 });
+    await execFileAsync("yt-dlp", ["--version"], { timeout: 15000 });
     ytDlpCache = true;
+    return true;
   } catch {
-    ytDlpCache = false;
+    return false;
   }
-  return ytDlpCache;
 }
 
 /**
