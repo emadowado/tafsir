@@ -13,8 +13,8 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 
 # Models are bundled at build time: no downloads at runtime, fast cold starts.
-COPY models/wespeaker_en_voxceleb_resnet34_LM.onnx models/silero_vad.onnx models/
-COPY voiceprints.json prototypes.json .
+COPY models/wespeaker_en_voxceleb_resnet34_LM.onnx models/wespeaker_en_voxceleb_CAM++_LM.onnx models/silero_vad.onnx models/
+COPY voiceprints_v3.json .
 COPY app ./app
 
 RUN useradd -m appuser && chown -R appuser /srv
