@@ -1,0 +1,16 @@
+{
+  "name": "tafsir-tiktok-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Official TikTok Business DM & Comments Bot for تفسّر (Tafsir)",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
